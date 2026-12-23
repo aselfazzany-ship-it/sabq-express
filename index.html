@@ -2486,7 +2486,7 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
     statusEl.textContent = "جاري إنشاء الحساب...";
     await callAdminManageUser({ action: "create_user", email, password, username, role, courier_id });
     e.target.reset();
-    statusEl.textContent = "تم إنشاء المستخدم وربطه بصلاحيته بنجاح.";
+    statusEl.textContent = "تم إنشاء المستخدم وربطه بصلاحيته بنجاح".";
     await loadUsersTable();
   } catch (err) {
     statusEl.textContent = "خطأ: " + err.message;
