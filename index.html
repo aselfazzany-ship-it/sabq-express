@@ -2329,7 +2329,175 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
     }
   });
 })();
-</script>
+  // --- إدارة المستخدمين عبر Edge Function ---
+const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
 
+function getSabqSupabaseClient() {
+  return window.supabaseClient || window.sb || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+}
+
+function getSabqAnonKey() {
+  return window.SUPABASE_KEY || (typeof SUPABASE_KEY !== "undefined" ? SUPABASE_KEY : "");
+}
+
+async function callAdminManageUser(payload) {
+  const client = getSabqSupabaseClient();
+  if (!client) throw new Error("عميل Supabase غير مهيأ.");
+
+  const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+  const token = sessionData?.session?.access_token;
+  if (sessionErr || !token) throw new Error("انتهت الجلسة، أعد تسجيل الدخول.");
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`,
+  };
+  const anonKey = getSabqAnonKey();
+  if (anonKey) headers["apikey"] = anonKey;
+
+  const res = await fetch(EDGE_FN_URL, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  const json = await res.json();
+  if (!res.ok) throw new Error(json?.error || "فشل تنفيذ العملية.");
+  return json;
+}
+
+async function loadUsersTable() {
+  const panel = document.getElementById("admin-users-panel");
+  const container = document.getElementById("users-list");
+  const client = getSabqSupabaseClient();
+  if (!container || !client) return;
+
+  const { data: userData } = await client.auth.getUser();
+  const uid = userData?.user?.id;
+  if (!uid) return;
+
+  const { data: me } = await client
+    .from("profiles")
+    .select("role, active")
+    .eq("user_id", uid)
+    .single();
+
+  if (me?.role !== "SUPER_ADMIN" || !me?.active) {
+    if (panel) panel.style.display = "none";
+    return;
+  }
+
+  if (panel) panel.style.display = "block";
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("user_id, username, role, active, courier_id, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "تعذر تحميل المستخدمين: " + error.message;
+    return;
+  }
+
+  container.innerHTML = `
+    <table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>المستخدم</th>
+          <th>الدور</th>
+          <th>الحالة</th>
+          <th>رقم المندوب</th>
+          <th>حفظ</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${(data || []).map(u => `
+          <tr data-uid="${u.user_id}">
+            <td>${u.username || u.user_id}</td>
+            <td>
+              <select class="role-select">
+                <option value="SUPER_ADMIN" ${u.role === "SUPER_ADMIN" ? "selected" : ""}>SUPER_ADMIN</option>
+                <option value="OPERATOR" ${u.role === "OPERATOR" ? "selected" : ""}>OPERATOR</option>
+                <option value="COURIER" ${u.role === "COURIER" ? "selected" : ""}>COURIER</option>
+              </select>
+            </td>
+            <td>
+              <select class="active-select">
+                <option value="true" ${u.active ? "selected" : ""}>نشط</option>
+                <option value="false" ${!u.active ? "selected" : ""}>موقوف</option>
+              </select>
+            </td>
+            <td>${u.courier_id || "-"}</td>
+            <td><button type="button" class="save-user-btn">تحديث</button></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+
+  container.querySelectorAll(".save-user-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const tr = btn.closest("tr");
+      const user_id = tr.dataset.uid;
+      const role = tr.querySelector(".role-select").value;
+      const active = tr.querySelector(".active-select").value === "true";
+      const statusEl = document.getElementById("users-status");
+      try {
+        statusEl.textContent = "جاري التحديث...";
+        await callAdminManageUser({ action: "update_role", user_id, role, active });
+        statusEl.textContent = "تم تحديث الصلاحية بنجاح.";
+        await loadUsersTable();
+      } catch (err) {
+        statusEl.textContent = "خطأ: " + err.message;
+      }
+    });
+  });
+}
+
+document.getElementById("create-user-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById("users-status");
+  const email = document.getElementById("new-user-email").value.trim();
+  const password = document.getElementById("new-user-password").value;
+  const username = document.getElementById("new-user-username").value.trim();
+  const role = document.getElementById("new-user-role").value;
+  const courier_id = document.getElementById("new-user-courier-id").value.trim();
+
+  try {
+    statusEl.textContent = "جاري إنشاء الحساب...";
+    await callAdminManageUser({ action: "create_user", email, password, username, role, courier_id });
+    e.target.reset();
+    statusEl.textContent = "تم إنشاء المستخدم وربطه بصلاحيته بنجاح.";
+    await loadUsersTable();
+  } catch (err) {
+    statusEl.textContent = "خطأ: " + err.message;
+  }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    loadUsersTable();
+  }, 800);
+});
+</script>
+<section id="admin-users-panel" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+  <h3>إدارة المستخدمين والصلاحيات</h3>
+
+  <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
+    <input type="email" id="new-user-email" placeholder="البريد الإلكتروني" required />
+    <input type="password" id="new-user-password" placeholder="كلمة المرور (6 أحرف فأكثر)" minlength="6" required />
+    <input type="text" id="new-user-username" placeholder="اسم المستخدم" />
+    <select id="new-user-role">
+      <option value="OPERATOR">OPERATOR (صلاحيات تشغيلية محدودة)</option>
+      <option value="COURIER">COURIER (مندوب)</option>
+      <option value="SUPER_ADMIN">SUPER_ADMIN (صلاحيات كاملة)</option>
+    </select>
+    <input type="text" id="new-user-courier-id" placeholder="رقم المندوب (اختياري لـ COURIER)" />
+    <button type="submit">إنشاء مستخدم</button>
+  </form>
+
+  <div id="users-status" style="margin-bottom:12px;font-size:14px;"></div>
+  <div id="users-list"></div>
+</section>
 </body>
 </html>
