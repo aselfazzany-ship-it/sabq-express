@@ -807,6 +807,7 @@
 <div id="toast"></div>
 
 <script>
+  window.setPageBackground = window.setPageBackground || function(mode) { document.body.dataset.pageBg = mode || 'admin'; };
 const STORAGE_KEY = 'sabq_db_v9';
 const ADMIN_AUTH_KEY = 'sabq_admin_auth_v3';
 const ADMIN_SESSION_KEY = 'sabq_admin_session_v3';
