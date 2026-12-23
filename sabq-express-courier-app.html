@@ -3,535 +3,660 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تسجيل الدخول — تطبيق المندوب | سبق إكسبريس</title>
+<title>تطبيق المندوب — سبق إكسبريس</title>
 <style>
   :root {
-    --primary: #0f172a; --primary-2: #1e293b; --accent: #f97316; --accent-2: #ea580c;
-    --bg: #0b1220; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
-    --success: #16a34a; --danger: #dc2626; --warning: #d97706;
+    --primary: #0f172a;
+    --primary-2: #1e293b;
+    --accent: #f97316;
+    --accent-2: #ea580c;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body {
     min-height: 100vh;
-    background:
-      linear-gradient(rgba(15, 23, 42, 0.34), rgba(15, 23, 42, 0.56)),
-      url("./hero-banner.jpg") center / cover no-repeat fixed;
-    color: var(--text);
-    overflow-x: hidden;
-  }
-
-  /* غلاف خارجي كامل لصفحة دخول المندوب */
-  .login-screen {
-    min-height: 100vh;
-    width: 100%;
-    padding: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background:
-      linear-gradient(rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0.52)),
-      url("./hero-banner.jpg") center / cover no-repeat fixed;
-  }
-  .login-screen.hidden { display: none; }
-
-  .app-shell {
-    width: 100%; max-width: 460px; background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px); border-radius: 26px; overflow: hidden;
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25);
-  }
-  body.logged-in {
     padding: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(249, 115, 22, 0.28) 0%, transparent 42%),
+      radial-gradient(circle at 88% 22%, rgba(14, 165, 233, 0.24) 0%, transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(234, 88, 12, 0.18) 0%, transparent 50%),
+      linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 48%, #dbeafe 100%);
+    position: relative;
+    overflow-x: hidden;
   }
-  body.logged-in .app-shell {
-    display: block;
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(circle at 50% 45%, #000 35%, rgba(0,0,0,0.25) 100%);
   }
-  body:not(.logged-in) .app-shell {
-    max-width: none;
-    width: 100%;
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    backdrop-filter: none;
-  }
+  body > * { position: relative; z-index: 1; }
 
+  /* شاشة الدخول المضيئة بالـ SVG */
+  .login-screen {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 55%, #ffedd5 100%);
+    border-radius: 26px;
+    padding: 18px 18px 22px;
+    box-shadow: 0 22px 55px rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+  .login-screen.hidden { display: none; }
   .login-brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .brand-left { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 19px; flex-shrink: 0;
+  }
   .login-brand h1 { font-size: 16px; color: var(--primary); }
   .login-brand small { color: var(--muted); font-size: 11px; display: block; }
-  .live-pill { background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .hero-stage { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #cbd5e1; background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 68%, #fed7aa 100%); margin-bottom: 14px; }
-  .hero-svg { width: 100%; height: 190px; display: block; }
+  .live-pill {
+    background: #fff7ed; border: 1px solid #fdba74; color: #c2410c;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .hero-stage {
+    position: relative; border-radius: 18px; overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 68%, #fed7aa 100%);
+    margin-bottom: 14px;
+  }
+  .hero-svg { width: 100%; height: 200px; display: block; }
   .wheel-spin { transform-box: fill-box; transform-origin: center; animation: spinFast 0.42s linear infinite; }
   .speed-line { animation: speedStreak 0.75s linear infinite; }
   .speed-line.s2 { animation-delay: -0.25s; opacity: 0.7; }
-  .speed-line.s3 { animation-delay: -0.5s; opacity: 0.45; }
   .bike-bob { animation: bikeBounce 0.36s ease-in-out infinite alternate; }
   @keyframes spinFast { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   @keyframes speedStreak { 0% { transform: translateX(60px); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateX(-260px); opacity: 0; } }
   @keyframes bikeBounce { from { transform: translateY(0px); } to { transform: translateY(-2.5px); } }
-  .login-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); color: var(--text); border-radius: 18px; padding: 16px; box-shadow: 0 14px 32px rgba(0,0,0,0.28); }
-  .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
-  .mode-tabs button { border: none; background: transparent; padding: 8px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
-  .mode-tabs button.active { background: var(--primary); color: #fff; }
+
+  .login-card {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 18px; padding: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
   .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
   .form-group label { font-size: 12px; font-weight: 700; color: var(--primary-2); }
-  input, select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: #fff; color: var(--text); width: 100%; }
-  .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .btn { border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
-  .btn-primary { background: var(--accent); color: #fff; width: 100%; padding: 11px; font-size: 14px; }
-  .btn-success { background: var(--success); color: #fff; }
-  .btn-warning { background: var(--warning); color: #fff; }
-  .btn-danger { background: var(--danger); color: #fff; }
-  .btn-cancel { background: #475569; color: #fff; }
-  .btn-call { background: #0284c7; color: #fff; }
-  .btn-wa { background: #15803d; color: #fff; }
-  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
-  .btn-dark { background: var(--primary); color: #fff; }
-  .otp-banner { background: #fff7ed; border: 1px dashed var(--accent); color: #9a3412; padding: 10px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .login-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
-  .hint-chip { background: #f1f5f9; color: var(--primary); border: 1px solid var(--border); padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .app-screen { display: none; }
-  .app-screen.active { display: block; }
-  .top-bar { background: var(--primary); color: #fff; padding: 15px 16px; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; text-align: center; background: rgba(255,255,255,0.09); padding: 9px; border-radius: 12px; }
-  .wallet-btn {
-    border: 1px solid rgba(251, 146, 60, 0.45); background: rgba(249, 115, 60, 0.16);
-    color: #fed7aa; border-radius: 999px; width: 34px; height: 34px; font-size: 15px; font-weight: 800;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px;
   }
-  .earnings-screen { display: none; background: #f8fafc; min-height: 620px; }
-  .earnings-screen.active { display: block; }
-  .earnings-hero { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 18px 16px; }
-  .earnings-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .earnings-total-card { margin-top: 14px; background: rgba(249, 115, 60, 0.14); border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 16px; padding: 14px; text-align: center; }
-  .earnings-total-card .lbl { font-size: 12px; color: #fed7aa; }
-  .earnings-total-card .val { font-size: 28px; font-weight: 900; color: #fff; margin-top: 4px; }
-  .earnings-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow-y: auto; }
-  .wallet-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 11px; background: #f8fafc; font-size: 12px; }
-  .stats-grid .lbl { font-size: 10px; color: #cbd5e1; }
-  .stats-grid .val { font-size: 14px; font-weight: 800; margin-top: 2px; }
-  .toolbar { display: flex; gap: 6px; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-  .toolbar input { flex: 1; min-width: 150px; padding: 8px 10px; }
-  .toolbar select { padding: 8px 10px; width: auto; }
-  .list-body { padding: 12px; background: #f8fafc; min-height: 450px; max-height: 72vh; overflow-y: auto; }
-  .order-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-  .order-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .order-card p { font-size: 12px; color: var(--muted); margin: 3px 0; }
-  .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-  .st-OUT { background: #fef3c7; color: #b45309; } .st-HOLD { background: #f3f4f6; color: #374151; } .st-DLV { background: #dcfce7; color: #15803d; }
-  .st-RTO { background: #fee2e2; color: #b91c1c; } .st-CNL { background: #e2e8f0; color: #334155; } .st-REJ { background: #ffe4e6; color: #9f1239; } .st-STL { background: #0f172a; color: #fff; }
-  .contact-bar { display: flex; gap: 8px; margin: 8px 0; }
-  .contact-bar a { flex: 1; }
-  .cod-box { background: #fff7ed; border: 1px dashed var(--accent); padding: 7px 10px; border-radius: 9px; margin: 7px 0; display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; }
-  .pay-box { background: #f0fdf4; border: 1px dashed var(--success); padding: 7px 10px; border-radius: 9px; margin: 6px 0 8px; display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; color: #15803d; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .actions .btn-reject { grid-column: 1 / -1; background: #9f1239; color: #fff; }
-  .reason-btn { width: 100%; text-align: right; justify-content: flex-start; background: #f8fafc; color: var(--primary); border: 1px solid var(--border); padding: 11px 12px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .reason-btn:hover { background: #fff7ed; border-color: var(--accent); }
+  .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .btn {
+    border: none; border-radius: 11px; padding: 9px 12px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; padding: 11px; font-size: 14px; }
+  .btn-outline { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+  .btn-light { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-dlv { background: #15803d; color: #fff; }
+  .btn-hold { background: #b45309; color: #fff; }
+  .btn-rto { background: #b91c1c; color: #fff; }
+  .btn-rej { background: #881337; color: #fff; }
+  .btn-call { background: #0369a1; color: #fff; }
+  .btn-wa { background: #15803d; color: #fff; }
+
+  .login-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .hint-chip {
+    background: #f1f5f9; color: var(--primary); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* شاشة التطبيق داخل إطار الموبايل (Sabq Delivery) */
+  .app-wrap {
+    display: none;
+    width: 100%;
+    max-width: 520px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-wrap.active { display: flex; }
+
+  .top-strip {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.92); color: #fff;
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .phone-frame {
+    width: 100%; max-width: 440px;
+    background: #0b1220;
+    border: 8px solid #1e293b;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
+  }
+  .phone-notch {
+    background: #0b1220; color: #94a3b8; font-size: 11px; font-weight: 700;
+    padding: 9px 18px 4px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .phone-header {
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+    color: #fff; padding: 12px 16px 16px;
+  }
+  .phone-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .phone-head-row h2 { font-size: 17px; font-weight: 900; margin-top: 2px; }
+  .phone-head-row small { color: #cbd5e1; font-size: 11px; }
+  .wallet-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(251, 146, 60, 0.55); background: rgba(249, 115, 22, 0.18);
+    color: #fed7aa; font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .kpi-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .kpi-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 13px; padding: 10px 12px;
+  }
+  .kpi-box .lbl { font-size: 11px; color: #cbd5e1; }
+  .kpi-box .val { font-size: 16px; font-weight: 900; margin-top: 3px; color: #fb923c; }
+  .kpi-box.ok .val { color: #4ade80; }
+
+  .phone-body { background: #f8fafc; padding: 12px; min-height: 490px; max-height: 74vh; overflow-y: auto; }
+  .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .section-bar h3 { font-size: 13px; color: var(--primary); }
+  .count-pill { background: #ffedd5; color: #c2410c; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+  .filters { display: flex; gap: 6px; margin-bottom: 10px; }
+  .filters input { padding: 8px 10px; font-size: 12px; }
+  .filters select { width: auto; padding: 8px 10px; font-size: 12px; }
+
+  .ship-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+  }
+  .ship-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .st-OUT { background: #fef3c7; color: #b45309; }
+  .st-HOLD { background: #e2e8f0; color: #334155; }
+  .st-DLV { background: #dcfce7; color: #15803d; }
+  .st-RTO { background: #fee2e2; color: #b91c1c; }
+  .st-CNL { background: #e2e8f0; color: #334155; }
+  .st-REJ { background: #ffe4e6; color: #9f1239; }
+  .st-STL { background: #0f172a; color: #fff; }
+  .meta-line { font-size: 12px; color: #475569; margin: 3px 0; line-height: 1.5; }
+  .cod-row {
+    margin: 8px 0; padding: 8px 10px; border-radius: 10px;
+    background: #fff7ed; border: 1px dashed #fb923c;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; color: #9a3412;
+  }
+  .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .action-grid .span-3 { grid-column: 1 / -1; }
+
+  .earnings-panel { display: none; background: #f8fafc; min-height: 550px; }
+  .earnings-panel.active { display: block; }
+  .earnings-head { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .earnings-total { margin: 12px; background: #0f172a; color: #fff; border-radius: 16px; padding: 14px; text-align: center; }
+  .earnings-total .val { font-size: 26px; font-weight: 900; color: #4ade80; margin-top: 4px; }
+  .earnings-list { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; }
+  .earn-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 500; align-items: center; justify-content: center; padding: 14px; }
-  .sheet { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; overflow: hidden; }
+  .sheet { background: #fff; width: 100%; max-width: 410px; border-radius: 18px; overflow: hidden; }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); background: #f8fafc; }
-  .sheet-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12px; display: none; z-index: 999; }
+  .sheet-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
+  .reason-btn { width: 100%; text-align: right; background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .reason-btn:hover { background: #fff7ed; border-color: var(--accent); }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 11px; font-size: 12px; display: none; z-index: 999; }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <section id="login-screen" class="login-screen">
-    <div style="width:100%;max-width:450px;">
-      <div class="login-card">
-        <div class="login-brand">
-          <div class="brand-left">
-            <div class="logo">س</div>
-            <div><h1>سبق إكسبريس</h1><small>بوابة المندوب — تسجيل الدخول</small></div>
-          </div>
-          <span class="live-pill">⚡ جاهز</span>
-        </div>
-        <div class="hero-stage">
-          <svg class="hero-svg" viewBox="0 0 420 205" xmlns="http://www.w3.org/2000/svg">
-            <defs><linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
-            <rect class="speed-line" x="260" y="42" width="120" height="3" rx="2" fill="#fb923c"/>
-            <rect class="speed-line s2" x="290" y="76" width="95" height="2.5" rx="2" fill="#38bdf8"/>
-            <rect x="0" y="158" width="420" height="47" fill="url(#roadGrad)"/>
-            <g class="bike-bob">
-              <g class="wheel-spin" style="transform-origin: 125px 156px;"><circle cx="125" cy="156" r="28" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-dasharray="14 8"/><circle cx="125" cy="156" r="10" fill="#f97316"/></g>
-              <g class="wheel-spin" style="transform-origin: 278px 156px;"><circle cx="278" cy="156" r="28" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-dasharray="14 8"/><circle cx="278" cy="156" r="10" fill="#f97316"/></g>
-              <path d="M125 156 L185 122 L252 124 L278 156" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="92" y="84" width="64" height="44" rx="8" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="124" y="111" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">سبق</text>
-              <path d="M180 116 L205 78 L242 84 L232 118 Z" fill="#1d4ed8"/><circle cx="232" cy="58" r="20" fill="#f97316" stroke="#fff" stroke-width="2.5"/>
-            </g>
-          </svg>
-        </div>
-        <div class="mode-tabs" style="display:none;">
-          <button type="button" id="tab-login" class="active" onclick="setAuthMode('login')">تسجيل الدخول</button>
-        </div>
-        <form id="form-login" onsubmit="handleLogin(event)">
-          <div class="form-group"><label for="login-phone">رقم التليفون</label><input type="tel" id="login-phone" required placeholder="010xxxxxxxx"></div>
-          <div class="form-group"><label for="login-password">كلمة المرور</label><input type="password" id="login-password" required placeholder="أدخل كلمة المرور"></div>
-          <div class="row-inline"><span style="font-size:11px;color:var(--muted);">دخول برقم الهاتف المسجل</span><span style="font-size:11px;color:var(--muted);">يتم إدارتها من لوحة الإدارة</span></div>
-          <button type="submit" class="btn btn-primary">دخول إلى البوابة ←</button>
-        </form>
-        <form id="form-register" style="display:none;" onsubmit="handleRegisterPassword(event)">
-          <div class="form-group"><label for="reg-phone">رقم تليفون المندوب</label><input type="tel" id="reg-phone" required placeholder="010xxxxxxxx"></div>
-          <div class="form-group"><label for="reg-password">كلمة المرور الجديدة</label><input type="password" id="reg-password" minlength="4" required></div>
-          <div class="form-group"><label for="reg-password-confirm">تأكيد كلمة المرور</label><input type="password" id="reg-password-confirm" minlength="4" required></div>
-          <button type="submit" class="btn btn-primary">حفظ كلمة المرور والدخول ←</button>
-        </form>
-        <div class="login-meta">
-          <span id="login-status-hint">في انتظار إدخال رقم التليفون...</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="hint-chip" onclick="reloadDB()">🔄 مزامنة</button>
-            <label class="hint-chip" style="cursor:pointer;">📥 JSON<input type="file" accept=".json" style="display:none;" onchange="importDB(event)"></label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section id="app-screen" class="app-screen">
-    <div class="top-bar">
-      <div class="top-row">
-        <div><h1 id="courier-name-title">المندوب</h1><small id="courier-sub-title" style="color:#94a3b8;font-size:11px;"></small></div>
-        <button type="button" class="wallet-btn" onclick="openEarningsScreen()" title="إجمالي العمولات وتفاصيل الأوردرات">💰</button>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline" style="padding:6px 9px;font-size:11px;" onclick="reloadDB()">🔄</button>
-          <button type="button" class="btn btn-outline" style="padding:6px 9px;font-size:11px;" onclick="logoutCourier()">خروج</button>
-        </div>
-      </div>
-      <div class="stats-grid">
-        <div><div class="lbl">عهدة</div><div class="val" id="st-out">0</div></div>
-        <div><div class="lbl">تم تسليمه</div><div class="val" id="st-dlv" style="color:#4ade80;">0</div></div>
-        <div><div class="lbl">كاش معاك</div><div class="val" id="st-cash" style="color:#fb923c;">0 ج</div></div>
-      </div>
+<section id="login-screen" class="login-screen">
+  <div class="login-brand">
+    <div class="brand-left">
+      <div class="logo">س</div>
+      <div><h1>سبق إكسبريس</h1><small>بوابة المندوب — تسجيل الدخول</small></div>
     </div>
-    <div class="toolbar">
-      <input type="text" id="search-input" placeholder="بحث..." oninput="renderCourierApp()">
-      <select id="status-filter" onchange="renderCourierApp()">
-        <option value="ACTIVE">النشطة</option><option value="ALL">الكل</option><option value="DLV">تم التسليم</option><option value="HOLD">مؤجل</option><option value="RTO">مرتجع</option><option value="REJ">رفض الاستلام</option><option value="CNL">ملغاة</option>
-      </select>
-    </div>
-    <div class="list-body" id="orders-list"></div>
-  </section>
-  <section id="earnings-screen" class="earnings-screen">
-    <div class="earnings-hero">
-      <div class="earnings-hero-top">
-        <div>
-          <h1 style="font-size:17px;">💰 العمولات والمستحقات</h1>
-          <small id="earnings-courier-sub" style="color:#94a3b8;font-size:11px;"></small>
-        </div>
-        <button type="button" class="btn btn-outline" style="padding:6px 11px;font-size:12px;" onclick="closeEarningsScreen()">→ رجوع</button>
-      </div>
-      <div class="earnings-total-card">
-        <div class="lbl">إجمالي العمولات من الأوردرات</div>
-        <div class="val" id="earnings-page-total">0 ج</div>
-      </div>
-    </div>
-    <div class="earnings-body" id="earnings-page-list"></div>
-  </section>
-</div>
+    <span class="live-pill">⚡ جاهز</span>
+  </div>
 
-<div id="forgot-modal" class="modal-backdrop" onclick="if(event.target===this) closeForgotModal()">
-  <div class="sheet">
-    <div class="sheet-head"><h3>📲 استعادة كلمة المرور (OTP)</h3><button type="button" class="btn btn-outline" onclick="closeForgotModal()">✕</button></div>
-    <div class="sheet-body">
-      <div style="display:flex;gap:6px;"><input type="tel" id="forgot-phone" placeholder="رقم التليفون"><button type="button" class="btn btn-dark" onclick="sendResetOtp()">إرسال OTP</button></div>
-      <div id="otp-box" class="otp-banner" style="display:none;"><div>كود التحقق: <strong id="otp-preview-code"></strong></div><a id="otp-wa-link" class="btn btn-wa" style="padding:6px 10px;font-size:11px;" target="_blank" rel="noopener">واتساب</a></div>
-      <form onsubmit="confirmResetPassword(event)" style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="forgot-otp-input" maxlength="6" required placeholder="كود OTP">
-        <input type="password" id="forgot-new-pass" minlength="4" required placeholder="كلمة المرور الجديدة">
-        <input type="password" id="forgot-new-pass-confirm" minlength="4" required placeholder="تأكيد كلمة المرور الجديدة">
-        <button type="submit" class="btn btn-primary">تغيير كلمة المرور الآن</button>
-      </form>
+  <div class="hero-stage">
+    <svg class="hero-svg" viewBox="0 0 420 205" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
+      <rect class="speed-line" x="260" y="42" width="120" height="3" rx="2" fill="#fb923c"/>
+      <rect class="speed-line s2" x="290" y="76" width="95" height="2.5" rx="2" fill="#38bdf8"/>
+      <rect x="0" y="158" width="420" height="47" fill="url(#roadGrad)"/>
+      <g class="bike-bob">
+        <g class="wheel-spin" style="transform-origin: 125px 156px;"><circle cx="125" cy="156" r="28" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-dasharray="14 8"/><circle cx="125" cy="156" r="10" fill="#f97316"/></g>
+        <g class="wheel-spin" style="transform-origin: 278px 156px;"><circle cx="278" cy="156" r="28" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-dasharray="14 8"/><circle cx="278" cy="156" r="10" fill="#f97316"/></g>
+        <path d="M125 156 L185 122 L252 124 L278 156" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="92" y="84" width="64" height="44" rx="8" fill="#f97316" stroke="#fff" stroke-width="2"/><text x="124" y="111" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">سبق</text>
+        <path d="M180 116 L205 78 L242 84 L232 118 Z" fill="#1d4ed8"/><circle cx="232" cy="58" r="20" fill="#f97316" stroke="#fff" stroke-width="2.5"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="login-card">
+    <form id="form-login" onsubmit="handleLogin(event)">
+      <div class="form-group"><label for="login-phone">رقم التليفون</label><input type="tel" id="login-phone" required placeholder="010xxxxxxxx"></div>
+      <div class="form-group"><label for="login-password">كلمة المرور</label><input type="password" id="login-password" required placeholder="أدخل كلمة المرور"></div>
+      <div class="row-inline"><span style="font-size:11px;color:var(--muted);">دخول برقم الهاتف المسجل</span><span style="font-size:11px;color:var(--muted);">يتم إدارتها من لوحة الإدارة</span></div>
+      <button type="submit" class="btn btn-primary">دخول إلى البوابة ←</button>
+    </form>
+
+    <form id="form-register" style="display:none;" onsubmit="handleRegisterPassword(event)">
+      <div class="form-group"><label for="reg-phone">رقم تليفون المندوب</label><input type="tel" id="reg-phone" required placeholder="010xxxxxxxx"></div>
+      <div class="form-group"><label for="reg-password">كلمة المرور الجديدة</label><input type="password" id="reg-password" minlength="4" required></div>
+      <div class="form-group"><label for="reg-password-confirm">تأكيد كلمة المرور</label><input type="password" id="reg-password-confirm" minlength="4" required></div>
+      <button type="submit" class="btn btn-primary">حفظ كلمة المرور والدخول ←</button>
+    </form>
+
+    <div class="login-meta">
+      <span id="login-status-hint">يمكنك إنشاء كلمة مرور أو استيراد JSON</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="hint-chip" onclick="reloadDB()">🔄 مزامنة</button>
+        <label class="hint-chip" style="cursor:pointer;">📥 JSON<input type="file" accept=".json" style="display:none;" onchange="importDB(event)"></label>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<section id="app-wrap" class="app-wrap">
+  <div class="top-strip">
+    <div style="font-size:12px;">
+      <strong>تطبيق مندوب سبق ديليفري</strong> — <span id="strip-courier">-</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="reloadDB()">🔄 تحديث</button>
+      <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="logoutCourier()">خروج</button>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="phone-notch">
+      <span>Sabq Delivery</span>
+      <span id="clock-lbl">--:--</span>
+    </div>
+
+    <div id="main-panel">
+      <div class="phone-header">
+        <div class="phone-head-row">
+          <div>
+            <small>تطبيق مندوب سبق ديليفري</small>
+            <h2 id="courier-name">المندوب</h2>
+            <small id="courier-meta"></small>
+          </div>
+          <button type="button" class="wallet-btn" onclick="openEarnings()" title="عمولاتك التقديرية">💰</button>
+        </div>
+
+        <div class="kpi-2x2">
+          <div class="kpi-box"><div class="lbl">أوردرات OUT</div><div class="val" id="k-out">0</div></div>
+          <div class="kpi-box"><div class="lbl">المطلوب تحصيله</div><div class="val" id="k-cod">0 ج</div></div>
+          <div class="kpi-box ok"><div class="lbl">المحصل فعلياً</div><div class="val" id="k-collected">0 ج</div></div>
+          <div class="kpi-box ok"><div class="lbl">عمولتك التقديرية</div><div class="val" id="k-comm">0 ج</div></div>
+        </div>
+      </div>
+
+      <div class="phone-body">
+        <div class="section-bar">
+          <h3>الشحنات المسندة لك اليوم</h3>
+          <span class="count-pill" id="k-count">0 شحنات</span>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="q-input" placeholder="بحث بالبوليصة أو الاسم أو الهاتف..." oninput="renderOrders()">
+          <select id="st-filter" onchange="renderOrders()">
+            <option value="ACTIVE">النشطة</option>
+            <option value="ALL">الكل</option>
+            <option value="DLV">تم التسليم</option>
+            <option value="HOLD">مؤجل</option>
+            <option value="RTO">مرتجع</option>
+            <option value="REJ">رفض الاستلام</option>
+            <option value="CNL">ملغاة</option>
+          </select>
+        </div>
+
+        <div id="orders-list"></div>
+      </div>
+    </div>
+
+    <div id="earnings-panel" class="earnings-panel">
+      <div class="earnings-head">
+        <div>
+          <strong style="font-size:15px;">💰 العمولات والمستحقات</strong>
+          <div id="earn-sub" style="font-size:11px;color:#cbd5e1;"></div>
+        </div>
+        <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="closeEarnings()">→ رجوع</button>
+      </div>
+      <div class="earnings-total">
+        <div style="font-size:12px;color:#cbd5e1;">إجمالي العمولات من الأوردرات</div>
+        <div class="val" id="earn-total">0 ج</div>
+      </div>
+      <div class="earnings-list" id="earn-list"></div>
+    </div>
+  </div>
+</section>
+
 <div id="hold-modal" class="modal-backdrop" onclick="if(event.target===this) closeHoldModal()">
   <div class="sheet">
-    <div class="sheet-head"><h3>⏸️ جدولة تأجيل الشحنة</h3><button type="button" class="btn btn-outline" onclick="closeHoldModal()">✕</button></div>
-    <form class="sheet-body" onsubmit="confirmHoldShipment(event)">
-      <div class="form-group"><label for="hold-date">تاريخ إعادة التسليم</label><input type="date" id="hold-date" required></div>
-      <div class="form-group"><label for="hold-time">الفترة / الموعد</label>
-        <select id="hold-time" required>
+    <div class="sheet-head"><h3>⏸️ جدولة تأجيل الشحنة</h3><button type="button" class="btn btn-light" onclick="closeHoldModal()">✕</button></div>
+    <form class="sheet-body" onsubmit="confirmHold(event)">
+      <div class="form-group"><label>تاريخ إعادة التسليم</label><input type="date" id="hold-date" required></div>
+      <div class="form-group"><label>الفترة</label>
+        <select id="hold-slot" required>
           <option value="صباحاً (9 ص - 1 م)">صباحاً (9 ص - 1 م)</option>
           <option value="ظهراً (1 م - 5 م)">ظهراً (1 م - 5 م)</option>
           <option value="مساءً (5 م - 10 م)">مساءً (5 م - 10 م)</option>
         </select>
       </div>
-      <div class="form-group"><label for="hold-reason">سبب التأجيل (اختياري)</label><input type="text" id="hold-reason" placeholder="مثال: العميل خارج المنزل / طلب موعد آخر"></div>
-      <button type="submit" class="btn btn-warning">تأكيد التأجيل بالموعد</button>
+      <div class="form-group"><label>سبب التأجيل (اختياري)</label><input type="text" id="hold-reason" placeholder="مثال: العميل خارج المنزل"></div>
+      <button type="submit" class="btn btn-hold" style="padding:11px;">تأكيد التأجيل</button>
     </form>
   </div>
 </div>
-<div id="confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal()">
-  <div class="sheet">
-    <div class="sheet-head"><h3 id="confirm-action-title">تأكيد الإجراء</h3><button type="button" class="btn btn-outline" onclick="closeConfirmModal()">✕</button></div>
-    <div class="sheet-body" style="text-align:center;">
-      <p id="confirm-action-msg" style="font-size:14px;line-height:1.7;color:var(--primary);"></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
-        <button type="button" id="confirm-yes-btn" class="btn btn-success" onclick="executePendingStatus()">نعم، تأكيد</button>
-        <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">لا، إلغاء</button>
-      </div>
-    </div>
-  </div>
-</div>
+
 <div id="rto-modal" class="modal-backdrop" onclick="if(event.target===this) closeRtoModal()">
   <div class="sheet">
-    <div class="sheet-head"><h3>↩️ اختر سبب المرتجع</h3><button type="button" class="btn btn-outline" onclick="closeRtoModal()">✕</button></div>
-    <div class="sheet-body" id="rto-reasons-list"></div>
+    <div class="sheet-head"><h3>↩️ اختر سبب المرتجع</h3><button type="button" class="btn btn-light" onclick="closeRtoModal()">✕</button></div>
+    <div class="sheet-body" id="rto-reasons"></div>
   </div>
 </div>
+
 <div id="reject-modal" class="modal-backdrop" onclick="if(event.target===this) closeRejectModal()">
   <div class="sheet">
-    <div class="sheet-head"><h3>⛔ رفض الاستلام</h3><button type="button" class="btn btn-outline" onclick="closeRejectModal()">✕</button></div>
+    <div class="sheet-head"><h3>⛔ رفض الاستلام</h3><button type="button" class="btn btn-light" onclick="closeRejectModal()">✕</button></div>
     <div class="sheet-body">
-      <p id="reject-ship-info" style="font-size:13px;color:var(--muted);"></p>
-      <button type="button" class="btn btn-success" style="padding:12px;" onclick="confirmRejectShipping(true)">✅ تم دفع الشحن</button>
-      <button type="button" class="btn btn-danger" style="padding:12px;" onclick="confirmRejectShipping(false)">❌ رفض دفع الشحن</button>
+      <p id="reject-info" style="font-size:12px;color:var(--muted);"></p>
+      <button type="button" class="btn btn-dlv" style="padding:11px;" onclick="setStatusDirect(pendingRejectId,'REJ','رفض الاستلام: تم دفع الشحن',{shippingPaid:true});closeRejectModal();">✅ تم دفع الشحن</button>
+      <button type="button" class="btn btn-rto" style="padding:11px;" onclick="setStatusDirect(pendingRejectId,'REJ','رفض الاستلام: رفض دفع الشحن',{shippingPaid:false});closeRejectModal();">❌ رفض دفع الشحن</button>
     </div>
   </div>
 </div>
-<div id="earnings-modal" class="modal-backdrop" onclick="if(event.target===this) closeEarningsModal()">
-  <div class="sheet">
-    <div class="sheet-head"><h3>💰 مستحقاتي من الأوردرات</h3><button type="button" class="btn btn-outline" onclick="closeEarningsModal()">✕</button></div>
-    <div class="sheet-body" style="max-height:72vh;overflow-y:auto;">
-      <div id="earnings-total-box" class="pay-box" style="margin:0;"></div>
-      <div id="earnings-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
+
 <div id="toast"></div>
+
 <script>
-const STORAGE_KEY = 'sabq_db_v9', PASS_KEY = 'sabq_courier_passwords_v1', PLAIN_KEY = 'sabq_courier_plain_v1', SESSION_KEY = 'sabq_courier_session';
-const ZONES = { 'Zone A': { fee: 55, cDlv: 35, cRto: 15 }, 'Zone B': { fee: 65, cDlv: 40, cRto: 20 }, 'Zone C': { fee: 85, cDlv: 55, cRto: 25 } };
-const STATUS_LABELS = { OUT: 'مع المندوب', HOLD: 'مؤجل', DLV: 'تم التسليم', RTO: 'مرتجع', CNL: 'ملغاة', REJ: 'رفض الاستلام', STL: 'تمت التسوية' };
-let DB = loadDB(), PASS_DB = loadPasswords(), currentCourier = null, resetOtpState = null;
-function loadDB() { try { const r = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (r && Array.isArray(r.shipments)) return r; } catch (e) {} return { merchants: [], couriers: [], shipments: [], settlements: [], seq: 0 }; }
+const STORAGE_KEY = 'sabq_db_v9';
+const PASS_KEY = 'sabq_courier_passwords_v1';
+const PLAIN_KEY = 'sabq_courier_plain_v1';
+const SESSION_KEY = 'sabq_courier_session';
+
+const DEFAULT_ZONES = {
+  'Zone A': { fee: 55, cDlv: 35, cRto: 15 },
+  'Zone B': { fee: 65, cDlv: 40, cRto: 20 },
+  'Zone C': { fee: 85, cDlv: 55, cRto: 25 }
+};
+const STATUS_LABELS = {
+  OUT: 'قيد التوصيل',
+  HOLD: 'مؤجل',
+  DLV: 'تم التسليم',
+  RTO: 'مرتجع',
+  CNL: 'ملغاة',
+  REJ: 'رفض الاستلام',
+  STL: 'تمت التسوية'
+};
+const RTO_REASONS = [
+  'رقم خاطئ', 'العميل لغى الأوردر', 'تهرب قبل الوصول والتنسيق',
+  'التليفون مغلق باستمرار', 'العميل لا يرد', 'العميل لم يطلب شيء',
+  'اختلاف سعر المنتج', 'شحنة مكررة', 'خارج نطاق التغطية'
+];
+
+let DB = loadDB();
+let PASS_DB = loadPasswords();
+let currentCourier = null;
+let pendingHoldId = null;
+let pendingRtoId = null;
+let pendingRejectId = null;
+
+function loadDB() {
+  try {
+    const r = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (r && Array.isArray(r.shipments)) return r;
+  } catch (e) {}
+  return { merchants: [], couriers: [], shipments: [], settlements: [], customZones: {}, seq: 0 };
+}
 function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
 function loadPasswords() { try { return JSON.parse(localStorage.getItem(PASS_KEY)) || {}; } catch (e) { return {}; } }
 function savePasswords() { localStorage.setItem(PASS_KEY, JSON.stringify(PASS_DB)); }
-async function hashPassword(str) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
-function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 2600); }
+function getZones() { return { ...DEFAULT_ZONES, ...(DB.customZones || {}) }; }
 function cleanPhone(p) { return String(p || '').replace(/\D+/g, ''); }
-function normalizePhone(p) { let d = cleanPhone(p); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('20')) return d; if (d.startsWith('0')) return '2' + d; return '20' + d; }
-function findCourierByPhone(phone) { const d = cleanPhone(phone); return d ? DB.couriers.find(c => cleanPhone(c.phone) === d) || null : null; }
-function setAuthMode(mode) {
-  const isLogin = mode === 'login';
-  document.getElementById('tab-login').classList.toggle('active', isLogin);
-  document.getElementById('tab-register').classList.toggle('active', !isLogin);
-  document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
-  document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
+function normalizePhone(p) {
+  let d = cleanPhone(p);
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('20')) return d;
+  if (d.startsWith('0')) return '2' + d;
+  return '20' + d;
 }
-async function handleRegisterPassword(e) {
-  e.preventDefault();
-  const digits = cleanPhone(document.getElementById('reg-phone').value.trim());
-  const p1 = document.getElementById('reg-password').value, p2 = document.getElementById('reg-password-confirm').value;
-  if (p1 !== p2) { toast('كلمتا المرور غير متطابقتين'); return; }
-  let courier = findCourierByPhone(digits);
-  if (!courier) { if (DB.couriers.length > 0) { toast('الرقم غير مسجل في الإدارة'); return; } courier = { id: 'C' + Date.now().toString().slice(-4), name: 'مندوب ' + digits.slice(-4), phone: digits }; DB.couriers.push(courier); saveDB(); }
-  if (PASS_DB[courier.id]) { toast('الرقم لديه كلمة مرور بالفعل'); setAuthMode('login'); return; }
-  PASS_DB[courier.id] = await hashPassword(p1); savePasswords();
-  currentCourier = courier; localStorage.setItem(SESSION_KEY, JSON.stringify(courier)); showAppScreen();
+function findCourierByPhone(phone) {
+  const d = cleanPhone(phone);
+  return d ? (DB.couriers || []).find(c => cleanPhone(c.phone) === d) || null : null;
+}
+async function hashPassword(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 2500);
+}
+function updateClock() {
+  const el = document.getElementById('clock-lbl');
+  if (el) el.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+}
+function updateHint() {
+  const el = document.getElementById('login-status-hint');
+  if (!el) return;
+  el.textContent = (DB.couriers && DB.couriers.length)
+    ? `عدد المناديب: ${DB.couriers.length}`
+    : 'يمكنك إنشاء كلمة مرور أو استيراد JSON';
 }
 async function handleLogin(e) {
   e.preventDefault();
   const courier = findCourierByPhone(document.getElementById('login-phone').value.trim());
   if (!courier) { toast('رقم التليفون غير مسجل'); return; }
-  const stored = PASS_DB[courier.id];
-  if (!stored) { toast('أنشئ كلمة مرور أولاً'); setAuthMode('register'); return; }
   const inputPass = document.getElementById('login-password').value;
   let plainMap = {};
   try { plainMap = JSON.parse(localStorage.getItem(PLAIN_KEY)) || {}; } catch (e) {}
+  const storedHash = PASS_DB[courier.id];
   const plainMatch = plainMap[courier.id] && plainMap[courier.id] === inputPass;
-  if (!plainMatch && (await hashPassword(inputPass)) !== stored) { toast('كلمة المرور غير صحيحة'); return; }
-  currentCourier = courier; localStorage.setItem(SESSION_KEY, JSON.stringify(courier)); showAppScreen();
+  if (!storedHash && !plainMatch) {
+    document.getElementById('form-login').style.display = 'none';
+    document.getElementById('form-register').style.display = 'block';
+    document.getElementById('reg-phone').value = courier.phone || '';
+    toast('أنشئ كلمة مرور أولاً');
+    return;
+  }
+  const hashMatch = storedHash && (await hashPassword(inputPass)) === storedHash;
+  if (!plainMatch && !hashMatch) { toast('كلمة المرور غير صحيحة'); return; }
+  enterApp(courier);
 }
-function openForgotModal() { document.getElementById('forgot-phone').value = document.getElementById('login-phone').value.trim(); document.getElementById('otp-box').style.display = 'none'; resetOtpState = null; document.getElementById('forgot-modal').style.display = 'flex'; }
-function closeForgotModal() { document.getElementById('forgot-modal').style.display = 'none'; }
-function sendResetOtp() {
-  const courier = findCourierByPhone(document.getElementById('forgot-phone').value.trim());
-  if (!courier) { toast('الرقم غير مسجل'); return; }
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  resetOtpState = { courierId: courier.id, code, expiresAt: Date.now() + 120000 };
-  document.getElementById('otp-preview-code').textContent = code;
-  document.getElementById('otp-wa-link').href = `https://wa.me/${normalizePhone(courier.phone)}?text=${encodeURIComponent('كود استعادة كلمة المرور: ' + code)}`;
-  document.getElementById('otp-box').style.display = 'flex';
-}
-async function confirmResetPassword(e) {
+async function handleRegisterPassword(e) {
   e.preventDefault();
-  if (!resetOtpState || Date.now() > resetOtpState.expiresAt) { toast('أعد إرسال OTP'); return; }
-  const p1 = document.getElementById('forgot-new-pass').value, p2 = document.getElementById('forgot-new-pass-confirm').value;
-  if (document.getElementById('forgot-otp-input').value.trim() !== resetOtpState.code) { toast('كود OTP غير صحيح'); return; }
+  const p1 = document.getElementById('reg-password').value;
+  const p2 = document.getElementById('reg-password-confirm').value;
   if (p1 !== p2) { toast('كلمتا المرور غير متطابقتين'); return; }
-  PASS_DB[resetOtpState.courierId] = await hashPassword(p1); savePasswords(); closeForgotModal(); toast('تم تغيير كلمة المرور');
+  const courier = findCourierByPhone(document.getElementById('reg-phone').value.trim());
+  if (!courier) { toast('الرقم غير مسجل في الإدارة'); return; }
+  PASS_DB[courier.id] = await hashPassword(p1);
+  savePasswords();
+  enterApp(courier);
+}
+function enterApp(courier) {
+  currentCourier = courier;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(courier));
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-wrap').classList.add('active');
+  document.getElementById('strip-courier').textContent = courier.name;
+  document.getElementById('courier-name').textContent = courier.name;
+  document.getElementById('courier-meta').textContent = `كود: ${courier.id} • هاتف: ${courier.phone || '-'}`;
+  renderOrders();
 }
 function logoutCourier() {
   currentCourier = null;
   localStorage.removeItem(SESSION_KEY);
-  document.body.classList.remove('logged-in');
-  document.getElementById('app-screen').classList.remove('active');
-  document.getElementById('earnings-screen').classList.remove('active');
+  document.getElementById('app-wrap').classList.remove('active');
   document.getElementById('login-screen').classList.remove('hidden');
 }
-function showAppScreen() {
-  document.body.classList.add('logged-in');
-  document.getElementById('login-screen').classList.add('hidden');
-  document.getElementById('app-screen').classList.add('active');
-  document.getElementById('courier-name-title').textContent = currentCourier.name;
-  document.getElementById('courier-sub-title').textContent = `هاتف: ${currentCourier.phone || '-'} | كود: ${currentCourier.id}`;
-  renderCourierApp();
+function reloadDB() {
+  DB = loadDB();
+  PASS_DB = loadPasswords();
+  updateHint();
+  if (currentCourier) renderOrders();
+  toast('تمت المزامنة');
 }
-function reloadDB() { DB = loadDB(); PASS_DB = loadPasswords(); updateLoginHint(); if (currentCourier) renderCourierApp(); toast('تمت المزامنة'); }
-function openEarningsScreen() {
+function importDB(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const p = JSON.parse(ev.target.result);
+      if (Array.isArray(p.shipments)) { DB = p; saveDB(); updateHint(); toast('تم الاستيراد'); }
+    } catch { toast('ملف غير صالح'); }
+  };
+  r.readAsText(f); e.target.value = '';
+}
+function renderOrders() {
   if (!currentCourier) return;
-  const rows = DB.shipments.filter(s => s.courierId === currentCourier.id && s.status !== 'STL' && ['DLV','RTO','CNL','REJ'].includes(s.status));
-  let total = 0;
-  const items = rows.map(s => {
-    const z = ZONES[s.zone] || { cDlv: 35, cRto: 15 };
-    const amt = s.status === 'DLV' ? z.cDlv : z.cRto;
-    total += amt;
-    const stText = STATUS_LABELS[s.status] || s.status;
-    return `<div class="wallet-row">
-      <div>
-        <strong>${s.id}</strong> — ${s.customerName}
-        <div style="color:var(--muted);font-size:11px;">${s.zone} • ${stText}${s.rtoReason ? ' (' + s.rtoReason + ')' : ''}</div>
-      </div>
-      <strong style="color:var(--success);font-size:13px;">+${amt} ج</strong>
-    </div>`;
+  const zones = getZones();
+  const base = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL');
+  const outRows = base.filter(s => s.status === 'OUT' || s.status === 'HOLD');
+  const codPending = outRows.reduce((sum, s) => sum + (Number(s.cod) || 0), 0);
+  const collected = base.reduce((sum, s) => {
+    const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
+    if (s.status === 'DLV') return sum + (Number(s.cod) || 0);
+    if (s.status === 'REJ' && s.shippingPaid) return sum + (Number(z.fee) || 0);
+    return sum;
+  }, 0);
+  const comm = base.filter(s => ['DLV', 'RTO', 'CNL', 'REJ'].includes(s.status)).reduce((sum, s) => {
+    const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
+    return sum + (s.status === 'DLV' ? (Number(z.cDlv) || 0) : (Number(z.cRto) || 0));
+  }, 0);
+
+  document.getElementById('k-out').textContent = outRows.length;
+  document.getElementById('k-cod').textContent = codPending.toLocaleString() + ' ج';
+  document.getElementById('k-collected').textContent = collected.toLocaleString() + ' ج';
+  document.getElementById('k-comm').textContent = comm.toLocaleString() + ' ج';
+  document.getElementById('k-count').textContent = base.length + ' شحنات';
+
+  const q = (document.getElementById('q-input').value || '').trim().toLowerCase();
+  const mode = document.getElementById('st-filter').value;
+  const rows = base.filter(s => {
+    const matchQ = !q || [s.id, s.customerName, s.phone, s.address].some(v => String(v || '').toLowerCase().includes(q));
+    const matchSt = mode === 'ALL' ? true : (mode === 'ACTIVE' ? (s.status === 'OUT' || s.status === 'HOLD') : s.status === mode);
+    return matchQ && matchSt;
   });
-  document.getElementById('earnings-courier-sub').textContent = `${currentCourier.name} • كود: ${currentCourier.id}`;
-  document.getElementById('earnings-page-total').textContent = total.toLocaleString() + ' ج';
-  document.getElementById('earnings-page-list').innerHTML = items.length
-    ? items.join('')
-    : '<p style="text-align:center;color:var(--muted);padding:32px;">لا توجد أوردرات طلع لها عمولة حتى الآن</p>';
-  document.getElementById('app-screen').classList.remove('active');
-  document.getElementById('earnings-screen').classList.add('active');
-}
-function closeEarningsScreen() {
-  document.getElementById('earnings-screen').classList.remove('active');
-  document.getElementById('app-screen').classList.add('active');
-}
-function importDB(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.shipments)) { DB = p; saveDB(); updateLoginHint(); toast('تم الاستيراد'); } } catch { toast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
-function updateLoginHint() { document.getElementById('login-status-hint').textContent = DB.couriers.length ? `عدد المناديب: ${DB.couriers.length}` : 'يمكنك إنشاء كلمة مرور أو استيراد JSON'; }
-function renderCourierApp() {
-  if (!currentCourier) return;
-  const q = document.getElementById('search-input').value.trim().toLowerCase(), mode = document.getElementById('status-filter').value;
-  const base = DB.shipments.filter(s => s.courierId === currentCourier.id && s.status !== 'STL');
-  document.getElementById('st-out').textContent = base.filter(s => s.status === 'OUT' || s.status === 'HOLD').length;
-  document.getElementById('st-dlv').textContent = base.filter(s => s.status === 'DLV').length;
-  const grossC = base.reduce((a, b) => a + (b.status === 'DLV' ? Number(b.cod)||0 : (b.status === 'REJ' && b.shippingPaid ? ZONES[b.zone].fee : 0)), 0);
-  const commC = base.filter(b => ['DLV','RTO','CNL','REJ'].includes(b.status)).reduce((a, b) => a + (b.status === 'DLV' ? ZONES[b.zone].cDlv : ZONES[b.zone].cRto), 0);
-  document.getElementById('st-cash').textContent = Math.max(0, grossC - commC).toLocaleString() + ' ج';
 
-  const list = base.filter(s => (!q || s.id.toLowerCase().includes(q) || s.customerName.toLowerCase().includes(q) || s.phone.includes(q)) && (mode === 'ALL' ? true : (mode === 'ACTIVE' ? (s.status === 'OUT' || s.status === 'HOLD') : s.status === mode)));
-  document.getElementById('orders-list').innerHTML = list.length ? list.map(s => {
-    return `<div class="order-card"><div class="order-top"><strong>${s.id}</strong><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></div><p><strong>العميل:</strong> ${s.customerName} (${s.phone})</p><p><strong>العنوان:</strong> ${s.zone} — ${s.address}</p>${s.holdUntil ? `<p style="color:#b45309;font-weight:700;">⏰ موعد التأجيل: ${s.holdUntil}${s.holdReason ? ' — ' + s.holdReason : ''}</p>` : ''}${s.rtoReason ? `<p style="color:#b91c1c;font-weight:700;">↩️ سبب المرتجع: ${s.rtoReason}</p>` : ''}${s.status==='REJ' ? `<p style="color:#9f1239;font-weight:700;">⛔ حالة الشحن: ${s.shippingPaid ? 'تم دفع الشحن' : 'رفض دفع الشحن'}</p>` : ''}<div class="contact-bar"><a class="btn btn-call" href="tel:${s.phone}">📞 اتصال</a><a class="btn btn-wa" href="https://wa.me/${normalizePhone(s.phone)}" target="_blank" rel="noopener">💬 واتساب</a></div><div class="cod-box"><span>COD</span><span>${s.cod} جنيه</span></div>${(s.status==='OUT'||s.status==='HOLD')?`<div class="actions"><button class="btn btn-success" onclick="setSt('${s.id}','DLV','تم التسليم')">✅ تسليم</button><button class="btn btn-warning" onclick="openHoldModal('${s.id}')">⏸️ تأجيل</button><button class="btn btn-danger" onclick="openRtoModal('${s.id}')">↩️ مرتجع</button><button class="btn btn-cancel" onclick="setSt('${s.id}','CNL','ملغاة')">🚫 ملغاة</button><button class="btn btn-reject" onclick="openRejectModal('${s.id}')">⛔ رفض الاستلام</button></div>`:''}</div>`;
-  }).join('') : '<p style="text-align:center;color:var(--muted);padding:36px;">لا توجد شحنات</p>';
+  document.getElementById('orders-list').innerHTML = rows.length ? rows.map(s => {
+    const canAct = s.status === 'OUT' || s.status === 'HOLD';
+    return `
+      <div class="ship-card">
+        <div class="ship-top">
+          <strong>${s.id}</strong>
+          <span class="badge st-${s.status}">${s.status} - ${STATUS_LABELS[s.status] || s.status}</span>
+        </div>
+        <div style="font-size:14px;font-weight:800;color:var(--primary);">${s.customerName}</div>
+        <div class="meta-line">📍 ${s.zone}${s.area ? ' — ' + s.area : ''} • ${s.address || ''}</div>
+        <div class="meta-line">📞 ${s.phone || '-'}</div>
+        ${s.bagCode ? `<div class="meta-line">📦 ${s.bagCode}</div>` : ''}
+        ${s.holdUntil ? `<div class="meta-line" style="color:#b45309;font-weight:700;">⏰ مؤجل: ${s.holdUntil}</div>` : ''}
+        ${s.rtoReason ? `<div class="meta-line" style="color:#b91c1c;font-weight:700;">↩️ سبب المرتجع: ${s.rtoReason}</div>` : ''}
+        <div class="cod-row">
+          <span>المبلغ المطلوب (COD)</span>
+          <span>${Number(s.cod || 0).toLocaleString()} ج</span>
+        </div>
+        <div class="contact-row">
+          <a class="btn btn-call" href="tel:${s.phone}">📞 اتصال</a>
+          <a class="btn btn-wa" href="https://wa.me/${normalizePhone(s.phone)}" target="_blank" rel="noopener">💬 واتساب</a>
+        </div>
+        ${canAct ? `
+          <div class="action-grid">
+            <button type="button" class="btn btn-dlv" onclick="setStatusDirect('${s.id}','DLV','تم التسليم')">تم التسليم</button>
+            <button type="button" class="btn btn-hold" onclick="openHoldModal('${s.id}')">تأجيل</button>
+            <button type="button" class="btn btn-rto" onclick="openRtoModal('${s.id}')">مرتجع</button>
+            <button type="button" class="btn btn-rej span-3" onclick="openRejectModal('${s.id}')">⛔ رفض الاستلام</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('') : '<p style="text-align:center;color:var(--muted);padding:34px;font-size:13px;">لا توجد شحنات مطابقة</p>';
 }
-
-let pendingHoldId = null;
-function openHoldModal(id) {
-  const s = DB.shipments.find(x => x.id === id);
+function setStatusDirect(id, status, note, extra) {
+  const s = (DB.shipments || []).find(x => x.id === id);
   if (!s) return;
+  s.status = status; s.note = note;
+  if (extra) Object.assign(s, extra);
+  saveDB(); renderOrders(); toast('تم التحديث: ' + note);
+}
+function openHoldModal(id) {
   pendingHoldId = id;
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  document.getElementById('hold-date').value = s.holdDate || tomorrow;
-  document.getElementById('hold-time').value = s.holdSlot || 'صباحاً (9 ص - 1 م)';
-  document.getElementById('hold-reason').value = s.holdReason || '';
+  document.getElementById('hold-date').value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  document.getElementById('hold-reason').value = '';
   document.getElementById('hold-modal').style.display = 'flex';
 }
 function closeHoldModal() { pendingHoldId = null; document.getElementById('hold-modal').style.display = 'none'; }
-function confirmHoldShipment(e) {
+function confirmHold(e) {
   e.preventDefault();
   if (!pendingHoldId) return;
-  const s = DB.shipments.find(x => x.id === pendingHoldId);
-  if (!s) return;
   const d = document.getElementById('hold-date').value;
-  const slot = document.getElementById('hold-time').value;
+  const slot = document.getElementById('hold-slot').value;
   const reason = document.getElementById('hold-reason').value.trim();
-  s.status = 'HOLD'; s.holdDate = d; s.holdSlot = slot; s.holdReason = reason;
-  s.holdUntil = `${d} (${slot})`;
-  s.note = reason ? `مؤجل: ${s.holdUntil} — ${reason}` : `مؤجل: ${s.holdUntil}`;
-  saveDB(); closeHoldModal(); renderCourierApp(); toast('تم تأجيل الشحنة وتحديد الموعد');
+  setStatusDirect(pendingHoldId, 'HOLD', `مؤجل: ${d} (${slot})`, { holdUntil: `${d} (${slot})`, holdReason: reason });
+  closeHoldModal();
 }
-
-let pendingStatusAction = null;
-function setSt(id, status, note) {
-  const s = DB.shipments.find(x => x.id === id);
-  if (!s) return;
-  pendingStatusAction = { id, status, note };
-  const labelMap = { DLV: 'تسليم الشحنة', RTO: 'تحويل الشحنة إلى مرتجع', CNL: 'إلغاء الشحنة' };
-  const colorMap = { DLV: 'btn-success', RTO: 'btn-danger', CNL: 'btn-cancel' };
-  document.getElementById('confirm-action-title').textContent = 'تأكيد ' + (labelMap[status] || 'تغيير الحالة');
-  document.getElementById('confirm-action-msg').innerHTML = `هل أنت متأكد من <strong>${labelMap[status] || note}</strong> رقم <strong>${s.id}</strong> للعميل <strong>${s.customerName}</strong>؟`;
-  const yesBtn = document.getElementById('confirm-yes-btn');
-  yesBtn.className = 'btn ' + (colorMap[status] || 'btn-primary');
-  document.getElementById('confirm-modal').style.display = 'flex';
-}
-function closeConfirmModal() { pendingStatusAction = null; document.getElementById('confirm-modal').style.display = 'none'; }
-
-const RTO_REASONS = [
-  'رقم خاطئ', 'العميل لغى الاوردر', 'تهرب قبل الوصول والتنسيق', 'شحنة مرتجع',
-  'التليفون مغلق باستمرار', 'العميل لا يرد', 'العميل لم يطلب شيء',
-  'العميل بيكنسل', 'اختلاف سعر المنتج', 'شحنه مكرره', 'خارج نطاق التغطيه'
-];
-let pendingRtoId = null, pendingRejectId = null;
-
 function openRtoModal(id) {
   pendingRtoId = id;
-  document.getElementById('rto-reasons-list').innerHTML = RTO_REASONS.map(r => `<button type="button" class="reason-btn" onclick="selectRtoReason('${r.replace(/'/g, "\\'")}')">${r}</button>`).join('');
+  document.getElementById('rto-reasons').innerHTML = RTO_REASONS.map(r =>
+    `<button type="button" class="reason-btn" onclick="setStatusDirect('${id}','RTO','مرتجع: ${r.replace(/'/g,"\\'")} ',{rtoReason:'${r.replace(/'/g,"\\'")}'});closeRtoModal();">${r}</button>`
+  ).join('');
   document.getElementById('rto-modal').style.display = 'flex';
 }
 function closeRtoModal() { pendingRtoId = null; document.getElementById('rto-modal').style.display = 'none'; }
-function selectRtoReason(reason) {
-  const id = pendingRtoId; if (!id) return;
-  const s = DB.shipments.find(x => x.id === id); if (!s) return;
-  closeRtoModal();
-  pendingStatusAction = { id, status: 'RTO', note: 'مرتجع: ' + reason, extra: { rtoReason: reason } };
-  document.getElementById('confirm-action-title').textContent = 'تأكيد تحويل الشحنة إلى مرتجع';
-  document.getElementById('confirm-action-msg').innerHTML = `هل أنت متأكد من تسجيل الشحنة <strong>${s.id}</strong> كـ <strong>مرتجع</strong> بسبب: <strong>${reason}</strong>؟`;
-  document.getElementById('confirm-yes-btn').className = 'btn btn-danger';
-  document.getElementById('confirm-modal').style.display = 'flex';
-}
-
 function openRejectModal(id) {
-  const s = DB.shipments.find(x => x.id === id); if (!s) return;
+  const s = (DB.shipments || []).find(x => x.id === id);
+  if (!s) return;
   pendingRejectId = id;
-  document.getElementById('reject-ship-info').textContent = `شحنة ${s.id} — العميل: ${s.customerName}`;
+  document.getElementById('reject-info').textContent = `شحنة ${s.id} — ${s.customerName}`;
   document.getElementById('reject-modal').style.display = 'flex';
 }
 function closeRejectModal() { pendingRejectId = null; document.getElementById('reject-modal').style.display = 'none'; }
-function confirmRejectShipping(paid) {
-  const id = pendingRejectId; if (!id) return;
-  const s = DB.shipments.find(x => x.id === id); if (!s) return;
-  closeRejectModal();
-  const label = paid ? 'تم دفع الشحن' : 'رفض دفع الشحن';
-  pendingStatusAction = { id, status: 'REJ', note: 'رفض الاستلام: ' + label, extra: { shippingPaid: !!paid } };
-  document.getElementById('confirm-action-title').textContent = 'تأكيد رفض الاستلام';
-  document.getElementById('confirm-action-msg').innerHTML = `هل أنت متأكد من تسجيل الشحنة <strong>${s.id}</strong> كـ <strong>رفض الاستلام (${label})</strong>؟`;
-  document.getElementById('confirm-yes-btn').className = 'btn ' + (paid ? 'btn-success' : 'btn-danger');
-  document.getElementById('confirm-modal').style.display = 'flex';
+function openEarnings() {
+  if (!currentCourier) return;
+  const zones = getZones();
+  const rows = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL' && ['DLV','RTO','CNL','REJ'].includes(s.status));
+  let total = 0;
+  document.getElementById('earn-sub').textContent = `${currentCourier.name} • ${currentCourier.id}`;
+  document.getElementById('earn-list').innerHTML = rows.length ? rows.map(s => {
+    const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
+    const amt = s.status === 'DLV' ? (Number(z.cDlv) || 0) : (Number(z.cRto) || 0);
+    total += amt;
+    return `<div class="earn-item"><div><strong>${s.id}</strong> — ${s.customerName}<div style="color:var(--muted);font-size:11px;">${STATUS_LABELS[s.status] || s.status}</div></div><strong style="color:#15803d;">+${amt} ج</strong></div>`;
+  }).join('') : '<p style="text-align:center;color:var(--muted);padding:24px;">لا توجد عمولات مسجلة بعد</p>';
+  document.getElementById('earn-total').textContent = total.toLocaleString() + ' ج';
+  document.getElementById('main-panel').style.display = 'none';
+  document.getElementById('earnings-panel').classList.add('active');
 }
-
-function executePendingStatus() {
-  if (!pendingStatusAction) return;
-  const { id, status, note } = pendingStatusAction;
-  const s = DB.shipments.find(x => x.id === id);
-  if (s) {
-    s.status = status; s.note = note;
-    if (pendingStatusAction.extra) Object.assign(s, pendingStatusAction.extra);
-    saveDB(); renderCourierApp(); toast('تم التحديث إلى: ' + note);
-  }
-  closeConfirmModal();
+function closeEarnings() {
+  document.getElementById('earnings-panel').classList.remove('active');
+  document.getElementById('main-panel').style.display = 'block';
 }
-updateLoginHint();
-const savedSession = localStorage.getItem(SESSION_KEY);
-if (savedSession) { try { currentCourier = JSON.parse(savedSession); if (currentCourier && currentCourier.id) showAppScreen(); } catch (e) {} }
+updateClock();
+setInterval(updateClock, 30000);
+updateHint();
+try {
+  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if (saved && saved.id && (DB.couriers || []).some(c => c.id === saved.id)) enterApp(saved);
+} catch (e) {}
 </script>
 </body>
 </html>
