@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <link rel="manifest" href="/sabq-express/manifest.json">
-  <link rel="icon" type="image/png" href="./logo.png?v=4">
+  <link rel="icon" type="image/png" href="./logo.png?v=5">
   <meta name="theme-color" content="#111827">
   <link rel="apple-touch-icon" sizes="192x192" href="/sabq-express/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/sabq-express/icon-512.png">
@@ -114,12 +114,16 @@
       background-repeat: no-repeat;
       background-attachment: fixed;
     }
-    body[data-page="overview"],
-    body[data-page="shipments"],
-    body[data-page="entry"] {
+    body[data-page="overview"] {
       background-image: var(--page-overlay), url("./hero-banner.jpg");
     }
-    body[data-page="merchants"],
+    body[data-page="shipments"],
+    body[data-page="entry"] {
+      background-image: var(--page-overlay), url("./shipments.jpg");
+    }
+    body[data-page="merchants"] {
+      background-image: var(--page-overlay), url("./merchant-settlements.jpg");
+    }
     body[data-page="partners"],
     body[data-page="couriers"] {
       background-image: var(--page-overlay), url("./merchants-couriers.jpg");
@@ -244,7 +248,7 @@
 <div id="admin-auth-wrap" class="admin-auth-wrap">
   <div class="admin-auth-card">
     <div class="auth-head">
-      <div class="logo"><img src="./logo.png?v=4" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
+      <div class="logo"><img src="./logo.png?v=5" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
       <div>
         <h1>لوحة الإدارة — سبق إكسبريس</h1>
         <p>دخول فوري وموثوق (دعم file:// و HTTPS)</p>
@@ -289,7 +293,7 @@
 <div id="admin-shell" class="admin-shell">
   <header>
     <div style="display:flex;align-items:center;gap:10px;">
-      <div class="logo"><img src="./logo.png?v=4" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
+      <div class="logo"><img src="./logo.png?v=5" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
       <div>
         <div style="font-size:15px;font-weight:800;">لوحة الإدارة والإدخال</div>
         <small id="admin-session-lbl" data-role-badge style="color:#94a3b8;font-size:11px;"></small>
