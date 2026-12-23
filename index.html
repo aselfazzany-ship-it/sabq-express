@@ -73,10 +73,6 @@
   .mode-tabs button.active { background: var(--primary); color: #fff; }
   .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
   .form-group label { font-size: 12px; font-weight: 700; color: var(--primary-2); }
-  .auth-hint {
-    background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px;
-    padding: 9px 11px; font-size: 11px; color: var(--muted); margin-bottom: 12px; line-height: 1.6;
-  }
 
   .admin-shell { display: none; }
   .admin-shell.active { display: block; }
@@ -201,7 +197,8 @@
       <button type="button" id="tab-admin-login" class="active" onclick="setAdminAuthMode('login')">تسجيل الدخول</button>
       <button type="button" id="tab-admin-setup" onclick="setAdminAuthMode('setup')">تعيين / إعادة ضبط</button>
     </div>
-<form id="form-admin-login" onsubmit="handleAdminLogin(event)">
+
+    <form id="form-admin-login" onsubmit="handleAdminLogin(event)">
       <div class="form-group">
         <label for="admin-user-input">البريد الإلكتروني للإدارة</label>
         <input type="email" id="admin-user-input" required placeholder="admin@example.com">
@@ -237,7 +234,7 @@
       <div class="logo">س</div>
       <div>
         <div style="font-size:15px;font-weight:800;">لوحة الإدارة والإدخال</div>
-        <small id="admin-session-lbl" style="color:#94a3b8;font-size:11px;"></small>
+        <small id="admin-session-lbl" data-role-badge style="color:#94a3b8;font-size:11px;"></small>
       </div>
     </div>
     <div class="header-actions">
@@ -247,7 +244,6 @@
         📥 استيراد JSON
         <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
       </label>
-      
       <button type="button" class="btn btn-outline" onclick="logoutAdmin()">خروج</button>
     </div>
   </header>
@@ -328,16 +324,16 @@
       <div class="card">
         <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select id="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this.id);renderMerchantAccount()"></select>
-          <span id="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+          <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+          <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
         </div>
         <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
-          <input type="number" id="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
-          <select id="m-payout-type" required onchange="updateMerchantPayoutButton()">
+          <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
+          <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
             <option value="PARTIAL">دفعة جزئية</option>
             <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
           </select>
-          <button type="submit" id="m-payout-submit-btn" class="btn btn-success">💸 صرف من حساب التاجر من الخزنة</button>
+          <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
         </form>
       </div>
 
@@ -364,8 +360,6 @@
           </table>
         </div>
       </div>
-
-
     </section>
 
     <section id="pane-partners" class="tab-pane">
@@ -411,36 +405,35 @@
         </div>
       </div>
 
-        <div class="card" id="admin-users-card" style="grid-column: 1 / -1;">
-          <h2>🔐 يوزرات الإدارة الإضافية (كل الصلاحيات ماعدا تعيين/تعديل كلمات المرور للغير)</h2>
-          <form class="grid-form" style="grid-template-columns: minmax(160px, 1fr) minmax(150px, 1fr) minmax(220px, 1.4fr) auto;" onsubmit="addAdminUser(event)">
-            <div class="field-box">
-              <label for="au-username">اسم المستخدم</label>
-              <input type="text" id="au-username" placeholder="اسم المستخدم (للدخول)" required>
-            </div>
-            <div class="field-box">
-              <label for="au-pass">كلمة المرور</label>
-              <input type="password" id="au-pass" minlength="4" placeholder="كلمة المرور" required>
-            </div>
-            <div class="field-box">
-              <label for="au-full-perm">الصلاحيات</label>
-              <select id="au-full-perm">
-                <option value="0">محدودة (بدون الأرباح وكلمات المرور)</option>
-                <option value="1">كل الصلاحيات (يشمل الأرباح وكلمات المرور)</option>
-              </select>
-            </div>
-            <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة يوزر إدارة</button>
-          </form>
-          <div class="table-wrap" style="margin-top:12px;">
-            <table>
-              <thead>
-                <tr><th>اسم المستخدم</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr>
-              </thead>
-              <tbody id="admin-users-tbody"></tbody>
-            </table>
+      <div class="card" id="admin-users-card" style="grid-column: 1 / -1;">
+        <h2>🔐 يوزرات الإدارة الإضافية (كل الصلاحيات ماعدا تعيين/تعديل كلمات المرور للغير)</h2>
+        <form class="grid-form" style="grid-template-columns: minmax(160px, 1fr) minmax(150px, 1fr) minmax(220px, 1.4fr) auto;" onsubmit="addAdminUser(event)">
+          <div class="field-box">
+            <label for="au-username">اسم المستخدم</label>
+            <input type="text" id="au-username" placeholder="اسم المستخدم (للدخول)" required>
           </div>
+          <div class="field-box">
+            <label for="au-pass">كلمة المرور</label>
+            <input type="password" id="au-pass" minlength="4" placeholder="كلمة المرور" required>
+          </div>
+          <div class="field-box">
+            <label for="au-full-perm">الصلاحيات</label>
+            <select id="au-full-perm">
+              <option value="0">محدودة (بدون الأرباح وكلمات المرور)</option>
+              <option value="1">كل الصلاحيات (يشمل الأرباح وكلمات المرور)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة يوزر إدارة</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>اسم المستخدم</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
         </div>
-
+      </div>
     </section>
 
     <section id="pane-courier-settlements" class="tab-pane">
@@ -483,16 +476,16 @@
       <div class="card">
         <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select id="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this.id);renderMerchantAccount()"></select>
-          <span id="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+          <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+          <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
         </div>
         <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
-          <input type="number" id="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
-          <select id="m-payout-type" required onchange="updateMerchantPayoutButton()">
+          <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
+          <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
             <option value="PARTIAL">دفعة جزئية</option>
             <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
           </select>
-          <button type="submit" id="m-payout-submit-btn" class="btn btn-success">💸 صرف من حساب التاجر من الخزنة</button>
+          <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
         </form>
       </div>
       <div class="card">
@@ -687,6 +680,27 @@
         </div>
       </div>
     </section>
+
+    <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+      <h3>إدارة المستخدمين والصلاحيات (SUPER_ADMIN فقط)</h3>
+
+      <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
+        <input type="email" id="new-user-email" placeholder="البريد الإلكتروني" required>
+        <input type="password" id="new-user-password" placeholder="كلمة المرور (6 أحرف فأكثر)" minlength="6" required>
+        <input type="text" id="new-user-username" placeholder="اسم المستخدم">
+        <select id="new-user-role">
+          <option value="ADMIN">ADMIN (صلاحيات محدودة بدون حذف/أرباح/سجل/مستخدمين)</option>
+          <option value="OPERATOR">OPERATOR (صلاحيات تشغيلية محدودة)</option>
+          <option value="COURIER">COURIER (مندوب)</option>
+          <option value="SUPER_ADMIN">SUPER_ADMIN (صلاحيات كاملة)</option>
+        </select>
+        <input type="text" id="new-user-courier-id" placeholder="رقم المندوب (اختياري لـ COURIER)">
+        <button type="submit" class="btn btn-dark">إنشاء مستخدم</button>
+      </form>
+
+      <div id="users-status" style="margin-bottom:12px;font-size:14px;"></div>
+      <div id="users-list"></div>
+    </section>
   </main>
 </div>
 
@@ -739,9 +753,7 @@
     <form class="sheet-body" onsubmit="saveShipmentEdit(event)">
       <div class="form-group"><label>التاجر</label><select id="edit-sh-merchant" required></select></div>
       <div class="form-group"><label>المندوب</label><select id="edit-sh-courier"></select></div>
-      <div class="form-group"><label>المنطقة</label>
-        <select id="edit-sh-zone"></select>
-      </div>
+      <div class="form-group"><label>المنطقة</label><select id="edit-sh-zone"></select></div>
       <div class="form-group"><label>اسم العميل</label><input type="text" id="edit-sh-customer" required></div>
       <div class="form-group"><label>الهاتف</label><input type="text" id="edit-sh-phone" required></div>
       <div class="form-group"><label>العنوان</label><input type="text" id="edit-sh-address" required></div>
@@ -777,6 +789,7 @@ const ADMIN_USERS_KEY = 'sabq_admin_users_v1';
 const DEFAULT_ADMIN = { username: 'Alaa Elfazzany', pass: '1112345652@' };
 const COURIER_PASS_KEY = 'sabq_courier_passwords_v1';
 const COURIER_PLAIN_KEY = 'sabq_courier_plain_v1';
+const COURIER_APP_URL = './sabq-express-courier-app.html';
 
 const DEFAULT_ZONES = {
   'Zone A': { fee: 55, rto: 30, cDlv: 35, cRto: 15 },
@@ -800,6 +813,13 @@ let editingPartner = null;
 let editingShipmentId = null;
 let beforePartnerEdit = null;
 let beforeShipmentEdit = null;
+
+function isSuperRole(role) {
+  return role === 'SUPER_ADMIN';
+}
+function isRestrictedAdminRole(role) {
+  return ['ADMIN', 'OPERATOR', 'STAFF_ADMIN'].includes(role);
+}
 
 function loadDB() {
   try {
@@ -833,9 +853,7 @@ function saveAuditLog(arr) {
 function recordAdminAudit(actionType, details) {
   const actor = sessionStorage.getItem(ADMIN_SESSION_KEY) || 'غير معروف';
   const role = getActiveAdminRole();
-  const roleLabel = isSuperAdminUser(actor)
-    ? 'مدير أساسي'
-    : (role === 'SUPER_ADMIN' ? 'إدارة (كل الصلاحيات)' : 'إدارة (صلاحيات محدودة)');
+  const roleLabel = isSuperRole(role) ? 'SUPER_ADMIN' : 'ADMIN';
   const logs = loadAuditLog();
   logs.unshift({
     id: 'AUD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
@@ -851,8 +869,8 @@ function recordAdminAudit(actionType, details) {
 function renderAuditLog() {
   const tbody = document.getElementById('audit-tbody');
   if (!tbody) return;
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة</td></tr>';
+  if (!isSuperRole(getActiveAdminRole())) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة (SUPER_ADMIN)</td></tr>';
     return;
   }
   const q = (document.getElementById('audit-search')?.value || '').trim().toLowerCase();
@@ -872,14 +890,12 @@ function renderAuditLog() {
   `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
 }
 function clearAuditLog() {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') { toast('غير مسموح'); return; }
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
   if (!confirm('هل أنت متأكد من مسح سجل الحركات بالكامل؟')) return;
   saveAuditLog([]);
   renderAuditLog();
   toast('تم مسح سجل الحركات');
 }
-
-
 
 function isSuperAdminUser(username) {
   return String(username || '').trim().toLowerCase() === DEFAULT_ADMIN.username.toLowerCase();
@@ -890,7 +906,7 @@ function getActiveAdminRole() {
   const users = loadAdminUsers();
   const found = users.find(u => u.username.toLowerCase() === active.toLowerCase() && u.active !== false);
   if (!found) return 'NONE';
-  return found.fullPermissions ? 'SUPER_ADMIN' : 'STAFF_ADMIN';
+  return found.fullPermissions ? 'SUPER_ADMIN' : 'ADMIN';
 }
 function loadAdminUsers() {
   try {
@@ -901,10 +917,19 @@ function loadAdminUsers() {
 function saveAdminUsers(arr) {
   localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(arr));
 }
+
 function applyRolePermissionsToUI() {
-  const isSuper = getActiveAdminRole() === 'SUPER_ADMIN';
+  const role = getActiveAdminRole();
+  const isSuper = isSuperRole(role);
+  const isAdmin = isRestrictedAdminRole(role);
+
   const staffCard = document.getElementById('admin-users-card');
   if (staffCard) staffCard.style.display = isSuper ? 'block' : 'none';
+
+  const usersTab = document.getElementById('nav-users-tab');
+  const usersPanel = document.getElementById('admin-users-panel');
+  if (usersTab) usersTab.style.display = isSuper ? 'inline-flex' : 'none';
+  if (!isSuper && usersPanel) usersPanel.style.display = 'none';
 
   const cPassInput = document.getElementById('c-pass');
   if (cPassInput) {
@@ -915,14 +940,39 @@ function applyRolePermissionsToUI() {
   if (editPassGroup && !isSuper) {
     editPassGroup.style.display = 'none';
   }
-  const profitsBtn = document.getElementById('nav-profits-btn');
+
+  ['nav-profits-btn', 'nav-audit-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.style.display = isSuper ? '' : 'none';
+  });
+
   const profitsPane = document.getElementById('pane-profits');
-  if (profitsBtn) profitsBtn.style.display = isSuper ? '' : 'none';
-  const auditBtn = document.getElementById('nav-audit-btn');
   const auditPane = document.getElementById('pane-audit');
-  if (auditBtn) auditBtn.style.display = isSuper ? '' : 'none';
   if (!isSuper && ((profitsPane && profitsPane.classList.contains('active')) || (auditPane && auditPane.classList.contains('active')))) {
     switchTab('overview', document.querySelector('.tab-btn'));
+  }
+
+  document
+    .querySelectorAll("[data-action='delete'], .delete-btn, .btn-delete, [onclick*='delete']")
+    .forEach(el => {
+      if (isAdmin) {
+        el.style.display = 'none';
+        el.disabled = true;
+      }
+    });
+
+  document
+    .querySelectorAll('#pane-partners img, #merchants-couriers-panel img, [data-tab="merchants-couriers"] img, [data-tab="couriers"] img')
+    .forEach(img => { img.style.display = 'none'; });
+
+  const badge = document.querySelector('[data-role-badge]') || document.getElementById('admin-session-lbl');
+  const actor = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
+  if (badge && actor) {
+    if (isSuper) {
+      badge.textContent = `المستخدم: ${actor} — مدير عام (SUPER_ADMIN) — صلاحيات كاملة`;
+    } else if (isAdmin) {
+      badge.textContent = `المستخدم: ${actor} — إدارة (ADMIN) — بدون حذف أو أرباح أو سجل حركات أو مستخدمين`;
+    }
   }
 }
 
@@ -935,7 +985,6 @@ function saveAdminAuth(obj) {
   localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(ADMIN_AUTH));
 }
 
-
 function loadCourierPlain() {
   try { return JSON.parse(localStorage.getItem(COURIER_PLAIN_KEY)) || {}; } catch (e) { return {}; }
 }
@@ -943,7 +992,7 @@ function saveCourierPlain(obj) {
   localStorage.setItem(COURIER_PLAIN_KEY, JSON.stringify(obj));
 }
 async function setCourierPassword(courierId, plainPass) {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') { toast('غير مسموح بتعيين أو تعديل كلمات المرور'); return; }
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح بتعيين أو تعديل كلمات المرور'); return; }
   if (!plainPass) return;
   const plain = loadCourierPlain();
   plain[courierId] = String(plainPass);
@@ -1022,13 +1071,10 @@ function handleAdminLogin(e) {
 function enterAdminShell(username) {
   document.getElementById('admin-auth-wrap').classList.add('hidden');
   document.getElementById('admin-shell').classList.add('active');
-  const roleLabel = isSuperAdminUser(username) ? 'مدير أساسي (صلاحيات كاملة + إدارة كلمات المرور)' : 'مستخدم إدارة (كل الصلاحيات عدا كلمات المرور)';
-  document.getElementById('admin-session-lbl').textContent = `المستخدم: ${username} — ${roleLabel}`;
+  document.getElementById('admin-session-lbl').textContent = `المستخدم: ${username}`;
   renderAll();
   applyRolePermissionsToUI();
 }
-
-
 
 function logoutAdmin() {
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
@@ -1054,6 +1100,12 @@ function confirmAdminPassChange(e) {
 }
 
 function switchTab(name, btn) {
+  const role = getActiveAdminRole();
+  if (!isSuperRole(role) && ['profits', 'audit', 'users'].includes(name)) {
+    toast('هذا القسم متاح فقط لصاحب الصلاحيات الكاملة');
+    return;
+  }
+  setUsersPanelVisible(false);
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const pane = document.getElementById('pane-' + name);
@@ -1073,11 +1125,9 @@ function getCapitalAdvancesRecovered() {
   return (DB.merchantAdvances || []).reduce((s, a) => s + (Number(a.settledAmount) || 0), 0);
 }
 function getCapitalBalance() {
-  // رأس المال المودع ثابت إلا لو خرجت منه سلفة، ويرجع له ما يُسترد من السلف
   return Math.max(0, getCapitalInjectedTotal() - getCapitalAdvancesOut() + getCapitalAdvancesRecovered());
 }
 function getVaultBalance() {
-  // رصيد الخزنة الحالي = قيمة الشحنات المسواة من المناديب ناقص المنصرف للتجار والمصروفات النثرية
   const settledIn = (DB.settlements || []).reduce((sum, h) => sum + (Number(h.cash) || 0), 0);
   const payoutsOut = (DB.merchantPayouts || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const expensesOut = (DB.expenses || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
@@ -1115,15 +1165,7 @@ function getMerchantNetDue(merchantId) {
     .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const adv = getMerchantAdvancesInfo(merchantId);
   const due = earned - paid - adv.openAdv;
-  return {
-    earned,
-    paid,
-    openAdv: adv.openAdv,
-    due,
-    grossShipments,
-    activeCount: activeShipments.length,
-    totalCount: merchantShipments.length
-  };
+  return { earned, paid, openAdv: adv.openAdv, due, grossShipments, activeCount: activeShipments.length, totalCount: merchantShipments.length };
 }
 
 function addPartner(type, e) {
@@ -1137,7 +1179,8 @@ function addPartner(type, e) {
     const passVal = document.getElementById('c-pass').value.trim();
     if (passVal) setCourierPassword(newId, passVal);
   }
-  recordAdminAudit('إضافة ' + (type === 'couriers' ? 'مندوب' : 'تاجر'), `${newId} — ${name} (${phone})`); saveDB(); e.target.reset(); renderAll(); toast('تمت الإضافة');
+  recordAdminAudit('إضافة ' + (type === 'couriers' ? 'مندوب' : 'تاجر'), `${newId} — ${name} (${phone})`);
+  saveDB(); e.target.reset(); renderAll(); toast('تمت الإضافة');
 }
 function openPartnerEditModal(type, id) {
   const item = (DB[type] || []).find(x => x.id === id);
@@ -1150,7 +1193,7 @@ function openPartnerEditModal(type, id) {
   document.getElementById('edit-partner-phone').value = item.phone;
   const pg = document.getElementById('edit-partner-pass-group');
   const pi = document.getElementById('edit-partner-pass');
-  if (type === 'couriers') {
+  if (type === 'couriers' && isSuperRole(getActiveAdminRole())) {
     pg.style.display = 'flex';
     pi.value = plainPass;
   } else {
@@ -1168,7 +1211,8 @@ function savePartnerEdit(e) {
   const prev = beforePartnerEdit || { name: item.name, phone: item.phone, pass: '' };
   const nextName = document.getElementById('edit-partner-name').value.trim();
   const nextPhone = document.getElementById('edit-partner-phone').value.trim();
-  const nextPass = editingPartner.type === 'couriers' ? document.getElementById('edit-partner-pass').value.trim() : '';
+  const nextPass = (editingPartner.type === 'couriers' && isSuperRole(getActiveAdminRole()))
+    ? document.getElementById('edit-partner-pass').value.trim() : '';
 
   const changes = [];
   if (prev.name !== nextName) changes.push(`الاسم: (${prev.name} ← ${nextName})`);
@@ -1187,8 +1231,8 @@ function savePartnerEdit(e) {
   saveDB(); closePartnerEditModal(); renderAll(); toast('تم حفظ التعديلات');
 }
 function deletePartner(type, id) {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') {
-    toast('حذف التجار والمناديب متاح فقط لصاحب كل الصلاحيات');
+  if (!isSuperRole(getActiveAdminRole())) {
+    toast('حذف التجار والمناديب متاح فقط لـ SUPER_ADMIN');
     return;
   }
   const isCourier = type === 'couriers';
@@ -1225,22 +1269,16 @@ function addShipment(e) {
     status: courierId ? 'OUT' : 'NEW',
     note: ''
   });
-  recordAdminAudit('إضافة شحنة', `${id} — العميل: ${document.getElementById('sh-customer').value.trim()} — COD: ${Number(document.getElementById('sh-cod').value) || 0} ج`); saveDB(); e.target.reset(); renderAll(); toast('تمت إضافة الشحنة ' + id);
+  recordAdminAudit('إضافة شحنة', `${id} — العميل: ${document.getElementById('sh-customer').value.trim()} — COD: ${Number(document.getElementById('sh-cod').value) || 0} ج`);
+  saveDB(); e.target.reset(); renderAll(); toast('تمت إضافة الشحنة ' + id);
 }
 function openShipmentEditModal(id) {
   const s = DB.shipments.find(x => x.id === id);
   if (!s) return;
   beforeShipmentEdit = {
-    merchantId: s.merchantId,
-    courierId: s.courierId || '',
-    zone: s.zone,
-    customerName: s.customerName,
-    phone: s.phone,
-    address: s.address,
-    cod: Number(s.cod) || 0,
-    bagCode: s.bagCode || '',
-    note: s.note || '',
-    status: s.status
+    merchantId: s.merchantId, courierId: s.courierId || '', zone: s.zone,
+    customerName: s.customerName, phone: s.phone, address: s.address,
+    cod: Number(s.cod) || 0, bagCode: s.bagCode || '', note: s.note || '', status: s.status
   };
   editingShipmentId = id;
   document.getElementById('sh-edit-title').textContent = `تعديل شحنة ${id}`;
@@ -1273,16 +1311,8 @@ function saveShipmentEdit(e) {
   const nextStatus = (nextCourierId && s.status === 'NEW') ? 'OUT' : s.status;
 
   const changes = [];
-  if (prev.merchantId !== nextMerchantId) {
-    const oldM = DB.merchants.find(m => m.id === prev.merchantId)?.name || prev.merchantId;
-    const newM = DB.merchants.find(m => m.id === nextMerchantId)?.name || nextMerchantId;
-    changes.push(`التاجر: (${oldM} ← ${newM})`);
-  }
-  if ((prev.courierId || '') !== (nextCourierId || '')) {
-    const oldC = DB.couriers.find(c => c.id === prev.courierId)?.name || 'غير مسند';
-    const newC = DB.couriers.find(c => c.id === nextCourierId)?.name || 'غير مسند';
-    changes.push(`المندوب: (${oldC} ← ${newC})`);
-  }
+  if (prev.merchantId !== nextMerchantId) changes.push('التاجر تغير');
+  if ((prev.courierId || '') !== (nextCourierId || '')) changes.push('المندوب تغير');
   if (prev.zone !== nextZone) changes.push(`المنطقة: (${prev.zone} ← ${nextZone})`);
   if (prev.customerName !== nextCustomer) changes.push(`العميل: (${prev.customerName} ← ${nextCustomer})`);
   if (prev.phone !== nextPhone) changes.push(`الهاتف: (${prev.phone} ← ${nextPhone})`);
@@ -1290,21 +1320,12 @@ function saveShipmentEdit(e) {
   if (Number(prev.cod) !== nextCod) changes.push(`COD: (${prev.cod} ج ← ${nextCod} ج)`);
   if ((prev.bagCode || '') !== nextBag) changes.push(`الكيس: (${prev.bagCode || '-'} ← ${nextBag || '-'})`);
   if ((prev.note || '') !== nextNote) changes.push(`ملاحظة: (${prev.note || '-'} ← ${nextNote || '-'})`);
-  if (prev.status !== nextStatus) changes.push(`الحالة: (${STATUS_LABELS[prev.status] || prev.status} ← ${STATUS_LABELS[nextStatus] || nextStatus})`);
 
-  s.merchantId = nextMerchantId;
-  s.courierId = nextCourierId;
-  s.zone = nextZone;
-  s.customerName = nextCustomer;
-  s.phone = nextPhone;
-  s.address = nextAddress;
-  s.cod = nextCod;
-  s.bagCode = nextBag;
-  s.note = nextNote;
-  s.status = nextStatus;
+  s.merchantId = nextMerchantId; s.courierId = nextCourierId; s.zone = nextZone;
+  s.customerName = nextCustomer; s.phone = nextPhone; s.address = nextAddress;
+  s.cod = nextCod; s.bagCode = nextBag; s.note = nextNote; s.status = nextStatus;
 
-  const summary = changes.length ? changes.join(' | ') : 'بدون تغيير في الحقول';
-  recordAdminAudit('تعديل شحنة', `${s.id} — ${summary}`);
+  recordAdminAudit('تعديل شحنة', `${s.id} — ${changes.length ? changes.join(' | ') : 'بدون تغيير'}`);
   beforeShipmentEdit = null;
   saveDB(); closeShipmentEditModal(); renderAll(); toast('تم حفظ تعديلات الشحنة');
 }
@@ -1318,6 +1339,10 @@ function assignCourier(id, courierId) {
   saveDB(); renderAll(); toast('تم إسناد الشحنة');
 }
 function deleteShipment(id) {
+  if (!isSuperRole(getActiveAdminRole())) {
+    toast('حذف الشحنات متاح فقط لـ SUPER_ADMIN');
+    return;
+  }
   if (!confirm(`حذف الشحنة ${id}؟`)) return;
   recordAdminAudit('حذف شحنة', id); DB.shipments = DB.shipments.filter(x => x.id !== id);
   saveDB(); renderAll(); toast('تم حذف الشحنة');
@@ -1353,10 +1378,9 @@ function printWaybill(id) {
 }
 function closeWaybillModal() { document.getElementById('waybill-modal').style.display = 'none'; }
 
-
 function addAdminUser(e) {
   e.preventDefault();
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') { toast('غير مسموح'); return; }
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
   const username = document.getElementById('au-username').value.trim();
   const pass = document.getElementById('au-pass').value;
   if (!username || !pass) return;
@@ -1373,7 +1397,7 @@ function addAdminUser(e) {
   toast('تم إضافة يوزر الإدارة');
 }
 function toggleAdminUser(id) {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') { toast('غير مسموح'); return; }
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
   const users = loadAdminUsers();
   const u = users.find(x => x.id === id);
   if (!u) return;
@@ -1383,7 +1407,7 @@ function toggleAdminUser(id) {
   toast('تم تحديث حالة المستخدم');
 }
 function deleteAdminUser(id) {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') { toast('غير مسموح'); return; }
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
   const users = loadAdminUsers().filter(x => x.id !== id);
   saveAdminUsers(users);
   renderAdminUsers();
@@ -1396,7 +1420,7 @@ function renderAdminUsers() {
   tbody.innerHTML = users.length ? users.map(u => `
     <tr>
       <td>${u.username}</td>
-      <td>${u.fullPermissions ? 'كل الصلاحيات (يشمل الأرباح وكلمات المرور)' : 'صلاحيات محدودة (بدون الأرباح وكلمات المرور)'}</td>
+      <td>${u.fullPermissions ? 'SUPER_ADMIN (كل الصلاحيات)' : 'ADMIN (صلاحيات محدودة)'}</td>
       <td><span class="badge ${u.active !== false ? 'st-DLV' : 'st-RTO'}">${u.active !== false ? 'نشط' : 'موقوف'}</span></td>
       <td class="actions-cell">
         <button type="button" class="btn btn-outline" onclick="toggleAdminUser('${u.id}')">${u.active !== false ? 'إيقاف' : 'تفعيل'}</button>
@@ -1405,7 +1429,6 @@ function renderAdminUsers() {
     </tr>
   `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">لا توجد يوزرات إدارية إضافية بعد</td></tr>';
 }
-
 
 function syncZoneSelects() {
   const zones = getZonesMap();
@@ -1438,21 +1461,18 @@ function addCustomZone(e) {
   DB.zoneAreas = DB.zoneAreas || {};
   DB.zoneAreas[name] = DB.zoneAreas[name] || [];
   e.target.reset();
-  saveDB();
-  renderZones();
-  populateAreaOptions('sh-zone','sh-area');
+  saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
   toast(`تمت إضافة ${name} بتسعيرة ${fee} ج`);
 }
 function deleteCustomZone(name) {
+  if (!isSuperRole(getActiveAdminRole())) { toast('حذف المناطق متاح فقط لـ SUPER_ADMIN'); return; }
   if (!DB.customZones || !DB.customZones[name]) return;
   const inUse = DB.shipments.some(s => s.zone === name);
   if (inUse) { toast('لا يمكن حذف Zone مستخدمة في شحنات حالية'); return; }
   if (!confirm(`حذف ${name}؟`)) return;
   delete DB.customZones[name];
   if (DB.zoneAreas) delete DB.zoneAreas[name];
-  saveDB();
-  renderZones();
-  populateAreaOptions('sh-zone','sh-area');
+  saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
   toast(`تم حذف ${name}`);
 }
 function populateAreaOptions(zoneSelId, areaSelId) {
@@ -1475,6 +1495,7 @@ function addZoneArea(e) {
   saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast('تمت إضافة المنطقة إلى ' + z);
 }
 function removeZoneArea(z, idx) {
+  if (!isSuperRole(getActiveAdminRole())) { toast('حذف المناطق متاح فقط لـ SUPER_ADMIN'); return; }
   if (!DB.zoneAreas || !DB.zoneAreas[z]) return;
   DB.zoneAreas[z].splice(idx, 1);
   saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast('تم حذف المنطقة');
@@ -1485,6 +1506,7 @@ function renderZones() {
   DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
   const grid = document.getElementById('zones-cards-grid');
   if (!grid) return;
+  const canDelete = isSuperRole(getActiveAdminRole());
   grid.innerHTML = Object.keys(zones).map(zKey => {
     const cfg = zones[zKey];
     const arr = DB.zoneAreas[zKey] || [];
@@ -1492,14 +1514,14 @@ function renderZones() {
     const listHtml = arr.length ? arr.map((area, i) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:13px;">
         <span>${area}</span>
-        <button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="removeZoneArea('${zKey}', ${i})">حذف</button>
+        ${canDelete ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="removeZoneArea('${zKey}', ${i})">حذف</button>` : ''}
       </div>
     `).join('') : '<p style="color:var(--muted);font-size:12px;">لا توجد مناطق مضافة بعد</p>';
     return `
       <div class="card">
         <div class="card-head-row">
           <h2>${zKey} (${cfg.fee} ج)</h2>
-          ${isCustom ? `<button type="button" class="btn btn-outline" style="padding:4px 8px;color:var(--danger);border-color:#fecaca;" onclick="deleteCustomZone('${zKey}')">حذف Zone</button>` : ''}
+          ${isCustom && canDelete ? `<button type="button" class="btn btn-outline" style="padding:4px 8px;color:var(--danger);border-color:#fecaca;" onclick="deleteCustomZone('${zKey}')">حذف Zone</button>` : ''}
         </div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">رسوم مرتجع الشركة: ${cfg.rto} ج | عمولة تسليم المندوب: ${cfg.cDlv} ج | عمولة مرتجع المندوب: ${cfg.cRto} ج</div>
         <div style="display:flex;flex-direction:column;gap:8px;">${listHtml}</div>
@@ -1507,6 +1529,7 @@ function renderZones() {
     `;
   }).join('');
 }
+
 function setProfitToday() {
   document.getElementById('profit-date-filter').value = new Date().toISOString().slice(0, 10);
   renderProfits();
@@ -1518,7 +1541,7 @@ function clearProfitDate() {
   updateMerchantPayoutButton();
 }
 function renderProfits() {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') return;
+  if (!isSuperRole(getActiveAdminRole())) return;
   const dateVal = document.getElementById('profit-date-filter')?.value || '';
   const rows = DB.shipments.filter(s => ['DLV','RTO','REJ','STL'].includes(s.status) && (!dateVal || (s.createdAt || '') === dateVal));
   let totalFees = 0, totalComm = 0, totalNet = 0;
@@ -1545,7 +1568,6 @@ function renderProfits() {
   document.getElementById('p-count').textContent = rows.length;
   document.getElementById('profits-tbody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد شحنات محسوبة في هذا التاريخ</td></tr>';
 }
-
 
 function setExpenseToday() {
   const f = document.getElementById('exp-date-filter');
@@ -1577,8 +1599,8 @@ function addExpense(e) {
   toast('تم تسجيل المصروف وخصمه من الخزنة');
 }
 function deleteExpense(id) {
-  if (getActiveAdminRole() !== 'SUPER_ADMIN') {
-    toast('حذف حركات المصروفات متاح فقط لصاحب كل الصلاحيات');
+  if (!isSuperRole(getActiveAdminRole())) {
+    toast('حذف حركات المصروفات متاح فقط لـ SUPER_ADMIN');
     return;
   }
   const exp = (DB.expenses || []).find(x => x.id === id);
@@ -1598,7 +1620,7 @@ function renderExpenses() {
   const filtered = DB.expenses.filter(x => !dateVal || (x.date || '') === dateVal);
   const sumPeriod = filtered.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const sumAll = DB.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const canDelete = getActiveAdminRole() === 'SUPER_ADMIN';
+  const canDelete = isSuperRole(getActiveAdminRole());
 
   const pEl = document.getElementById('exp-total-period');
   const aEl = document.getElementById('exp-total-all');
@@ -1609,17 +1631,13 @@ function renderExpenses() {
 
   tbody.innerHTML = filtered.length ? filtered.map(x => `
     <tr>
-      <td>${x.id}</td>
-      <td>${x.date || '-'}</td>
-      <td>${x.title}</td>
-      <td>${x.category || 'نثريات'}</td>
+      <td>${x.id}</td><td>${x.date || '-'}</td><td>${x.title}</td><td>${x.category || 'نثريات'}</td>
       <td><strong style="color:var(--danger);">${Number(x.amount).toLocaleString()} ج</strong></td>
-      <td>${x.createdBy || '-'}</td>
-      <td>${x.note || '-'}</td>
+      <td>${x.createdBy || '-'}</td><td>${x.note || '-'}</td>
       <td class="actions-cell">
         ${canDelete
           ? `<button type="button" class="btn btn-danger" onclick="deleteExpense('${x.id}')">حذف</button>`
-          : `<span style="color:var(--muted);font-size:11px;">محمي (صلاحيات كاملة فقط)</span>`}
+          : `<span style="color:var(--muted);font-size:11px;">محمي</span>`}
       </td>
     </tr>
   `).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد مصروفات مسجلة في هذه الفترة</td></tr>';
@@ -1637,7 +1655,7 @@ function renderAll() {
   document.getElementById('sh-merchant').innerHTML = '<option value="">اختر التاجر</option>' + DB.merchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
   document.getElementById('sh-courier').innerHTML = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
-  const mSels = Array.from(document.querySelectorAll('#m-acc-select'));
+  const mSels = Array.from(document.querySelectorAll('.m-acc-select'));
   const prevM = (mSels.find(s => s.value) || mSels[0] || {}).value || '';
   const mOpts = '<option value="">اختر التاجر</option>' + DB.merchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
   mSels.forEach(s => { s.innerHTML = mOpts; if (DB.merchants.some(m => m.id === prevM)) s.value = prevM; });
@@ -1647,7 +1665,7 @@ function renderAll() {
   stlSel.innerHTML = '<option value="">اختر المندوب (أو الكل في السجل)</option>' + DB.couriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   if (DB.couriers.some(c => c.id === prevStl)) stlSel.value = prevStl;
 
-  const canDeletePartners = getActiveAdminRole() === 'SUPER_ADMIN';
+  const canDeletePartners = isSuperRole(getActiveAdminRole());
   document.getElementById('merchants-tbody').innerHTML = DB.merchants.map(m => {
     const delBtn = canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deletePartner('merchants','${m.id}')">حذف</button>` : '';
     return `<tr><td>${m.id}</td><td>${m.name}</td><td>${m.phone}</td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openPartnerEditModal('merchants','${m.id}')">تعديل</button>${delBtn}</td></tr>`;
@@ -1666,6 +1684,7 @@ function renderAll() {
 
   document.getElementById('shipments-tbody').innerHTML = sh.map(s => {
     const opts = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}" ${c.id===s.courierId?'selected':''}>${c.name}</option>`).join('');
+    const delBtn = canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deleteShipment('${s.id}')">حذف</button>` : '';
     return `<tr>
       <td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td>
       <td><select onchange="assignCourier('${s.id}', this.value)">${opts}</select></td>
@@ -1673,7 +1692,7 @@ function renderAll() {
       <td class="actions-cell">
         <button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ طباعة</button>
         <button type="button" class="btn btn-outline" onclick="openShipmentEditModal('${s.id}')">تعديل</button>
-        <button type="button" class="btn btn-danger" onclick="deleteShipment('${s.id}')">حذف</button>
+        ${delBtn}
       </td>
     </tr>`;
   }).join('');
@@ -1684,8 +1703,8 @@ function renderAll() {
   populateAreaOptions('sh-zone','sh-area');
   renderProfits();
   renderAuditLog();
+  applyRolePermissionsToUI();
 }
-
 
 function addCapitalInjection(e) {
   e.preventDefault();
@@ -1698,28 +1717,6 @@ function addCapitalInjection(e) {
   document.getElementById('cap-amount').value = '';
   document.getElementById('cap-note').value = '';
   recordAdminAudit('إيداع رأس مال', `${cid} — ${amount.toLocaleString()} ج — ${note}`); saveDB(); renderAll(); toast(`تم إيداع ${amount.toLocaleString()} ج كرأس مال ثابت`);
-}
-
-function addMerchantAdvance(e) {
-  e.preventDefault();
-  const mid = document.getElementById('m-acc-select').value;
-  if (!mid) { toast('اختر تاجراً أولاً'); return; }
-  const amount = Number(document.getElementById('m-adv-amount').value) || 0;
-  const note = document.getElementById('m-adv-note').value.trim() || 'سلفة مقدمة على ذمة شحنات';
-  if (amount <= 0) { toast('أدخل مبلغاً صحيحاً'); return; }
-  if (amount > getVaultBalance()) { toast('رصيد الخزنة غير كافٍ لصرف السلفة'); return; }
-  const merchant = DB.merchants.find(m => m.id === mid);
-  DB.merchantAdvances = DB.merchantAdvances || [];
-  const aid = 'ADV-' + Date.now().toString().slice(-6);
-  DB.merchantAdvances.unshift({
-    id: aid, date: new Date().toLocaleString('ar-EG'),
-    merchantId: mid, merchantName: merchant ? merchant.name : mid,
-    amount, settledAmount: 0, status: 'OPEN', note
-  });
-  addVaultEntry('OUT', `سلفة تاجر (${aid}) — ${merchant ? merchant.name : mid}: ${note}`, amount);
-  document.getElementById('m-adv-amount').value = '';
-  document.getElementById('m-adv-note').value = '';
-  saveDB(); renderAll(); toast(`تم صرف سلفة ${amount.toLocaleString()} ج للتاجر`);
 }
 
 function settleMerchantAdvance(advId) {
@@ -1745,12 +1742,11 @@ function refundMerchantAdvanceCash(advId) {
   saveDB(); renderAll(); toast('تم استرداد السلفة وإدخالها للخزنة');
 }
 
-function syncMerchantSelects(sourceId) {
-  const selects = Array.from(document.querySelectorAll('#m-acc-select'));
+function syncMerchantSelects(sourceEl) {
+  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
   if (selects.length <= 1) return;
-  const src = sourceId ? document.getElementById(sourceId) : selects[0];
-  const val = src ? src.value : '';
-  selects.forEach(s => { if (s !== src) s.value = val; });
+  const val = sourceEl ? sourceEl.value : (selects[0]?.value || '');
+  selects.forEach(s => { if (s !== sourceEl) s.value = val; });
 }
 
 function getMerchantSettlementReadiness(merchantId) {
@@ -1775,17 +1771,7 @@ function getMerchantSettlementReadiness(merchantId) {
     && unsettledDelivered.length === 0
     && (netPayoutDue > 0 || returnOrCancelled.length > 0);
 
-  return {
-    ready,
-    pendingActive,
-    unsettledDelivered,
-    settledDeliveries,
-    returnOrCancelled,
-    settledNet,
-    paid,
-    openAdv: adv.openAdv,
-    netPayoutDue
-  };
+  return { ready, pendingActive, unsettledDelivered, settledDeliveries, returnOrCancelled, settledNet, paid, openAdv: adv.openAdv, netPayoutDue };
 }
 
 function renderMerchantSettlementGate() {
@@ -1794,7 +1780,7 @@ function renderMerchantSettlementGate() {
   const retTbody = document.getElementById('m-stl-returns-tbody');
   if (!banner || !btn || !retTbody) return;
 
-  const selects = Array.from(document.querySelectorAll('#m-acc-select'));
+  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
   const mid = (selects.find(s => s.value) || selects[0] || {}).value || '';
 
   if (!mid) {
@@ -1813,14 +1799,14 @@ function renderMerchantSettlementGate() {
     : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد شحنات ملغاة أو مرتجعة بانتظار التسليم للتاجر</td></tr>';
 
   const reasons = [];
-  if (g.pendingActive.length > 0) reasons.push(`يوجد ${g.pendingActive.length} شحنة نشطة (جديدة/مع المندوب/مؤجلة)`);
-  if (g.unsettledDelivered.length > 0) reasons.push(`يوجد ${g.unsettledDelivered.length} شحنة مُسلّمة لم تُسوَّ بعد من عهدة المندوب`);
-  if (g.netPayoutDue === 0 && g.returnOrCancelled.length === 0) reasons.push('لا توجد مستحقات متبقية للتسليم ولا مرتجعات/ملغيات بانتظار التاجر');
+  if (g.pendingActive.length > 0) reasons.push(`يوجد ${g.pendingActive.length} شحنة نشطة`);
+  if (g.unsettledDelivered.length > 0) reasons.push(`يوجد ${g.unsettledDelivered.length} شحنة مُسلّمة لم تُسوَّ بعد`);
+  if (g.netPayoutDue === 0 && g.returnOrCancelled.length === 0) reasons.push('لا توجد مستحقات أو مرتجعات بانتظار التاجر');
 
   if (g.ready) {
     banner.style.background = '#f0fdf4';
     banner.style.borderColor = '#86efac';
-    banner.innerHTML = `<strong style="color:var(--success);">✅ التاجر جاهز للتسوية النهائية:</strong> صافي مستحقات الشحنات المسواة الواجب تسليمها: <strong>${g.netPayoutDue.toLocaleString()} ج</strong> | عدد الشحنات الملغاة والمرتجعة للتسليم: <strong>${g.returnOrCancelled.length}</strong>.`;
+    banner.innerHTML = `<strong style="color:var(--success);">✅ التاجر جاهز للتسوية النهائية:</strong> صافي المستحقات: <strong>${g.netPayoutDue.toLocaleString()} ج</strong> | المرتجعات/الملغيات: <strong>${g.returnOrCancelled.length}</strong>.`;
     btn.disabled = false;
   } else {
     banner.style.background = '#fef2f2';
@@ -1831,32 +1817,22 @@ function renderMerchantSettlementGate() {
 }
 
 function executeMerchantFinalSettlement() {
-  const selects = Array.from(document.querySelectorAll('#m-acc-select'));
+  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
   const mid = (selects.find(s => s.value) || selects[0] || {}).value || '';
   if (!mid) { toast('اختر تاجراً أولاً'); return; }
   const g = getMerchantSettlementReadiness(mid);
-  if (!g.ready) {
-    toast('التاجر غير جاهز للتسوية النهائية بعد');
-    return;
-  }
-  if (g.netPayoutDue > getVaultBalance()) {
-    toast('رصيد الخزنة غير كافٍ لصرف كامل مستحقات التاجر');
-    return;
-  }
+  if (!g.ready) { toast('التاجر غير جاهز للتسوية النهائية بعد'); return; }
+  if (g.netPayoutDue > getVaultBalance()) { toast('رصيد الخزنة غير كافٍ لصرف كامل مستحقات التاجر'); return; }
   const merchant = DB.merchants.find(m => m.id === mid);
   const merchantName = merchant ? merchant.name : mid;
-  if (!confirm(`تأكيد تسوية التاجر ${merchantName}: صرف ${g.netPayoutDue.toLocaleString()} ج من الخزنة وتسليم ${g.returnOrCancelled.length} شحنة ملغاة/مرتجعة؟`)) return;
+  if (!confirm(`تأكيد تسوية التاجر ${merchantName}: صرف ${g.netPayoutDue.toLocaleString()} ج وتسليم ${g.returnOrCancelled.length} شحنة؟`)) return;
 
   if (g.netPayoutDue > 0) {
     DB.merchantPayouts = DB.merchantPayouts || [];
     const pid = 'STL-M-' + Date.now().toString().slice(-6);
     DB.merchantPayouts.unshift({
-      id: pid,
-      date: new Date().toLocaleString('ar-EG'),
-      merchantId: mid,
-      merchantName,
-      amount: g.netPayoutDue,
-      note: 'تسوية نهائية (مستحقات الشحنات المسواة)'
+      id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName,
+      amount: g.netPayoutDue, note: 'تسوية نهائية (مستحقات الشحنات المسواة)'
     });
     addVaultEntry('OUT', `تسوية نهائية للتاجر ${merchantName} (${pid})`, g.netPayoutDue);
   }
@@ -1873,24 +1849,26 @@ function executeMerchantFinalSettlement() {
     s.merchantReturnedAt = new Date().toISOString().slice(0, 10);
   });
 
-  recordAdminAudit('تسوية نهائية لتاجر', `${merchantName} — صرف ${g.netPayoutDue.toLocaleString()} ج — مرتجعات/ملغيات: ${g.returnOrCancelled.length}`); saveDB();
-  renderAll();
-  toast(`تمت تسوية التاجر ${merchantName} وتسليم ${g.returnOrCancelled.length} شحنة ملغاة/مرتجعة`);
+  recordAdminAudit('تسوية نهائية لتاجر', `${merchantName} — صرف ${g.netPayoutDue.toLocaleString()} ج — مرتجعات/ملغيات: ${g.returnOrCancelled.length}`);
+  saveDB(); renderAll();
+  toast(`تمت تسوية التاجر ${merchantName} وتسليم ${g.returnOrCancelled.length} شحنة`);
 }
 
 function renderMerchantAccount() {
-  const selects = Array.from(document.querySelectorAll('#m-acc-select'));
+  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
   const mid = (selects.find(s => s.value) || selects[0] || {}).value || '';
   selects.forEach(s => { s.value = mid; });
-  const sumEl = document.getElementById('m-acc-summary');
+  const sumEls = Array.from(document.querySelectorAll('.m-acc-summary'));
   if (!mid) {
-    sumEl.textContent = 'اختر تاجراً لعرض مستحقاته ودفعاته.';
+    sumEls.forEach(el => { el.textContent = 'اختر تاجراً لعرض مستحقاته ودفعاته.'; });
     document.getElementById('m-acc-shipments-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">اختر تاجراً</td></tr>';
     document.getElementById('m-acc-payouts-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد عمليات</td></tr>';
+    renderMerchantSettlementGate();
     return;
   }
   const info = getMerchantNetDue(mid);
-  sumEl.innerHTML = `إجمالي قيمة الشحنات (${info.activeCount} نشطة من ${info.totalCount}): <strong style="color:var(--primary);">${info.grossShipments.toLocaleString()} ج</strong> | إجمالي صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | المصروف النهائي: <strong>${info.paid.toLocaleString()} ج</strong> | سلف مفتوحة: <strong style="color:var(--warning);">${info.openAdv.toLocaleString()} ج</strong> | الصافي المتبقي له: <strong style="color:${info.due>=0?'var(--success)':'var(--danger)'};">${info.due.toLocaleString()} ج</strong>`;
+  const summaryHtml = `إجمالي قيمة الشحنات (${info.activeCount} نشطة من ${info.totalCount}): <strong style="color:var(--primary);">${info.grossShipments.toLocaleString()} ج</strong> | صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | سلف مفتوحة: <strong style="color:var(--warning);">${info.openAdv.toLocaleString()} ج</strong> | المتبقي: <strong style="color:${info.due>=0?'var(--success)':'var(--danger)'};">${info.due.toLocaleString()} ج</strong>`;
+  sumEls.forEach(el => { el.innerHTML = summaryHtml; });
 
   const rows = DB.shipments.filter(s => s.merchantId === mid);
   document.getElementById('m-acc-shipments-tbody').innerHTML = rows.length ? rows.map(s => {
@@ -1929,50 +1907,48 @@ function renderMerchantAccount() {
   renderMerchantSettlementGate();
 }
 
-
 function updateMerchantPayoutButton() {
-  const type = document.getElementById('m-payout-type')?.value || 'PARTIAL';
-  const btn = document.getElementById('m-payout-submit-btn');
-  if (!btn) return;
-  if (type === 'ADVANCE') {
-    btn.className = 'btn btn-primary';
-    btn.textContent = '🤝 صرف سلفة للتاجر من رأس المال';
-  } else {
-    btn.className = 'btn btn-success';
-    btn.textContent = '💸 صرف من حساب التاجر من الخزنة';
-  }
+  const activePane = document.querySelector('.tab-pane.active') || document;
+  const type = activePane.querySelector('.m-payout-type')?.value || 'PARTIAL';
+  document.querySelectorAll('.m-payout-submit-btn').forEach(btn => {
+    if (type === 'ADVANCE') {
+      btn.className = 'btn btn-primary m-payout-submit-btn';
+      btn.textContent = '🤝 صرف سلفة للتاجر من رأس المال';
+    } else {
+      btn.className = 'btn btn-success m-payout-submit-btn';
+      btn.textContent = '💸 صرف من حساب التاجر من الخزنة';
+    }
+  });
 }
 
 function settleMerchantPayout(e) {
   e.preventDefault();
-  const activePane = document.querySelector('.tab-pane.active')?.id || '';
-  const mid = document.getElementById('m-acc-select').value;
+  const form = e.currentTarget;
+  const activePane = document.querySelector('.tab-pane.active');
+  const activePaneId = activePane?.id || '';
+  const mid = (activePane?.querySelector('.m-acc-select')?.value)
+    || Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value)?.value || '';
   if (!mid) { toast('اختر تاجراً أولاً'); return; }
-  if (activePane === 'pane-merchant-settlements') {
+  if (activePaneId === 'pane-merchant-settlements') {
     const g = getMerchantSettlementReadiness(mid);
     if (!g.ready) { toast('صفحة تسوية التاجر متوقفة حتى اكتمال شروط التسوية النهائية'); return; }
   }
-  const amount = Number(document.getElementById('m-payout-amount').value) || 0;
+  const amount = Number(form.querySelector('.m-payout-amount')?.value) || 0;
   if (amount <= 0) { toast('أدخل مبلغاً صحيحاً'); return; }
   const merchant = DB.merchants.find(m => m.id === mid);
   const merchantName = merchant ? merchant.name : mid;
-  const payoutType = document.getElementById('m-payout-type')?.value || 'PARTIAL';
-  const typeLabels = {
-    PARTIAL: 'دفعة جزئية',
-    ADVANCE: 'سلف / دفعات مقدمة للتاجر (على ذمة شحناته)'
-  };
-  const label = typeLabels[payoutType] || 'دفعة جزئية';
+  const payoutType = form.querySelector('.m-payout-type')?.value || 'PARTIAL';
+  const label = payoutType === 'ADVANCE' ? 'سلف / دفعات مقدمة للتاجر (على ذمة شحناته)' : 'دفعة جزئية';
 
   if (payoutType === 'ADVANCE') {
     if (amount > getCapitalBalance()) { toast('رصيد رأس المال المودع غير كافٍ لصرف السلفة'); return; }
     DB.merchantAdvances = DB.merchantAdvances || [];
     const aid = 'ADV-' + Date.now().toString().slice(-6);
     DB.merchantAdvances.unshift({
-      id: aid, date: new Date().toLocaleString('ar-EG'),
-      merchantId: mid, merchantName,
+      id: aid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName,
       amount, settledAmount: 0, status: 'OPEN', note: label
     });
-    document.getElementById('m-payout-amount').value = '';
+    form.reset();
     saveDB(); renderAll(); toast(`تم صرف سلفة ${amount.toLocaleString()} ج من رأس المال للتاجر`);
     return;
   }
@@ -1981,18 +1957,17 @@ function settleMerchantPayout(e) {
   DB.merchantPayouts = DB.merchantPayouts || [];
   const pid = 'PAY-' + Date.now().toString().slice(-6);
   DB.merchantPayouts.unshift({
-    id: pid, date: new Date().toLocaleString('ar-EG'),
-    merchantId: mid, merchantName, amount, note: label
+    id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount, note: label
   });
   addVaultEntry('OUT', `صرف للتاجر ${merchantName} — ${label}`, amount);
-document.getElementById('m-payout-amount').value = '';
-  recordAdminAudit('صرف للتاجر', `${merchantName} — ${Number(amount).toLocaleString()} ج (${label})`); saveDB(); renderAll(); toast(`تم صرف ${amount.toLocaleString()} ج (${label}) للتاجر من الخزنة`);
+  form.reset();
+  recordAdminAudit('صرف للتاجر', `${merchantName} — ${Number(amount).toLocaleString()} ج (${label})`);
+  saveDB(); renderAll(); toast(`تم صرف ${amount.toLocaleString()} ج (${label}) للتاجر من الخزنة`);
 }
 
 function renderSettlements() {
   const vault = DB.vaultLedger || [];
   const bal = getVaultBalance();
-  const totalIn = (DB.settlements || []).reduce((s, h) => s + (Number(h.cash) || 0), 0);
   const totalOut = (DB.merchantPayouts || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)
     + (DB.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const capBalance = getCapitalBalance();
@@ -2047,7 +2022,7 @@ function settleCourier() {
     id: sid, date: new Date().toLocaleString('ar-EG'),
     courierId: cid, courierName, count: rows.length, grossCash, cash: netCash, comm, shipmentIds: rows.map(r => r.id)
   });
-  // استرداد سلف التجار تلقائياً فقط من صافي تسوية شحنات التاجر نفسه عند تسويتها من المندوب
+
   let recoveredTotal = 0;
   const byMerchant = {};
   rows.forEach(s => {
@@ -2109,7 +2084,7 @@ function exportSettlementsCSV() {
     ['SettlementID', 'Date', 'CourierID', 'CourierName', 'Count', 'Cash', 'Commission'].join(','),
     ...hist.map(h => [h.id, `"${h.date}"`, h.courierId, `"${h.courierName}"`, h.count, h.cash, h.comm].join(','))
   ];
-  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sabq-settlements.csv'; a.click();
 }
 function exportJSON() {
@@ -2137,7 +2112,6 @@ function importJSON(e) {
   reader.readAsText(file); e.target.value = '';
 }
 
-
 function refreshAdminPortal(btn) {
   if (btn) {
     btn.disabled = true;
@@ -2149,9 +2123,7 @@ function refreshAdminPortal(btn) {
   renderAdminUsers();
   applyRolePermissionsToUI();
   toast('تم تنشيط البيانات');
-  setTimeout(() => {
-    window.location.reload();
-  }, 180);
+  setTimeout(() => { window.location.reload(); }, 180);
 }
 
 const expDateInput = document.getElementById('exp-date');
@@ -2165,8 +2137,8 @@ if (activeAdmin) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function() {
- const SUPABASE_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
+  const SUPABASE_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
 
   if (!window.supabase || SUPABASE_KEY.startsWith("PUT_YOUR_")) {
     console.warn("Supabase key not configured yet; running in local fallback mode.");
@@ -2175,6 +2147,7 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   window.SB_CLIENT = sb;
+  window.sabqSupabase = sb;
 
   let cloudProfile = null;
   let realtimeChannel = null;
@@ -2204,6 +2177,7 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
         customZones: {}, seq: 0
       }, data.data);
       window.DB = merged;
+      DB = merged;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       if (typeof renderAll === "function") renderAll();
       if (typeof renderExpenses === "function") renderExpenses();
@@ -2275,25 +2249,32 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
     `).join("") : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
   };
 
-  // Override role checks when authenticated in Supabase
   const origGetRole = window.getActiveAdminRole;
   window.getActiveAdminRole = function() {
     if (cloudProfile) return cloudProfile.role;
     return typeof origGetRole === "function" ? origGetRole() : "NONE";
   };
 
-  // Override login handler to use Supabase Auth
   window.handleAdminLogin = async function(e) {
     e.preventDefault();
     const email = document.getElementById("admin-user-input").value.trim();
     const password = document.getElementById("admin-pass-input").value;
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error || !data.user) {
-      toast("بيانات الدخول غير صحيحة");
+      toast("بيانات الدخول غير صحيحة أو الحساب موقوف");
       return;
     }
     const prof = await fetchProfile(data.user.id);
-    if (!prof || !["SUPER_ADMIN", "STAFF_ADMIN"].includes(prof.role)) {
+    if (!prof) {
+      await sb.auth.signOut();
+      toast("الحساب موقوف أو غير مربوط بملف صلاحيات");
+      return;
+    }
+    if (prof.role === "COURIER") {
+      window.location.replace(COURIER_APP_URL);
+      return;
+    }
+    if (!["SUPER_ADMIN", "ADMIN", "OPERATOR", "STAFF_ADMIN"].includes(prof.role)) {
       await sb.auth.signOut();
       toast("الحساب لا يملك صلاحية الإدارة");
       return;
@@ -2305,6 +2286,7 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
     await pullCloudState();
     subscribeRealtime();
     await window.renderAuditLog();
+    if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
     toast("تم تسجيل الدخول السحابي بنجاح");
   };
 
@@ -2315,26 +2297,33 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
     if (typeof origLogout === "function") origLogout();
   };
 
-  // Restore existing Supabase session on load
   sb.auth.getSession().then(async ({ data }) => {
     if (data && data.session && data.session.user) {
       const prof = await fetchProfile(data.session.user.id);
-      if (prof && ["SUPER_ADMIN", "STAFF_ADMIN"].includes(prof.role)) {
+      if (!prof) return;
+      if (prof.role === "COURIER") {
+        window.location.replace(COURIER_APP_URL);
+        return;
+      }
+      if (["SUPER_ADMIN", "ADMIN", "OPERATOR", "STAFF_ADMIN"].includes(prof.role)) {
         cloudProfile = prof;
         sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username);
         enterAdminShell(prof.username);
         await pullCloudState();
         subscribeRealtime();
         await window.renderAuditLog();
+        if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
       }
     }
   });
 })();
-  // --- إدارة المستخدمين عبر Edge Function ---
+
+// --- إدارة المستخدمين عبر Edge Function ---
 const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
 
 function getSabqSupabaseClient() {
   const candidates = [
+    window.SB_CLIENT,
     window.sabqSupabase,
     window.supabaseClient,
     window.sb,
@@ -2426,6 +2415,7 @@ async function loadUsersTable() {
             <td>
               <select class="role-select">
                 <option value="SUPER_ADMIN" ${u.role === "SUPER_ADMIN" ? "selected" : ""}>SUPER_ADMIN</option>
+                <option value="ADMIN" ${u.role === "ADMIN" ? "selected" : ""}>ADMIN</option>
                 <option value="OPERATOR" ${u.role === "OPERATOR" ? "selected" : ""}>OPERATOR</option>
                 <option value="COURIER" ${u.role === "COURIER" ? "selected" : ""}>COURIER</option>
               </select>
@@ -2437,7 +2427,7 @@ async function loadUsersTable() {
               </select>
             </td>
             <td>${u.courier_id || "-"}</td>
-            <td><button type="button" class="save-user-btn">تحديث</button></td>
+            <td><button type="button" class="save-user-btn btn btn-primary">تحديث</button></td>
           </tr>
         `).join("")}
       </tbody>
@@ -2491,9 +2481,8 @@ function setUsersPanelVisible(show) {
 }
 
 function openUsersTab(btn) {
-  document.querySelectorAll(".tab-content, .tab-panel, [data-tab-panel]").forEach(el => {
-    el.style.display = "none";
-  });
+  if (!isSuperRole(getActiveAdminRole())) return;
+  document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
   document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   setUsersPanelVisible(true);
@@ -2507,8 +2496,7 @@ async function initSuperAdminUsersTab() {
   const { data: userData } = await client.auth.getUser();
   const uid = userData?.user?.id;
   if (!uid) {
-    tabBtn.style.display = "none";
-    setUsersPanelVisible(false);
+    applyRolePermissionsToUI();
     return;
   }
 
@@ -2530,29 +2518,12 @@ document.addEventListener("click", (e) => {
 });
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => {
-    initSuperAdminUsersTab();
-  }, 800);
+  setTimeout(initSuperAdminUsersTab, 800);
+  const client = getSabqSupabaseClient();
+  client?.auth?.onAuthStateChange(() => {
+    setTimeout(initSuperAdminUsersTab, 300);
+  });
 });
 </script>
-<section id="admin-users-panel" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
-  <h3>إدارة المستخدمين والصلاحيات</h3>
-
-  <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
-    <input type="email" id="new-user-email" placeholder="البريد الإلكتروني" required />
-    <input type="password" id="new-user-password" placeholder="كلمة المرور (6 أحرف فأكثر)" minlength="6" required />
-    <input type="text" id="new-user-username" placeholder="اسم المستخدم" />
-    <select id="new-user-role">
-      <option value="OPERATOR">OPERATOR (صلاحيات تشغيلية محدودة)</option>
-      <option value="COURIER">COURIER (مندوب)</option>
-      <option value="SUPER_ADMIN">SUPER_ADMIN (صلاحيات كاملة)</option>
-    </select>
-    <input type="text" id="new-user-courier-id" placeholder="رقم المندوب (اختياري لـ COURIER)" />
-    <button type="submit">إنشاء مستخدم</button>
-  </form>
-
-  <div id="users-status" style="margin-bottom:12px;font-size:14px;"></div>
-  <div id="users-list"></div>
-</section>
 </body>
 </html>
