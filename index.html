@@ -2334,7 +2334,34 @@ const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
 const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
 
 function getSabqSupabaseClient() {
-  return window.supabaseClient || window.sb || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+  const candidates = [
+    window.sabqSupabase,
+    window.supabaseClient,
+    window.sb,
+    window.client
+  ];
+  for (const c of candidates) {
+    if (c && c.auth && typeof c.from === "function") return c;
+  }
+
+  const sbLib = window.supabase;
+  const url =
+    window.SABQ_SUPABASE_URL ||
+    window.SUPABASE_URL ||
+    "https://tjbyxhwqkulvcloipvtk.supabase.co";
+  const key =
+    window.SABQ_SUPABASE_ANON_KEY ||
+    window.SUPABASE_ANON_KEY ||
+    (typeof getSabqAnonKey === "function" ? getSabqAnonKey() : "");
+
+  if (sbLib && typeof sbLib.createClient === "function" && url && key) {
+    if (!window.__sabqAdminClient) {
+      window.__sabqAdminClient = sbLib.createClient(url, key);
+    }
+    return window.__sabqAdminClient;
+  }
+  return null;
+}
 }
 
 function getSabqAnonKey() {
