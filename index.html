@@ -1,8 +1,16 @@
+index.html
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <link rel="manifest" href="/sabq-express/manifest.json">
 <meta name="theme-color" content="#111827">
+  <link rel="apple-touch-icon" sizes="192x192" href="/sabq-express/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/sabq-express/icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="سبق إكسبريس">
+  <meta name="mobile-web-app-capable" content="yes">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة الإدارة والإدخال — سبق إكسبريس</title>
@@ -181,6 +189,53 @@
     background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 10px;
     font-size: 12px; display: none; z-index: 999;
   }
+
+  /* Dynamic context-aware backgrounds for Sabq Express */
+  :root {
+    --bg-overlay: linear-gradient(rgba(244, 247, 251, 0.90), rgba(244, 247, 251, 0.95));
+  }
+  body[data-page] {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+  body[data-page="overview"],
+  body[data-page="shipments"],
+  body[data-page="entry"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-overview-shipments.jpg");
+  }
+  body[data-page="merchants"],
+  body[data-page="partners"],
+  body[data-page="couriers"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-merchants-couriers.jpg");
+  }
+  body[data-page="courier-settlements"],
+  body[data-page="courier-settlement"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-courier-settlement.jpg");
+  }
+  body[data-page="merchant-settlements"],
+  body[data-page="merchant-settlement"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-merchant-settlement.jpg");
+  }
+  body[data-page="vault"],
+  body[data-page="treasury"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-treasury.jpg");
+  }
+  body[data-page="zones"],
+  body[data-page="areas"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-areas.jpg");
+  }
+  body[data-page="profits"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-profits.jpg");
+  }
+  body[data-page="expenses"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-expenses.jpg");
+  }
+  body[data-page="audit"],
+  body[data-page="activity-log"] {
+    background-image: var(--bg-overlay), url("/sabq-express/bg-activity-log.jpg");
+  }
 </style>
 </head>
 <body>
@@ -251,17 +306,17 @@
   </header>
 
   <nav>
-    <button type="button" class="tab-btn active" onclick="switchTab('overview', this)">📊 النظرة العامة</button>
-    <button type="button" class="tab-btn" onclick="switchTab('shipments', this)">📦 الشحنات والإدخال</button>
-    <button type="button" class="tab-btn" onclick="switchTab('merchants', this)">🏪 حسابات التجار</button>
-    <button type="button" class="tab-btn" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
-    <button type="button" class="tab-btn" onclick="switchTab('courier-settlements', this)">🛵 تسوية المناديب</button>
-    <button type="button" class="tab-btn" onclick="switchTab('merchant-settlements', this)">🏪 تسوية التجار</button>
-    <button type="button" class="tab-btn" onclick="switchTab('vault', this)">🏦 الخزنة</button>
-    <button type="button" class="tab-btn" onclick="switchTab('zones', this)">🗺️ المناطق</button>
-    <button type="button" id="nav-profits-btn" class="tab-btn" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
-    <button type="button" class="tab-btn" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
-    <button type="button" id="nav-audit-btn" class="tab-btn" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
+    <button type="button" class="tab-btn active" data-page="overview" onclick="switchTab('overview', this)">📊 النظرة العامة</button>
+    <button type="button" class="tab-btn" data-page="shipments" onclick="switchTab('shipments', this)">📦 الشحنات والإدخال</button>
+    <button type="button" class="tab-btn" data-page="merchants" onclick="switchTab('merchants', this)">🏪 حسابات التجار</button>
+    <button type="button" class="tab-btn" data-page="partners" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
+    <button type="button" class="tab-btn" data-page="courier-settlements" onclick="switchTab('courier-settlements', this)">🛵 تسوية المناديب</button>
+    <button type="button" class="tab-btn" data-page="merchant-settlements" onclick="switchTab('merchant-settlements', this)">🏪 تسوية التجار</button>
+    <button type="button" class="tab-btn" data-page="vault" onclick="switchTab('vault', this)">🏦 الخزنة</button>
+    <button type="button" class="tab-btn" data-page="zones" onclick="switchTab('zones', this)">🗺️ المناطق</button>
+    <button type="button" id="nav-profits-btn" class="tab-btn" data-page="profits" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
+    <button type="button" class="tab-btn" data-page="expenses" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
+    <button type="button" id="nav-audit-btn" class="tab-btn" data-page="audit" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
     <button type="button" class="tab-btn" id="nav-refresh-btn" title="تنشيط الصفحة وإعادة تحميل البيانات" onclick="refreshAdminPortal(this)" style="margin-right:auto;color:var(--accent-2);">🔄 تنشيط</button>
     <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
   </nav>
@@ -399,6 +454,7 @@
           </form>
           <div class="table-wrap" style="margin-top:12px;">
             <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف (اليوزر)</th><th>كلمة المرور</th><th>إجراء</th></tr></thead><tbody id="couriers-tbody"></tbody></table>
+          </div>
         </div>
       </div>
     </section>
@@ -497,8 +553,7 @@
         <h2>دفتر حركة الخزنة</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr>
+            <thead>              <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr>
             </thead>
             <tbody id="vault-ledger-tbody"></tbody>
           </table>
@@ -998,9 +1053,7 @@ function setAdminAuthMode(mode) {
   document.getElementById('tab-admin-setup').classList.toggle('active', !isLogin);
   document.getElementById('form-admin-login').style.display = isLogin ? 'block' : 'none';
   document.getElementById('form-admin-setup').style.display = isLogin ? 'none' : 'block';
-}
-
-function handleAdminSetup(e) {
+}function handleAdminSetup(e) {
   e.preventDefault();
   const u = document.getElementById('setup-user-input').value.trim();
   const p1 = document.getElementById('setup-pass-input').value;
@@ -1079,6 +1132,7 @@ function switchTab(name, btn) {
   if (pane) pane.classList.add('active');
   const targetBtn = btn || Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
   if (targetBtn) targetBtn.classList.add('active');
+  if (typeof setPageBackground === 'function') setPageBackground(name);
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
 }
 
@@ -1496,9 +1550,7 @@ function renderZones() {
       </div>
     `;
   }).join('');
-}
-
-function setProfitToday() {
+}function setProfitToday() {
   document.getElementById('profit-date-filter').value = new Date().toISOString().slice(0, 10);
   renderProfits();
   renderExpenses();
@@ -2490,12 +2542,53 @@ window.addEventListener("DOMContentLoaded", () => {
   const client = getSabqSupabaseClient();
   client?.auth?.onAuthStateChange(() => {
     setTimeout(initSuperAdminUsersTab, 300);
+  });
 });
 </script>
 <script>
-  if ("serviceWorker" in navigator) {
+  
+function setPageBackground(pageKey) {
+  const map = {
+    "النظرة العامة": "overview",
+    "overview": "overview",
+    "الشحنات": "shipments",
+    "shipments": "shipments",
+    "الإدخال": "entry",
+    "entry": "entry",
+    "حسابات التجار": "merchants",
+    "merchants": "merchants",
+    "التجار والمناديب": "partners",
+    "partners": "partners",
+    "التجار": "merchants",
+    "المناديب": "couriers",
+    "تسوية المناديب": "courier-settlements",
+    "courier-settlements": "courier-settlements",
+    "تسوية التجار": "merchant-settlements",
+    "merchant-settlements": "merchant-settlements",
+    "الخزنة": "vault",
+    "vault": "vault",
+    "treasury": "vault",
+    "المناطق": "zones",
+    "zones": "zones",
+    "areas": "zones",
+    "أرباح الشركة": "profits",
+    "profits": "profits",
+    "المصروفات": "expenses",
+    "expenses": "expenses",
+    "سجل الحركات": "audit",
+    "audit": "audit",
+    "activity-log": "audit"
+  };
+  document.body.dataset.page = map[pageKey] || pageKey || "overview";
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.body.dataset.page) setPageBackground("overview");
+});
+
+if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sabq-express/sw.js");
   }
 </script>
 </body>
 </html>
+جارٍ عرض index.html.
