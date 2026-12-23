@@ -265,6 +265,7 @@
     <button type="button" class="tab-btn" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
     <button type="button" id="nav-audit-btn" class="tab-btn" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
     <button type="button" class="tab-btn" id="nav-refresh-btn" title="تنشيط الصفحة وإعادة تحميل البيانات" onclick="refreshAdminPortal(this)" style="margin-right:auto;color:var(--accent-2);">🔄 تنشيط</button>
+    <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
   </nav>
 
   <main>
@@ -2367,27 +2368,9 @@ async function callAdminManageUser(payload) {
 }
 
 async function loadUsersTable() {
-  const panel = document.getElementById("admin-users-panel");
   const container = document.getElementById("users-list");
   const client = getSabqSupabaseClient();
   if (!container || !client) return;
-
-  const { data: userData } = await client.auth.getUser();
-  const uid = userData?.user?.id;
-  if (!uid) return;
-
-  const { data: me } = await client
-    .from("profiles")
-    .select("role, active")
-    .eq("user_id", uid)
-    .single();
-
-  if (me?.role !== "SUPER_ADMIN" || !me?.active) {
-    if (panel) panel.style.display = "none";
-    return;
-  }
-
-  if (panel) panel.style.display = "block";
 
   const { data, error } = await client
     .from("profiles")
@@ -2474,13 +2457,59 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
   }
 });
 
+function setUsersPanelVisible(show) {
+  const panel = document.getElementById("admin-users-panel");
+  if (!panel) return;
+  panel.style.display = show ? "block" : "none";
+  if (show) loadUsersTable();
+}
+
+function openUsersTab(btn) {
+  document.querySelectorAll(".tab-content, .tab-panel, [data-tab-panel]").forEach(el => {
+    el.style.display = "none";
+  });
+  document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  setUsersPanelVisible(true);
+}
+
+async function initSuperAdminUsersTab() {
+  const tabBtn = document.getElementById("nav-users-tab");
+  const client = getSabqSupabaseClient();
+  if (!tabBtn || !client) return;
+
+  const { data: userData } = await client.auth.getUser();
+  const uid = userData?.user?.id;
+  if (!uid) {
+    tabBtn.style.display = "none";
+    setUsersPanelVisible(false);
+    return;
+  }
+
+  const { data: me } = await client
+    .from("profiles")
+    .select("role, active")
+    .eq("user_id", uid)
+    .maybeSingle();
+
+  const isSuperAdmin = me?.role === "SUPER_ADMIN" && me?.active === true;
+  tabBtn.style.display = isSuperAdmin ? "inline-flex" : "none";
+  if (!isSuperAdmin) setUsersPanelVisible(false);
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("nav .tab-btn");
+  if (!btn || btn.id === "nav-users-tab") return;
+  setUsersPanelVisible(false);
+});
+
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
-    loadUsersTable();
+    initSuperAdminUsersTab();
   }, 800);
 });
 </script>
-<section id="admin-users-panel" style="margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+<section id="admin-users-panel" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
   <h3>إدارة المستخدمين والصلاحيات</h3>
 
   <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
