@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <link rel="manifest" href="/sabq-express/manifest.json">
-  <link rel="icon" type="image/png" href="./logo.png?v=3">
+  <link rel="icon" type="image/png" href="./logo.png?v=4">
   <meta name="theme-color" content="#111827">
   <link rel="apple-touch-icon" sizes="192x192" href="/sabq-express/icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="/sabq-express/icon-512.png">
@@ -27,41 +27,38 @@
       --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
+      --page-overlay: linear-gradient(rgba(15, 23, 42, 0.36), rgba(15, 23, 42, 0.52));
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
     body {
-      background:
-        radial-gradient(circle at 12% 18%, rgba(249, 115, 22, 0.28) 0%, transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(14, 165, 233, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(234, 88, 12, 0.18) 0%, transparent 50%),
-        linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 48%, #dbeafe 100%);
+      min-height: 100vh;
+      background: var(--page-overlay), url("./hero-banner.jpg") center / cover no-repeat fixed;
       position: relative;
       overflow-x: hidden;
     }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 45%, #000 35%, rgba(0,0,0,0.25) 100%);
-    }
+    body::before { display: none; }
     body > * { position: relative; z-index: 1; }
+
+    /* خلفية كاملة لشاشة الدخول */
     .admin-auth-wrap {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
       background:
-        radial-gradient(circle at 15% 20%, rgba(249, 115, 22, 0.32) 0%, transparent 45%),
-        radial-gradient(circle at 85% 25%, rgba(14, 165, 233, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
-        linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #dbeafe 100%);
+        linear-gradient(rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0.36)),
+        url("./hero-banner.jpg") center / cover no-repeat fixed;
     }
     .admin-auth-card {
-      width: 100%; max-width: 430px; background: #fff; border-radius: 22px; padding: 24px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
     }
     .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .logo {
@@ -84,18 +81,19 @@
     .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .form-group label { font-size: 12px; font-weight: 700; color: var(--primary-2); }
 
-    .admin-shell { display: none; }
+    .admin-shell { display: none; min-height: 100vh; }
     .admin-shell.active { display: block; }
     .admin-auth-wrap.hidden { display: none; }
 
     header {
-      background: var(--primary); color: #fff; padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); color: #fff; padding: 14px 20px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       position: sticky; top: 0; z-index: 100;
     }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     nav {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 0 20px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 0 20px;
       display: flex; gap: 6px; overflow-x: auto;
     }
     .tab-btn {
@@ -109,22 +107,62 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    .sabq-pane-banner {
-      width: 100%;
-      max-height: 175px;
-      object-fit: cover;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      display: block;
-      border: 1px solid var(--border);
+    /* خلفيات كاملة لكل تبويب داخل اللوحة */
+    body[data-page] {
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    body[data-page="overview"],
+    body[data-page="shipments"],
+    body[data-page="entry"] {
+      background-image: var(--page-overlay), url("./hero-banner.jpg");
+    }
+    body[data-page="merchants"],
+    body[data-page="partners"],
+    body[data-page="couriers"] {
+      background-image: var(--page-overlay), url("./merchants-couriers.jpg");
+    }
+    body[data-page="courier-settlements"],
+    body[data-page="courier-settlement"] {
+      background-image: var(--page-overlay), url("./courier-settlements.jpg");
+    }
+    body[data-page="merchant-settlements"],
+    body[data-page="merchant-settlement"] {
+      background-image: var(--page-overlay), url("./merchant-settlements.jpg");
+    }
+    body[data-page="vault"],
+    body[data-page="treasury"] {
+      background-image: var(--page-overlay), url("./vault.jpg");
+    }
+    body[data-page="zones"],
+    body[data-page="areas"] {
+      background-image: var(--page-overlay), url("./regions.jpg");
+    }
+    body[data-page="profits"] {
+      background-image: var(--page-overlay), url("./profits.jpg");
+    }
+    body[data-page="expenses"] {
+      background-image: var(--page-overlay), url("./expenses.jpg");
+    }
+    body[data-page="audit"],
+    body[data-page="activity-log"] {
+      background-image: var(--page-overlay), url("./activity-log.jpg");
     }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+    .kpi {
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+    }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
     .kpi .val { font-size: 22px; font-weight: 800; margin-top: 6px; }
 
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .card {
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
     .card h2 { font-size: 15px; margin-bottom: 12px; }
     .card-head-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .card-head-row h2 { margin-bottom: 0; }
@@ -199,60 +237,14 @@
       background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 10px;
       font-size: 12px; display: none; z-index: 999;
     }
-
-    :root {
-      --bg-overlay: linear-gradient(rgba(244, 247, 251, 0.90), rgba(244, 247, 251, 0.95));
-    }
-    body[data-page] {
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-    }
-    body[data-page="overview"],
-    body[data-page="shipments"],
-    body[data-page="entry"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-overview-shipments.jpg");
-    }
-    body[data-page="merchants"],
-    body[data-page="partners"],
-    body[data-page="couriers"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-merchants-couriers.jpg");
-    }
-    body[data-page="courier-settlements"],
-    body[data-page="courier-settlement"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-courier-settlement.jpg");
-    }
-    body[data-page="merchant-settlements"],
-    body[data-page="merchant-settlement"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-merchant-settlement.jpg");
-    }
-    body[data-page="vault"],
-    body[data-page="treasury"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-treasury.jpg");
-    }
-    body[data-page="zones"],
-    body[data-page="areas"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-areas.jpg");
-    }
-    body[data-page="profits"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-profits.jpg");
-    }
-    body[data-page="expenses"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-expenses.jpg");
-    }
-    body[data-page="audit"],
-    body[data-page="activity-log"] {
-      background-image: var(--bg-overlay), url("/sabq-express/bg-activity-log.jpg");
-    }
   </style>
 </head>
-<body>
+<body data-page="overview">
 
 <div id="admin-auth-wrap" class="admin-auth-wrap">
   <div class="admin-auth-card">
     <div class="auth-head">
-      <div class="logo"><img src="./logo.png?v=3" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
+      <div class="logo"><img src="./logo.png?v=4" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
       <div>
         <h1>لوحة الإدارة — سبق إكسبريس</h1>
         <p>دخول فوري وموثوق (دعم file:// و HTTPS)</p>
@@ -297,7 +289,7 @@
 <div id="admin-shell" class="admin-shell">
   <header>
     <div style="display:flex;align-items:center;gap:10px;">
-      <div class="logo"><img src="./logo.png?v=3" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
+      <div class="logo"><img src="./logo.png?v=4" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
       <div>
         <div style="font-size:15px;font-weight:800;">لوحة الإدارة والإدخال</div>
         <small id="admin-session-lbl" data-role-badge style="color:#94a3b8;font-size:11px;"></small>
@@ -332,7 +324,6 @@
 
   <main>
     <section id="pane-overview" class="tab-pane active">
-      <img class="sabq-pane-banner" src="./hero-banner.jpg?v=3" alt="بانر سبق إكسبريس" onerror="this.style.display='none'">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">إجمالي الشحنات</div><div class="val" id="k-total">0</div></div>
         <div class="kpi"><div class="lbl">مع المندوب / مؤجل</div><div class="val" id="k-active" style="color:var(--warning);">0</div></div>
@@ -354,7 +345,6 @@
     </section>
 
     <section id="pane-shipments" class="tab-pane">
-      <img class="sabq-pane-banner" src="./shipments.jpg?v=3" alt="الشحنات والإدخال" onerror="this.style.display='none'">
       <div class="card">
         <h2>إضافة شحنة جديدة</h2>
         <form class="grid-form" onsubmit="addShipment(event)">
@@ -389,7 +379,6 @@
     </section>
 
     <section id="pane-merchants" class="tab-pane">
-      <img class="sabq-pane-banner" src="./merchant-settlements.jpg?v=3" alt="حسابات التجار" onerror="this.style.display='none'">
       <div class="card">
         <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -432,7 +421,6 @@
     </section>
 
     <section id="pane-partners" class="tab-pane">
-      <img class="sabq-pane-banner" src="./merchants-couriers.jpg?v=3" alt="التجار والمناديب" onerror="this.style.display='none'">
       <div class="grid-form partners-grid">
         <div class="card">
           <h2>إضافة تاجر</h2>
@@ -473,7 +461,6 @@
     </section>
 
     <section id="pane-courier-settlements" class="tab-pane">
-      <img class="sabq-pane-banner" src="./courier-settlements.jpg?v=3" alt="تسوية المناديب" onerror="this.style.display='none'">
       <div class="card">
         <h2>تسوية عهدة مندوب (ترحيل الكاش إلى الخزنة)</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -499,7 +486,6 @@
     </section>
 
     <section id="pane-merchant-settlements" class="tab-pane">
-      <img class="sabq-pane-banner" src="./merchant-settlements.jpg?v=3" alt="تسوية التجار" onerror="this.style.display='none'">
       <div class="card">
         <div class="card-head-row">
           <h2>🏪 تسوية مستحقات وسلف التجار</h2>
@@ -551,7 +537,6 @@
     </section>
 
     <section id="pane-vault" class="tab-pane">
-      <img class="sabq-pane-banner" src="./vault.jpg?v=3" alt="الخزنة" onerror="this.style.display='none'">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="vault-balance" style="color:var(--success);">0 ج</div></div>
         <div class="kpi"><div class="lbl">رأس المال المودع</div><div class="val" id="vault-capital" style="color:var(--primary);">0 ج</div></div>
@@ -579,7 +564,6 @@
     </section>
 
     <section id="pane-zones" class="tab-pane">
-      <img class="sabq-pane-banner" src="./regions.jpg?v=3" alt="المناطق" onerror="this.style.display='none'">
       <div class="card">
         <h2>➕ إضافة Zone جديدة بتسعيرة مختلفة</h2>
         <form class="grid-form" onsubmit="addCustomZone(event)">
@@ -626,7 +610,6 @@
     </section>
 
     <section id="pane-profits" class="tab-pane">
-      <img class="sabq-pane-banner" src="./profits.jpg?v=3" alt="أرباح الشركة" onerror="this.style.display='none'">
       <div class="card">
         <div class="card-head-row">
           <h2>فلترة أرباح الشركة باليوم</h2>
@@ -658,7 +641,6 @@
     </section>
 
     <section id="pane-expenses" class="tab-pane">
-      <img class="sabq-pane-banner" src="./expenses.jpg?v=3" alt="المصروفات" onerror="this.style.display='none'">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الفترة)</div><div class="val" id="exp-total-period" style="color:var(--danger);">0 ج</div></div>
         <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الكل)</div><div class="val" id="exp-total-all">0 ج</div></div>
@@ -704,7 +686,6 @@
     </section>
 
     <section id="pane-audit" class="tab-pane">
-      <img class="sabq-pane-banner" src="./activity-log.jpg?v=3" alt="سجل الحركات" onerror="this.style.display='none'">
       <div class="card">
         <div class="card-head-row">
           <h2>🕵️ سجل مراقبة حركات الإدارة (لأصحاب الصلاحيات الكاملة)</h2>
@@ -724,7 +705,7 @@
       </div>
     </section>
 
-    <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;">
+    <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;">
       <h3>إدارة المستخدمين والصلاحيات (SUPER_ADMIN فقط)</h3>
       <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
         <input type="email" id="new-user-email" placeholder="البريد الإلكتروني" required>
@@ -878,10 +859,7 @@ function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
 
 const AUDIT_LOG_KEY = 'sabq_admin_audit_v1';
 function loadAuditLog() {
-  try {
-    const arr = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY));
-    return Array.isArray(arr) ? arr : [];
-  } catch (e) { return []; }
+  try { const arr = JSON.parse(localStorage.getItem(AUDIT_LOG_KEY)); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
 }
 function saveAuditLog(arr) { localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(arr.slice(0, 500))); }
 function recordAdminAudit(actionType, details) {
@@ -889,34 +867,20 @@ function recordAdminAudit(actionType, details) {
   const role = getActiveAdminRole();
   const roleLabel = isSuperRole(role) ? 'SUPER_ADMIN' : 'ADMIN';
   const logs = loadAuditLog();
-  logs.unshift({
-    id: 'AUD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10),
-    date: new Date().toLocaleString('ar-EG'),
-    actor, role: roleLabel, actionType, details
-  });
-  saveAuditLog(logs);
-  renderAuditLog();
+  logs.unshift({ id: 'AUD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10), date: new Date().toLocaleString('ar-EG'), actor, role: roleLabel, actionType, details });
+  saveAuditLog(logs); renderAuditLog();
 }
 function renderAuditLog() {
-  const tbody = document.getElementById('audit-tbody');
-  if (!tbody) return;
+  const tbody = document.getElementById('audit-tbody'); if (!tbody) return;
   if (!isSuperRole(getActiveAdminRole())) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة (SUPER_ADMIN)</td></tr>';
-    return;
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة (SUPER_ADMIN)</td></tr>'; return;
   }
   const q = (document.getElementById('audit-search')?.value || '').trim().toLowerCase();
   const logs = loadAuditLog().filter(x => !q || [x.actor, x.role, x.actionType, x.details, x.id].some(v => String(v || '').toLowerCase().includes(q)));
-  tbody.innerHTML = logs.length ? logs.map(x => `
-    <tr>
-      <td>${x.id}</td><td>${x.date}</td><td><strong>${x.actor}</strong></td><td>${x.role}</td>
-      <td><span class="badge st-NEW">${x.actionType}</span></td>
-      <td style="white-space:normal;max-width:460px;">${x.details}</td>
-    </tr>
-  `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
+  tbody.innerHTML = logs.length ? logs.map(x => `<tr><td>${x.id}</td><td>${x.date}</td><td><strong>${x.actor}</strong></td><td>${x.role}</td><td><span class="badge st-NEW">${x.actionType}</span></td><td style="white-space:normal;max-width:460px;">${x.details}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
 }
 function clearAuditLog() {
-  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
-  if (!confirm('هل أنت متأكد من مسح سجل الحركات بالكامل؟')) return;
+  if (!isSuperRole(getActiveAdminRole()) || !confirm('هل أنت متأكد من مسح سجل الحركات بالكامل؟')) return;
   saveAuditLog([]); renderAuditLog(); toast('تم مسح سجل الحركات');
 }
 
@@ -924,53 +888,36 @@ function isSuperAdminUser(username) { return String(username || '').trim().toLow
 function getActiveAdminRole() {
   const active = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
   if (isSuperAdminUser(active)) return 'SUPER_ADMIN';
-  const users = loadAdminUsers();
-  const found = users.find(u => u.username.toLowerCase() === active.toLowerCase() && u.active !== false);
+  const found = loadAdminUsers().find(u => u.username.toLowerCase() === active.toLowerCase() && u.active !== false);
   if (!found) return 'NONE';
   return found.fullPermissions ? 'SUPER_ADMIN' : 'ADMIN';
 }
-function loadAdminUsers() {
-  try { const arr = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
-}
+function loadAdminUsers() { try { const arr = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)); return Array.isArray(arr) ? arr : []; } catch (e) { return []; } }
 function saveAdminUsers(arr) { localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(arr)); }
 
 function applyRolePermissionsToUI() {
   const role = getActiveAdminRole();
   const isSuper = isSuperRole(role);
   const isAdmin = isRestrictedAdminRole(role);
-
   const staffCard = document.getElementById('admin-users-card');
   if (staffCard) staffCard.style.display = isSuper ? 'block' : 'none';
-
   const usersTab = document.getElementById('nav-users-tab');
   const usersPanel = document.getElementById('admin-users-panel');
   if (usersTab) usersTab.style.display = isSuper ? 'inline-flex' : 'none';
   if (!isSuper && usersPanel) usersPanel.style.display = 'none';
-
   const cPassInput = document.getElementById('c-pass');
   if (cPassInput) { cPassInput.style.display = isSuper ? '' : 'none'; cPassInput.required = isSuper; }
   const editPassGroup = document.getElementById('edit-partner-pass-group');
   if (editPassGroup && !isSuper) editPassGroup.style.display = 'none';
-
-  ['nav-profits-btn', 'nav-audit-btn'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.style.display = isSuper ? '' : 'none';
-  });
-
+  ['nav-profits-btn', 'nav-audit-btn'].forEach(id => { const btn = document.getElementById(id); if (btn) btn.style.display = isSuper ? '' : 'none'; });
   const profitsPane = document.getElementById('pane-profits');
   const auditPane = document.getElementById('pane-audit');
   if (!isSuper && ((profitsPane && profitsPane.classList.contains('active')) || (auditPane && auditPane.classList.contains('active')))) {
     switchTab('overview', document.querySelector('.tab-btn'));
   }
-
   document.querySelectorAll("[data-action='delete'], .delete-btn, .btn-delete, [onclick*='delete']").forEach(el => {
     if (isAdmin) { el.style.display = 'none'; el.disabled = true; }
   });
-
-  document.querySelectorAll('#pane-partners img:not(.sabq-pane-banner), #merchants-couriers-panel img, [data-tab="merchants-couriers"] img, [data-tab="couriers"] img').forEach(img => {
-    img.style.display = 'none';
-  });
-
   const badge = document.querySelector('[data-role-badge]') || document.getElementById('admin-session-lbl');
   const actor = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
   if (badge && actor) {
@@ -980,21 +927,12 @@ function applyRolePermissionsToUI() {
   }
 }
 
-function loadAdminAuth() {
-  localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(DEFAULT_ADMIN));
-  return { ...DEFAULT_ADMIN };
-}
-function saveAdminAuth(obj) {
-  ADMIN_AUTH = { username: String(obj.username).trim(), pass: String(obj.pass) };
-  localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(ADMIN_AUTH));
-}
-function loadCourierPlain() {
-  try { return JSON.parse(localStorage.getItem(COURIER_PLAIN_KEY)) || {}; } catch (e) { return {}; }
-}
+function loadAdminAuth() { localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(DEFAULT_ADMIN)); return { ...DEFAULT_ADMIN }; }
+function saveAdminAuth(obj) { ADMIN_AUTH = { username: String(obj.username).trim(), pass: String(obj.pass) }; localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(ADMIN_AUTH)); }
+function loadCourierPlain() { try { return JSON.parse(localStorage.getItem(COURIER_PLAIN_KEY)) || {}; } catch (e) { return {}; } }
 function saveCourierPlain(obj) { localStorage.setItem(COURIER_PLAIN_KEY, JSON.stringify(obj)); }
 async function setCourierPassword(courierId, plainPass) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح بتعيين أو تعديل كلمات المرور'); return; }
-  if (!plainPass) return;
+  if (!isSuperRole(getActiveAdminRole()) || !plainPass) return;
   const plain = loadCourierPlain(); plain[courierId] = String(plainPass); saveCourierPlain(plain);
   try {
     if (window.crypto && crypto.subtle) {
@@ -1010,8 +948,7 @@ function removeCourierPassword(courierId) {
   try { const p = JSON.parse(localStorage.getItem(COURIER_PASS_KEY)) || {}; delete p[courierId]; localStorage.setItem(COURIER_PASS_KEY, JSON.stringify(p)); } catch (e) {}
 }
 function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.style.display = 'block';
+  const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block';
   clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 2600);
 }
 function setAdminAuthMode(mode) {
@@ -1025,27 +962,19 @@ function handleAdminSetup(e) {
   e.preventDefault();
   const u = document.getElementById('setup-user-input').value.trim();
   const p1 = document.getElementById('setup-pass-input').value;
-  const p2 = document.getElementById('setup-pass-confirm').value;
-  if (p1 !== p2) { toast('كلمتا المرور غير متطابقتين'); return; }
-  saveAdminAuth({ username: u, pass: p1 });
-  sessionStorage.setItem(ADMIN_SESSION_KEY, u);
-  e.target.reset(); enterAdminShell(u); toast('تم حفظ حساب الإدارة والدخول');
+  if (p1 !== document.getElementById('setup-pass-confirm').value) { toast('كلمتا المرور غير متطابقتين'); return; }
+  saveAdminAuth({ username: u, pass: p1 }); sessionStorage.setItem(ADMIN_SESSION_KEY, u); e.target.reset(); enterAdminShell(u);
 }
 function handleAdminLogin(e) {
   e.preventDefault();
-  const uRaw = document.getElementById('admin-user-input').value.trim();
-  const u = uRaw.toLowerCase();
+  const u = document.getElementById('admin-user-input').value.trim().toLowerCase();
   const p = document.getElementById('admin-pass-input').value;
   if (u === DEFAULT_ADMIN.username.toLowerCase() && p === DEFAULT_ADMIN.pass) {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, DEFAULT_ADMIN.username);
-    document.getElementById('admin-pass-input').value = '';
-    enterAdminShell(DEFAULT_ADMIN.username); toast('تم تسجيل الدخول كمدير أساسي'); return;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, DEFAULT_ADMIN.username); document.getElementById('admin-pass-input').value = ''; enterAdminShell(DEFAULT_ADMIN.username); return;
   }
   const staff = loadAdminUsers().find(x => x.username.toLowerCase() === u && x.active !== false);
   if (staff && staff.pass === p) {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, staff.username);
-    document.getElementById('admin-pass-input').value = '';
-    enterAdminShell(staff.username); toast('تم تسجيل الدخول'); return;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, staff.username); document.getElementById('admin-pass-input').value = ''; enterAdminShell(staff.username); return;
   }
   toast('بيانات الدخول غير صحيحة أو الحساب موقوف');
 }
@@ -1053,41 +982,33 @@ function enterAdminShell(username) {
   document.getElementById('admin-auth-wrap').classList.add('hidden');
   document.getElementById('admin-shell').classList.add('active');
   document.getElementById('admin-session-lbl').textContent = `المستخدم: ${username}`;
-  renderAll();
-  applyRolePermissionsToUI();
+  setPageBackground('overview');
+  renderAll(); applyRolePermissionsToUI();
 }
 function logoutAdmin() {
   sessionStorage.removeItem(ADMIN_SESSION_KEY);
   document.getElementById('admin-shell').classList.remove('active');
   document.getElementById('admin-auth-wrap').classList.remove('hidden');
 }
-function openAdminPassModal() {
-  document.getElementById('admin-old-pass').value = '';
-  document.getElementById('admin-new-pass').value = '';
-  document.getElementById('admin-pass-modal').style.display = 'flex';
-}
+function openAdminPassModal() { document.getElementById('admin-old-pass').value = ''; document.getElementById('admin-new-pass').value = ''; document.getElementById('admin-pass-modal').style.display = 'flex'; }
 function closeAdminPassModal() { document.getElementById('admin-pass-modal').style.display = 'none'; }
 function confirmAdminPassChange(e) {
   e.preventDefault();
   const oldP = document.getElementById('admin-old-pass').value;
-  const newP = document.getElementById('admin-new-pass').value;
   if (oldP !== ADMIN_AUTH.pass && oldP !== DEFAULT_ADMIN.pass) { toast('كلمة المرور الحالية غير صحيحة'); return; }
-  saveAdminAuth({ username: ADMIN_AUTH.username, pass: newP });
+  saveAdminAuth({ username: ADMIN_AUTH.username, pass: document.getElementById('admin-new-pass').value });
   closeAdminPassModal(); toast('تم تحديث كلمة المرور');
 }
 function switchTab(name, btn) {
   const role = getActiveAdminRole();
-  if (!isSuperRole(role) && ['profits', 'audit', 'users'].includes(name)) {
-    toast('هذا القسم متاح فقط لصاحب الصلاحيات الكاملة'); return;
-  }
+  if (!isSuperRole(role) && ['profits', 'audit', 'users'].includes(name)) { toast('هذا القسم متاح فقط لصاحب الصلاحيات الكاملة'); return; }
   setUsersPanelVisible(false);
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  const pane = document.getElementById('pane-' + name);
-  if (pane) pane.classList.add('active');
+  const pane = document.getElementById('pane-' + name); if (pane) pane.classList.add('active');
   const targetBtn = btn || Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
   if (targetBtn) targetBtn.classList.add('active');
-  if (typeof setPageBackground === 'function') setPageBackground(name);
+  setPageBackground(name);
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
 }
 
@@ -1103,9 +1024,8 @@ function getVaultBalance() {
 }
 function addVaultEntry(type, label, amount) {
   const amt = Number(amount) || 0;
-  const nextBalance = getVaultBalance() + (type === 'IN' ? amt : -amt);
   DB.vaultLedger = DB.vaultLedger || [];
-  DB.vaultLedger.unshift({ id: 'VLT-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), type, label, amount: amt, balanceAfter: nextBalance });
+  DB.vaultLedger.unshift({ id: 'VLT-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), type, label, amount: amt, balanceAfter: getVaultBalance() + (type === 'IN' ? amt : -amt) });
 }
 function getMerchantAdvancesInfo(merchantId) {
   const advs = (DB.merchantAdvances || []).filter(a => a.merchantId === merchantId);
@@ -1114,16 +1034,13 @@ function getMerchantAdvancesInfo(merchantId) {
   return { advs, totalAdv, settledAdv, openAdv: Math.max(0, totalAdv - settledAdv) };
 }
 function getMerchantNetDue(merchantId) {
-  const merchantShipments = DB.shipments.filter(s => s.merchantId === merchantId);
-  const activeShipments = merchantShipments.filter(s => !['CNL', 'RTO', 'REJ'].includes(s.status));
+  const mShipments = DB.shipments.filter(s => s.merchantId === merchantId);
+  const activeShipments = mShipments.filter(s => !['CNL', 'RTO', 'REJ'].includes(s.status));
   const grossShipments = activeShipments.reduce((sum, s) => sum + (Number(s.cod) || 0), 0);
-  const earned = merchantShipments.filter(s => s.status === 'DLV' || s.status === 'STL').reduce((sum, s) => {
-    const z = ZONES[s.zone] || { fee: 55 };
-    return sum + Math.max(0, (Number(s.cod) || 0) - z.fee);
-  }, 0);
+  const earned = mShipments.filter(s => s.status === 'DLV' || s.status === 'STL').reduce((sum, s) => sum + Math.max(0, (Number(s.cod) || 0) - (ZONES[s.zone]?.fee || 55)), 0);
   const paid = (DB.merchantPayouts || []).filter(p => p.merchantId === merchantId).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const adv = getMerchantAdvancesInfo(merchantId);
-  return { earned, paid, openAdv: adv.openAdv, due: earned - paid - adv.openAdv, grossShipments, activeCount: activeShipments.length, totalCount: merchantShipments.length };
+  return { earned, paid, openAdv: adv.openAdv, due: earned - paid - adv.openAdv, grossShipments, activeCount: activeShipments.length, totalCount: mShipments.length };
 }
 
 function addPartner(type, e) {
@@ -1133,199 +1050,111 @@ function addPartner(type, e) {
   const phone = document.getElementById(prefix.toLowerCase() + '-phone').value.trim();
   const newId = prefix + (DB[type].length + 101);
   DB[type].push({ id: newId, name, phone });
-  if (type === 'couriers') {
-    const passVal = document.getElementById('c-pass')?.value.trim() || '';
-    if (passVal) setCourierPassword(newId, passVal);
-  }
-  recordAdminAudit('إضافة ' + (type === 'couriers' ? 'مندوب' : 'تاجر'), `${newId} — ${name} (${phone})`);
-  saveDB(); e.target.reset(); renderAll(); toast('تمت الإضافة');
+  if (type === 'couriers') { const passVal = document.getElementById('c-pass')?.value.trim() || ''; if (passVal) setCourierPassword(newId, passVal); }
+  recordAdminAudit('إضافة ' + (type === 'couriers' ? 'مندوب' : 'تاجر'), `${newId} — ${name}`); saveDB(); e.target.reset(); renderAll(); toast('تمت الإضافة');
 }
 function openPartnerEditModal(type, id) {
-  const item = (DB[type] || []).find(x => x.id === id);
-  if (!item) return;
+  const item = (DB[type] || []).find(x => x.id === id); if (!item) return;
   const plainPass = type === 'couriers' ? (loadCourierPlain()[id] || '') : '';
-  beforePartnerEdit = { name: item.name, phone: item.phone, pass: plainPass };
-  editingPartner = { type, id };
+  beforePartnerEdit = { name: item.name, phone: item.phone, pass: plainPass }; editingPartner = { type, id };
   document.getElementById('partner-edit-title').textContent = type === 'couriers' ? `تعديل مندوب (${id})` : `تعديل تاجر (${id})`;
-  document.getElementById('edit-partner-name').value = item.name;
-  document.getElementById('edit-partner-phone').value = item.phone;
-  const pg = document.getElementById('edit-partner-pass-group');
-  const pi = document.getElementById('edit-partner-pass');
-  if (type === 'couriers' && isSuperRole(getActiveAdminRole())) { pg.style.display = 'flex'; pi.value = plainPass; }
-  else { pg.style.display = 'none'; pi.value = ''; }
+  document.getElementById('edit-partner-name').value = item.name; document.getElementById('edit-partner-phone').value = item.phone;
+  const pg = document.getElementById('edit-partner-pass-group'); const pi = document.getElementById('edit-partner-pass');
+  if (type === 'couriers' && isSuperRole(getActiveAdminRole())) { pg.style.display = 'flex'; pi.value = plainPass; } else { pg.style.display = 'none'; pi.value = ''; }
   document.getElementById('partner-edit-modal').style.display = 'flex';
 }
 function closePartnerEditModal() { editingPartner = null; beforePartnerEdit = null; document.getElementById('partner-edit-modal').style.display = 'none'; }
 function savePartnerEdit(e) {
-  e.preventDefault();
-  if (!editingPartner) return;
-  const item = (DB[editingPartner.type] || []).find(x => x.id === editingPartner.id);
-  if (!item) return;
-  const prev = beforePartnerEdit || { name: item.name, phone: item.phone, pass: '' };
-  const nextName = document.getElementById('edit-partner-name').value.trim();
-  const nextPhone = document.getElementById('edit-partner-phone').value.trim();
+  e.preventDefault(); if (!editingPartner) return;
+  const item = (DB[editingPartner.type] || []).find(x => x.id === editingPartner.id); if (!item) return;
+  item.name = document.getElementById('edit-partner-name').value.trim(); item.phone = document.getElementById('edit-partner-phone').value.trim();
   const nextPass = (editingPartner.type === 'couriers' && isSuperRole(getActiveAdminRole())) ? document.getElementById('edit-partner-pass').value.trim() : '';
-  const changes = [];
-  if (prev.name !== nextName) changes.push(`الاسم: (${prev.name} ← ${nextName})`);
-  if (prev.phone !== nextPhone) changes.push(`الهاتف: (${prev.phone} ← ${nextPhone})`);
-  if (editingPartner.type === 'couriers' && nextPass && prev.pass !== nextPass) changes.push(`كلمة المرور: (${prev.pass || 'غير معيّنة'} ← ${nextPass})`);
-  item.name = nextName; item.phone = nextPhone;
   if (editingPartner.type === 'couriers' && nextPass) setCourierPassword(editingPartner.id, nextPass);
-  recordAdminAudit('تعديل ' + (editingPartner.type === 'couriers' ? 'مندوب' : 'تاجر'), `${item.id} — ${changes.length ? changes.join(' | ') : 'بدون تغيير في الحقول'}`);
-  beforePartnerEdit = null; saveDB(); closePartnerEditModal(); renderAll(); toast('تم حفظ التعديلات');
+  recordAdminAudit('تعديل ' + (editingPartner.type === 'couriers' ? 'مندوب' : 'تاجر'), `${item.id}`); saveDB(); closePartnerEditModal(); renderAll(); toast('تم حفظ التعديلات');
 }
 function deletePartner(type, id) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('حذف التجار والمناديب متاح فقط لـ SUPER_ADMIN'); return; }
-  const isCourier = type === 'couriers';
-  const item = (DB[type] || []).find(x => x.id === id);
-  if (!item) return;
-  const activeField = isCourier ? 'courierId' : 'merchantId';
-  if (DB.shipments.some(s => s[activeField] === id && ['NEW', 'OUT', 'HOLD'].includes(s.status))) {
-    toast(isCourier ? 'لا يمكن حذف مندوب عليه شحنات نشطة' : 'لا يمكن حذف تاجر عليه شحنات نشطة'); return;
-  }
-  if (!confirm(`هل أنت متأكد من حذف ${isCourier ? 'المندوب' : 'التاجر'}: ${item.name}؟`)) return;
+  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
+  const isCourier = type === 'couriers'; const item = (DB[type] || []).find(x => x.id === id); if (!item) return;
+  if (DB.shipments.some(s => s[isCourier ? 'courierId' : 'merchantId'] === id && ['NEW', 'OUT', 'HOLD'].includes(s.status))) { toast('عليه شحنات نشطة'); return; }
+  if (!confirm(`حذف ${item.name}؟`)) return;
   DB[type] = DB[type].filter(x => x.id !== id);
   if (isCourier) { DB.shipments.forEach(s => { if (s.courierId === id) s.courierId = ''; }); removeCourierPassword(id); }
-  recordAdminAudit('حذف ' + (isCourier ? 'مندوب' : 'تاجر'), `${item.id} — ${item.name}`); saveDB(); renderAll(); toast(`تم حذف ${item.name}`);
+  recordAdminAudit('حذف ' + (isCourier ? 'مندوب' : 'تاجر'), `${item.id}`); saveDB(); renderAll(); toast('تم الحذف');
 }
 
 function addShipment(e) {
   e.preventDefault();
-  const merchantId = document.getElementById('sh-merchant').value;
-  if (!merchantId) { toast('أضف تاجراً أولاً'); return; }
+  const merchantId = document.getElementById('sh-merchant').value; if (!merchantId) { toast('أضف تاجراً أولاً'); return; }
   const courierId = document.getElementById('sh-courier').value;
-  DB.seq = (DB.seq || 0) + 1;
-  const id = 'SBQ-' + String(1000 + DB.seq);
+  DB.seq = (DB.seq || 0) + 1; const id = 'SBQ-' + String(1000 + DB.seq);
   const cod = Number(document.getElementById('sh-cod').value) || 0;
   const customerName = document.getElementById('sh-customer').value.trim();
-  DB.shipments.unshift({
-    id, merchantId, courierId,
-    zone: document.getElementById('sh-zone').value,
-    shipmentType: document.getElementById('sh-type').value,
-    customerName, phone: document.getElementById('sh-phone').value.trim(),
-    address: document.getElementById('sh-address').value.trim(), cod,
-    area: document.getElementById('sh-area').value.trim(),
-    createdAt: new Date().toISOString().slice(0, 10),
-    bagCode: document.getElementById('sh-bag').value.trim(),
-    status: courierId ? 'OUT' : 'NEW', note: ''
-  });
-  recordAdminAudit('إضافة شحنة', `${id} — العميل: ${customerName} — COD: ${cod} ج`);
-  saveDB(); e.target.reset(); renderAll(); toast('تمت إضافة الشحنة ' + id);
+  DB.shipments.unshift({ id, merchantId, courierId, zone: document.getElementById('sh-zone').value, shipmentType: document.getElementById('sh-type').value, customerName, phone: document.getElementById('sh-phone').value.trim(), address: document.getElementById('sh-address').value.trim(), cod, area: document.getElementById('sh-area').value.trim(), createdAt: new Date().toISOString().slice(0, 10), bagCode: document.getElementById('sh-bag').value.trim(), status: courierId ? 'OUT' : 'NEW', note: '' });
+  recordAdminAudit('إضافة شحنة', `${id} — ${customerName}`); saveDB(); e.target.reset(); renderAll(); toast('تمت إضافة الشحنة ' + id);
 }
 function openShipmentEditModal(id) {
   const s = DB.shipments.find(x => x.id === id); if (!s) return;
-  beforeShipmentEdit = { merchantId: s.merchantId, courierId: s.courierId || '', zone: s.zone, customerName: s.customerName, phone: s.phone, address: s.address, cod: Number(s.cod) || 0, bagCode: s.bagCode || '', note: s.note || '', status: s.status };
-  editingShipmentId = id;
-  document.getElementById('sh-edit-title').textContent = `تعديل شحنة ${id}`;
+  editingShipmentId = id; document.getElementById('sh-edit-title').textContent = `تعديل شحنة ${id}`;
   document.getElementById('edit-sh-merchant').innerHTML = DB.merchants.map(m => `<option value="${m.id}" ${m.id===s.merchantId?'selected':''}>${m.name}</option>`).join('');
   document.getElementById('edit-sh-courier').innerHTML = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}" ${c.id===s.courierId?'selected':''}>${c.name}</option>`).join('');
-  document.getElementById('edit-sh-zone').value = s.zone;
-  document.getElementById('edit-sh-customer').value = s.customerName;
-  document.getElementById('edit-sh-phone').value = s.phone;
-  document.getElementById('edit-sh-address').value = s.address;
-  document.getElementById('edit-sh-cod').value = s.cod;
-  document.getElementById('edit-sh-bag').value = s.bagCode || '';
-  document.getElementById('edit-sh-note').value = s.note || '';
+  document.getElementById('edit-sh-zone').value = s.zone; document.getElementById('edit-sh-customer').value = s.customerName; document.getElementById('edit-sh-phone').value = s.phone; document.getElementById('edit-sh-address').value = s.address; document.getElementById('edit-sh-cod').value = s.cod; document.getElementById('edit-sh-bag').value = s.bagCode || ''; document.getElementById('edit-sh-note').value = s.note || '';
   document.getElementById('shipment-edit-modal').style.display = 'flex';
 }
-function closeShipmentEditModal() { editingShipmentId = null; beforeShipmentEdit = null; document.getElementById('shipment-edit-modal').style.display = 'none'; }
+function closeShipmentEditModal() { editingShipmentId = null; document.getElementById('shipment-edit-modal').style.display = 'none'; }
 function saveShipmentEdit(e) {
-  e.preventDefault();
-  const s = DB.shipments.find(x => x.id === editingShipmentId); if (!s) return;
-  const prev = beforeShipmentEdit || { ...s };
-  s.merchantId = document.getElementById('edit-sh-merchant').value;
-  s.courierId = document.getElementById('edit-sh-courier').value;
-  s.zone = document.getElementById('edit-sh-zone').value;
-  s.customerName = document.getElementById('edit-sh-customer').value.trim();
-  s.phone = document.getElementById('edit-sh-phone').value.trim();
-  s.address = document.getElementById('edit-sh-address').value.trim();
-  s.cod = Number(document.getElementById('edit-sh-cod').value) || 0;
-  s.bagCode = document.getElementById('edit-sh-bag').value.trim();
-  s.note = document.getElementById('edit-sh-note').value.trim();
+  e.preventDefault(); const s = DB.shipments.find(x => x.id === editingShipmentId); if (!s) return;
+  s.merchantId = document.getElementById('edit-sh-merchant').value; s.courierId = document.getElementById('edit-sh-courier').value; s.zone = document.getElementById('edit-sh-zone').value; s.customerName = document.getElementById('edit-sh-customer').value.trim(); s.phone = document.getElementById('edit-sh-phone').value.trim(); s.address = document.getElementById('edit-sh-address').value.trim(); s.cod = Number(document.getElementById('edit-sh-cod').value) || 0; s.bagCode = document.getElementById('edit-sh-bag').value.trim(); s.note = document.getElementById('edit-sh-note').value.trim();
   if (s.courierId && s.status === 'NEW') s.status = 'OUT';
-  recordAdminAudit('تعديل شحنة', `${s.id} — COD: ${s.cod} ج`);
-  beforeShipmentEdit = null; saveDB(); closeShipmentEditModal(); renderAll(); toast('تم حفظ تعديلات الشحنة');
+  recordAdminAudit('تعديل شحنة', `${s.id}`); saveDB(); closeShipmentEditModal(); renderAll(); toast('تم حفظ التعديلات');
 }
 function assignCourier(id, courierId) {
   const s = DB.shipments.find(x => x.id === id); if (!s) return;
-  s.courierId = courierId;
-  if (courierId && s.status === 'NEW') s.status = 'OUT';
-  recordAdminAudit('إسناد شحنة', `${id} — المندوب: ${courierId || 'غير مسند'}`);
-  saveDB(); renderAll(); toast('تم إسناد الشحنة');
+  s.courierId = courierId; if (courierId && s.status === 'NEW') s.status = 'OUT';
+  recordAdminAudit('إسناد شحنة', `${id}`); saveDB(); renderAll(); toast('تم الإسناد');
 }
 function deleteShipment(id) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('حذف الشحنات متاح فقط لـ SUPER_ADMIN'); return; }
-  if (!confirm(`حذف الشحنة ${id}؟`)) return;
-  recordAdminAudit('حذف شحنة', id); DB.shipments = DB.shipments.filter(x => x.id !== id);
-  saveDB(); renderAll(); toast('تم حذف الشحنة');
+  if (!isSuperRole(getActiveAdminRole()) || !confirm(`حذف الشحنة ${id}؟`)) return;
+  recordAdminAudit('حذف شحنة', id); DB.shipments = DB.shipments.filter(x => x.id !== id); saveDB(); renderAll(); toast('تم الحذف');
 }
 function printWaybill(id) {
   const s = DB.shipments.find(x => x.id === id); if (!s) return;
-  const m = DB.merchants.find(x => x.id === s.merchantId);
-  const c = DB.couriers.find(x => x.id === s.courierId);
+  const m = DB.merchants.find(x => x.id === s.merchantId); const c = DB.couriers.find(x => x.id === s.courierId);
   const html = `<div class="waybill-box"><div class="waybill-head"><div><strong>سبق إكسبريس — بوليصة شحن</strong><div style="font-size:12px;color:#64748b;">رقم البوليصة: ${s.id}</div></div><div style="text-align:left;font-size:12px;">المنطقة: <strong>${s.zone}</strong><br>النوع: ${s.shipmentType === 'SWAP' ? 'استبدال' : 'عادي'}</div></div><div class="waybill-grid"><div><strong>التاجر:</strong> ${m ? m.name : '-'} (${m ? m.phone : '-'})</div><div><strong>المندوب:</strong> ${c ? c.name : 'غير مسند'}</div><div><strong>العميل:</strong> ${s.customerName}</div><div><strong>هاتف العميل:</strong> ${s.phone}</div><div style="grid-column:1 / -1;"><strong>العنوان:</strong> ${s.address}</div><div><strong>كود الكيس:</strong> ${s.bagCode || '-'}</div><div><strong>الحالة:</strong> ${STATUS_LABELS[s.status] || s.status}</div></div><div class="waybill-cod">المطلوب تحصيله (COD): ${Number(s.cod).toLocaleString()} جنيه</div></div>`;
-  document.getElementById('print-waybill-area').innerHTML = html;
-  document.getElementById('wb-preview-body').innerHTML = html;
-  document.getElementById('wb-title').textContent = `بوليصة شحن — ${s.id}`;
-  document.getElementById('waybill-modal').style.display = 'flex';
+  document.getElementById('print-waybill-area').innerHTML = html; document.getElementById('wb-preview-body').innerHTML = html;
+  document.getElementById('wb-title').textContent = `بوليصة شحن — ${s.id}`; document.getElementById('waybill-modal').style.display = 'flex';
 }
 function closeWaybillModal() { document.getElementById('waybill-modal').style.display = 'none'; }
 
 function syncZoneSelects() {
-  const zones = getZonesMap();
-  const optsHtml = Object.keys(zones).map(k => `<option value="${k}">${k} (${zones[k].fee} ج)</option>`).join('');
-  ['sh-zone', 'za-zone', 'edit-sh-zone'].forEach(id => {
-    const sel = document.getElementById(id); if (!sel) return;
-    const prev = sel.value; sel.innerHTML = optsHtml; if (prev && zones[prev]) sel.value = prev;
-  });
+  const zones = getZonesMap(); const optsHtml = Object.keys(zones).map(k => `<option value="${k}">${k} (${zones[k].fee} ج)</option>`).join('');
+  ['sh-zone', 'za-zone', 'edit-sh-zone'].forEach(id => { const sel = document.getElementById(id); if (!sel) return; const prev = sel.value; sel.innerHTML = optsHtml; if (prev && zones[prev]) sel.value = prev; });
 }
 function addCustomZone(e) {
-  e.preventDefault();
-  const name = document.getElementById('nz-name').value.trim();
-  const fee = Number(document.getElementById('nz-fee').value);
-  const rto = Number(document.getElementById('nz-rto').value);
-  const cDlv = Number(document.getElementById('nz-cdlv').value);
-  const cRto = Number(document.getElementById('nz-crto').value);
-  if (!name || Number.isNaN(fee)) { toast('أدخل اسم Zone والتسعيرة بشكل صحيح'); return; }
-  if (DEFAULT_ZONES[name]) { toast('لا يمكن استبدال Zones الأساسية بنفس الاسم'); return; }
+  e.preventDefault(); const name = document.getElementById('nz-name').value.trim(); const fee = Number(document.getElementById('nz-fee').value);
+  if (!name || Number.isNaN(fee) || DEFAULT_ZONES[name]) return;
   DB.customZones = DB.customZones || {};
-  DB.customZones[name] = { fee: Math.max(0, fee), rto: Math.max(0, rto || 15), cDlv: Math.max(0, cDlv || 40), cRto: Math.max(0, cRto || 20) };
+  DB.customZones[name] = { fee: Math.max(0, fee), rto: Math.max(0, Number(document.getElementById('nz-rto').value) || 15), cDlv: Math.max(0, Number(document.getElementById('nz-cdlv').value) || 40), cRto: Math.max(0, Number(document.getElementById('nz-crto').value) || 20) };
   DB.zoneAreas = DB.zoneAreas || {}; DB.zoneAreas[name] = DB.zoneAreas[name] || [];
   e.target.reset(); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast(`تمت إضافة ${name}`);
 }
 function deleteCustomZone(name) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('حذف المناطق متاح فقط لـ SUPER_ADMIN'); return; }
-  if (!DB.customZones || !DB.customZones[name] || DB.shipments.some(s => s.zone === name)) return;
-  if (!confirm(`حذف ${name}؟`)) return;
-  delete DB.customZones[name]; if (DB.zoneAreas) delete DB.zoneAreas[name];
-  saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast(`تم حذف ${name}`);
+  if (!isSuperRole(getActiveAdminRole()) || !DB.customZones?.[name] || DB.shipments.some(s => s.zone === name) || !confirm(`حذف ${name}؟`)) return;
+  delete DB.customZones[name]; if (DB.zoneAreas) delete DB.zoneAreas[name]; saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
 }
 function populateAreaOptions(zoneSelId, areaSelId) {
-  const z = document.getElementById(zoneSelId)?.value || 'Zone A';
-  const sel = document.getElementById(areaSelId); if (!sel) return;
-  const areas = (DB.zoneAreas && DB.zoneAreas[z]) || [];
-  sel.innerHTML = '<option value="">اختر المنطقة الفرعية (اختياري)</option>' + areas.map(a => `<option value="${a}">${a}</option>`).join('');
+  const z = document.getElementById(zoneSelId)?.value || 'Zone A'; const sel = document.getElementById(areaSelId); if (!sel) return;
+  sel.innerHTML = '<option value="">اختر المنطقة الفرعية (اختياري)</option>' + ((DB.zoneAreas && DB.zoneAreas[z]) || []).map(a => `<option value="${a}">${a}</option>`).join('');
 }
 function addZoneArea(e) {
-  e.preventDefault();
-  const z = document.getElementById('za-zone').value;
-  const name = document.getElementById('za-name').value.trim();
-  if (!name) return;
-  DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
-  DB.zoneAreas[z] = DB.zoneAreas[z] || [];
-  if (DB.zoneAreas[z].includes(name)) { toast('المنطقة مضافة بالفعل'); return; }
-  DB.zoneAreas[z].push(name); document.getElementById('za-name').value = '';
-  saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast('تمت إضافة المنطقة');
+  e.preventDefault(); const z = document.getElementById('za-zone').value; const name = document.getElementById('za-name').value.trim(); if (!name) return;
+  DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] }; DB.zoneAreas[z] = DB.zoneAreas[z] || [];
+  if (DB.zoneAreas[z].includes(name)) return;
+  DB.zoneAreas[z].push(name); document.getElementById('za-name').value = ''; saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
 }
-function removeZoneArea(z, idx) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('حذف المناطق متاح فقط لـ SUPER_ADMIN'); return; }
-  DB.zoneAreas[z].splice(idx, 1); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast('تم حذف المنطقة');
-}
+function removeZoneArea(z, idx) { if (!isSuperRole(getActiveAdminRole())) return; DB.zoneAreas[z].splice(idx, 1); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); }
 function renderZones() {
-  const zones = getZonesMap(); syncZoneSelects();
-  DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
-  const grid = document.getElementById('zones-cards-grid'); if (!grid) return;
-  const canDelete = isSuperRole(getActiveAdminRole());
+  const zones = getZonesMap(); syncZoneSelects(); DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
+  const grid = document.getElementById('zones-cards-grid'); if (!grid) return; const canDelete = isSuperRole(getActiveAdminRole());
   grid.innerHTML = Object.keys(zones).map(zKey => {
     const cfg = zones[zKey]; const arr = DB.zoneAreas[zKey] || [];
     const listHtml = arr.length ? arr.map((area, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:13px;"><span>${area}</span>${canDelete ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="removeZoneArea('${zKey}', ${i})">حذف</button>` : ''}</div>`).join('') : '<p style="color:var(--muted);font-size:12px;">لا توجد مناطق مضافة بعد</p>';
@@ -1344,8 +1173,7 @@ function renderProfits() {
     const z = ZONES[s.zone] || { fee: 55, rto: 30, cDlv: 35, cRto: 15 };
     const isDlv = s.status === 'DLV' || s.status === 'STL';
     const fee = isDlv ? z.fee : (s.status === 'REJ' && s.shippingPaid ? z.fee : (Number(z.rto) || 0) + (Number(z.cRto) || 0));
-    const comm = isDlv ? z.cDlv : z.cRto;
-    const net = isDlv ? (fee - comm) : (Number(z.rto) || 0);
+    const comm = isDlv ? z.cDlv : z.cRto; const net = isDlv ? (fee - comm) : (Number(z.rto) || 0);
     totalFees += fee; totalComm += comm; totalNet += net;
     return `<tr><td>${s.id}</td><td>${s.createdAt || '-'}</td><td>${s.zone}${s.area ? ' — ' + s.area : ''}</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td>${fee} ج</td><td>${comm} ج</td><td><strong style="color:${net>=0?'var(--success)':'var(--danger)'};">${net} ج</strong></td></tr>`;
   }).join('');
@@ -1360,37 +1188,25 @@ function renderProfits() {
 function setExpenseToday() { const f = document.getElementById('exp-date-filter'); if (f) f.value = new Date().toISOString().slice(0, 10); renderExpenses(); }
 function clearExpenseDate() { const f = document.getElementById('exp-date-filter'); if (f) f.value = ''; renderExpenses(); }
 function addExpense(e) {
-  e.preventDefault();
-  const title = document.getElementById('exp-title').value.trim();
-  const category = document.getElementById('exp-category').value;
-  const amount = Number(document.getElementById('exp-amount').value) || 0;
-  const date = document.getElementById('exp-date').value || new Date().toISOString().slice(0, 10);
-  const note = document.getElementById('exp-note').value.trim();
-  if (!title || amount <= 0) { toast('أدخل بيانات المصروف بشكل صحيح'); return; }
-  if (amount > getVaultBalance()) { toast('رصيد الخزنة غير كافٍ'); return; }
-  DB.expenses = DB.expenses || [];
-  const eid = 'EXP-' + Date.now().toString().slice(-6);
-  DB.expenses.unshift({ id: eid, date, title, category, amount, note, createdBy: sessionStorage.getItem(ADMIN_SESSION_KEY) || 'الإدارة' });
-  addVaultEntry('OUT', `مصروف نثري (${eid}): ${title}${note ? ' — ' + note : ''}`, amount);
-  e.target.reset(); recordAdminAudit('إضافة مصروف', `${eid} — ${title} — ${amount.toLocaleString()} ج`); saveDB(); renderAll(); toast('تم تسجيل المصروف');
+  e.preventDefault(); const title = document.getElementById('exp-title').value.trim(); const amount = Number(document.getElementById('exp-amount').value) || 0;
+  if (!title || amount <= 0 || amount > getVaultBalance()) return;
+  DB.expenses = DB.expenses || []; const eid = 'EXP-' + Date.now().toString().slice(-6);
+  DB.expenses.unshift({ id: eid, date: document.getElementById('exp-date').value || new Date().toISOString().slice(0, 10), title, category: document.getElementById('exp-category').value, amount, note: document.getElementById('exp-note').value.trim(), createdBy: sessionStorage.getItem(ADMIN_SESSION_KEY) || 'الإدارة' });
+  addVaultEntry('OUT', `مصروف نثري (${eid}): ${title}`, amount); e.target.reset(); recordAdminAudit('إضافة مصروف', eid); saveDB(); renderAll(); toast('تم تسجيل المصروف');
 }
 function deleteExpense(id) {
-  if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
+  if (!isSuperRole(getActiveAdminRole())) return;
   const exp = (DB.expenses || []).find(x => x.id === id); if (!exp || !confirm(`حذف المصروف (${exp.title})؟`)) return;
-  DB.expenses = DB.expenses.filter(x => x.id !== id);
-  addVaultEntry('IN', `استرداد مصروف (${exp.id}): ${exp.title}`, Number(exp.amount) || 0);
-  recordAdminAudit('حذف مصروف', `${exp.id} — ${exp.title}`); saveDB(); renderAll(); toast('تم حذف المصروف');
+  DB.expenses = DB.expenses.filter(x => x.id !== id); addVaultEntry('IN', `استرداد مصروف (${exp.id})`, Number(exp.amount) || 0); saveDB(); renderAll();
 }
 function renderExpenses() {
-  const tbody = document.getElementById('expenses-tbody'); if (!tbody) return;
-  DB.expenses = DB.expenses || [];
-  const dateVal = document.getElementById('exp-date-filter')?.value || '';
-  const filtered = DB.expenses.filter(x => !dateVal || (x.date || '') === dateVal);
+  const tbody = document.getElementById('expenses-tbody'); if (!tbody) return; DB.expenses = DB.expenses || [];
+  const dateVal = document.getElementById('exp-date-filter')?.value || ''; const filtered = DB.expenses.filter(x => !dateVal || (x.date || '') === dateVal);
   const canDelete = isSuperRole(getActiveAdminRole());
   document.getElementById('exp-total-period').textContent = filtered.reduce((s, x) => s + (Number(x.amount) || 0), 0).toLocaleString() + ' ج';
   document.getElementById('exp-total-all').textContent = DB.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0).toLocaleString() + ' ج';
   document.getElementById('exp-count').textContent = filtered.length;
-  tbody.innerHTML = filtered.length ? filtered.map(x => `<tr><td>${x.id}</td><td>${x.date || '-'}</td><td>${x.title}</td><td>${x.category || 'نثريات'}</td><td><strong style="color:var(--danger);">${Number(x.amount).toLocaleString()} ج</strong></td><td>${x.createdBy || '-'}</td><td>${x.note || '-'}</td><td class="actions-cell">${canDelete ? `<button type="button" class="btn btn-danger" onclick="deleteExpense('${x.id}')">حذف</button>` : '<span style="color:var(--muted);font-size:11px;">محمي</span>'}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد مصروفات مسجلة في هذه الفترة</td></tr>';
+  tbody.innerHTML = filtered.length ? filtered.map(x => `<tr><td>${x.id}</td><td>${x.date || '-'}</td><td>${x.title}</td><td>${x.category || 'نثريات'}</td><td><strong style="color:var(--danger);">${Number(x.amount).toLocaleString()} ج</strong></td><td>${x.createdBy || '-'}</td><td>${x.note || '-'}</td><td class="actions-cell">${canDelete ? `<button type="button" class="btn btn-danger" onclick="deleteExpense('${x.id}')">حذف</button>` : 'محمي'}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد مصروفات مسجلة في هذه الفترة</td></tr>';
 }
 
 function renderAll() {
@@ -1400,68 +1216,35 @@ function renderAll() {
   document.getElementById('k-dlv').textContent = sh.filter(s => s.status === 'DLV').length;
   document.getElementById('k-vault').textContent = getVaultBalance().toLocaleString() + ' ج';
   document.getElementById('k-merch-due').textContent = DB.merchants.reduce((sum, m) => sum + Math.max(0, getMerchantNetDue(m.id).due), 0).toLocaleString() + ' ج';
-
   document.getElementById('sh-merchant').innerHTML = '<option value="">اختر التاجر</option>' + DB.merchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
   document.getElementById('sh-courier').innerHTML = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-
-  const mSels = Array.from(document.querySelectorAll('.m-acc-select'));
-  const prevM = (mSels.find(s => s.value) || mSels[0] || {}).value || '';
+  const mSels = Array.from(document.querySelectorAll('.m-acc-select')); const prevM = (mSels.find(s => s.value) || mSels[0] || {}).value || '';
   const mOpts = '<option value="">اختر التاجر</option>' + DB.merchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
   mSels.forEach(s => { s.innerHTML = mOpts; if (DB.merchants.some(m => m.id === prevM)) s.value = prevM; });
-
-  const stlSel = document.getElementById('stl-courier');
-  const prevStl = stlSel.value;
+  const stlSel = document.getElementById('stl-courier'); const prevStl = stlSel.value;
   stlSel.innerHTML = '<option value="">اختر المندوب (أو الكل في السجل)</option>' + DB.couriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   if (DB.couriers.some(c => c.id === prevStl)) stlSel.value = prevStl;
-
   const canDeletePartners = isSuperRole(getActiveAdminRole());
   document.getElementById('merchants-tbody').innerHTML = DB.merchants.map(m => `<tr><td>${m.id}</td><td>${m.name}</td><td>${m.phone}</td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openPartnerEditModal('merchants','${m.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deletePartner('merchants','${m.id}')">حذف</button>` : ''}</td></tr>`).join('');
   const plainMap = loadCourierPlain();
   document.getElementById('couriers-tbody').innerHTML = DB.couriers.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.phone}</td><td><code>${plainMap[c.id] || 'غير معيّنة'}</code></td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openPartnerEditModal('couriers','${c.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deletePartner('couriers','${c.id}')">حذف</button>` : ''}</td></tr>`).join('');
-
-  document.getElementById('overview-tbody').innerHTML = sh.slice(0, 20).map(s => {
-    const m = DB.merchants.find(x => x.id === s.merchantId)?.name || '-';
-    const c = DB.couriers.find(x => x.id === s.courierId)?.name || '-';
-    return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${m}</td><td>${c}</td><td>${s.cod} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ بوليصة</button></td></tr>`;
-  }).join('');
-
+  document.getElementById('overview-tbody').innerHTML = sh.slice(0, 20).map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${DB.merchants.find(x => x.id === s.merchantId)?.name || '-'}</td><td>${DB.couriers.find(x => x.id === s.courierId)?.name || '-'}</td><td>${s.cod} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ بوليصة</button></td></tr>`).join('');
   document.getElementById('shipments-tbody').innerHTML = sh.map(s => {
     const opts = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}" ${c.id===s.courierId?'selected':''}>${c.name}</option>`).join('');
     return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td><select onchange="assignCourier('${s.id}', this.value)">${opts}</select></td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ طباعة</button><button type="button" class="btn btn-outline" onclick="openShipmentEditModal('${s.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deleteShipment('${s.id}')">حذف</button>` : ''}</td></tr>`;
   }).join('');
-
   renderSettlements(); renderMerchantAccount(); renderZones(); populateAreaOptions('sh-zone','sh-area'); renderProfits(); renderAuditLog(); applyRolePermissionsToUI();
 }
 
 function addCapitalInjection(e) {
-  e.preventDefault();
-  const amount = Number(document.getElementById('cap-amount').value) || 0;
-  const note = document.getElementById('cap-note').value.trim() || 'إيداع رأس مال تشغيلي';
-  if (amount <= 0) { toast('أدخل مبلغاً صحيحاً'); return; }
+  e.preventDefault(); const amount = Number(document.getElementById('cap-amount').value) || 0; if (amount <= 0) return;
   DB.capitalInjections = DB.capitalInjections || [];
-  const cid = 'CAP-' + Date.now().toString().slice(-6);
-  DB.capitalInjections.unshift({ id: cid, date: new Date().toLocaleString('ar-EG'), amount, note });
-  document.getElementById('cap-amount').value = ''; document.getElementById('cap-note').value = '';
-  recordAdminAudit('إيداع رأس مال', `${cid} — ${amount.toLocaleString()} ج`); saveDB(); renderAll(); toast('تم إيداع رأس المال');
+  DB.capitalInjections.unshift({ id: 'CAP-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), amount, note: document.getElementById('cap-note').value.trim() || 'إيداع رأس مال تشغيلي' });
+  document.getElementById('cap-amount').value = ''; document.getElementById('cap-note').value = ''; saveDB(); renderAll(); toast('تم إيداع رأس المال');
 }
-function settleMerchantAdvance(advId) {
-  const adv = (DB.merchantAdvances || []).find(a => a.id === advId); if (!adv) return;
-  const rem = Math.max(0, (Number(adv.amount) || 0) - (Number(adv.settledAmount) || 0));
-  if (rem <= 0 || !confirm(`تسوية السلفة ${adv.id}؟`)) return;
-  adv.settledAmount = Number(adv.amount) || 0; adv.status = 'SETTLED'; saveDB(); renderAll(); toast('تمت تسوية السلفة');
-}
-function refundMerchantAdvanceCash(advId) {
-  const adv = (DB.merchantAdvances || []).find(a => a.id === advId); if (!adv) return;
-  const rem = Math.max(0, (Number(adv.amount) || 0) - (Number(adv.settledAmount) || 0));
-  if (rem <= 0 || !confirm(`استرداد كاش ${rem.toLocaleString()} ج للخزنة؟`)) return;
-  adv.settledAmount = Number(adv.amount) || 0; adv.status = 'REFUNDED';
-  addVaultEntry('IN', `استرداد كاش سلفة (${adv.id}) من ${adv.merchantName}`, rem); saveDB(); renderAll(); toast('تم استرداد السلفة');
-}
-function syncMerchantSelects(sourceEl) {
-  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
-  const val = sourceEl ? sourceEl.value : (selects[0]?.value || '');
-  selects.forEach(s => { if (s !== sourceEl) s.value = val; });
-}
+function settleMerchantAdvance(advId) { const adv = (DB.merchantAdvances || []).find(a => a.id === advId); if (!adv) return; adv.settledAmount = Number(adv.amount) || 0; adv.status = 'SETTLED'; saveDB(); renderAll(); }
+function refundMerchantAdvanceCash(advId) { const adv = (DB.merchantAdvances || []).find(a => a.id === advId); if (!adv) return; const rem = Math.max(0, (Number(adv.amount) || 0) - (Number(adv.settledAmount) || 0)); adv.settledAmount = Number(adv.amount) || 0; adv.status = 'REFUNDED'; addVaultEntry('IN', `استرداد سلفة (${adv.id})`, rem); saveDB(); renderAll(); }
+function syncMerchantSelects(sourceEl) { const selects = Array.from(document.querySelectorAll('.m-acc-select')); const val = sourceEl ? sourceEl.value : (selects[0]?.value || ''); selects.forEach(s => { if (s !== sourceEl) s.value = val; }); }
 function getMerchantSettlementReadiness(merchantId) {
   const mShipments = DB.shipments.filter(s => s.merchantId === merchantId);
   const pendingActive = mShipments.filter(s => ['NEW', 'OUT', 'HOLD'].includes(s.status));
@@ -1475,173 +1258,84 @@ function getMerchantSettlementReadiness(merchantId) {
   return { ready: Boolean(merchantId) && !pendingActive.length && !unsettledDelivered.length && (netPayoutDue > 0 || returnOrCancelled.length > 0), pendingActive, unsettledDelivered, settledDeliveries, returnOrCancelled, settledNet, paid, openAdv: adv.openAdv, netPayoutDue };
 }
 function renderMerchantSettlementGate() {
-  const banner = document.getElementById('m-stl-gate-banner');
-  const btn = document.getElementById('m-stl-confirm-btn');
-  const retTbody = document.getElementById('m-stl-returns-tbody');
-  if (!banner || !btn || !retTbody) return;
+  const banner = document.getElementById('m-stl-gate-banner'); const btn = document.getElementById('m-stl-confirm-btn'); const retTbody = document.getElementById('m-stl-returns-tbody'); if (!banner || !btn || !retTbody) return;
   const mid = (Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value) || {}).value || '';
-  if (!mid) { banner.innerHTML = '<span style="color:var(--muted);">اختر تاجراً للتحقق من جاهزية التسوية النهائية.</span>'; btn.disabled = true; retTbody.innerHTML = ''; return; }
+  if (!mid) { banner.textContent = 'اختر تاجراً للتحقق من جاهزية التسوية النهائية.'; btn.disabled = true; retTbody.innerHTML = ''; return; }
   const g = getMerchantSettlementReadiness(mid);
-  retTbody.innerHTML = g.returnOrCancelled.length ? g.returnOrCancelled.map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${Number(s.cod||0).toLocaleString()} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td>${s.note || '-'}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد شحنات ملغاة أو مرتجعة بانتظار التسليم للتاجر</td></tr>';
-  if (g.ready) {
-    banner.style.background = '#f0fdf4'; banner.style.borderColor = '#86efac';
-    banner.innerHTML = `<strong style="color:var(--success);">✅ التاجر جاهز للتسوية النهائية:</strong> صافي المستحقات: <strong>${g.netPayoutDue.toLocaleString()} ج</strong> | المرتجعات/الملغيات: <strong>${g.returnOrCancelled.length}</strong>.`;
-    btn.disabled = false;
-  } else {
-    banner.style.background = '#fef2f2'; banner.style.borderColor = '#fca5a5';
-    banner.innerHTML = `<strong style="color:var(--danger);">⛔ الصفحة متوقفة لهذا التاجر حالياً.</strong>`;
-    btn.disabled = true;
-  }
+  retTbody.innerHTML = g.returnOrCancelled.length ? g.returnOrCancelled.map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${Number(s.cod||0).toLocaleString()} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td>${s.note || '-'}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد شحنات ملغاة أو مرتجعة</td></tr>';
+  banner.innerHTML = g.ready ? `<strong style="color:var(--success);">✅ جاهز للتسوية:</strong> ${g.netPayoutDue.toLocaleString()} ج` : `<strong style="color:var(--danger);">⛔ غير جاهز للتسوية النهائية حالياً.</strong>`;
+  btn.disabled = !g.ready;
 }
 function executeMerchantFinalSettlement() {
-  const mid = (Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value) || {}).value || '';
-  if (!mid) return;
-  const g = getMerchantSettlementReadiness(mid);
-  if (!g.ready || g.netPayoutDue > getVaultBalance()) { toast('غير جاهز أو رصيد الخزنة غير كافٍ'); return; }
+  const mid = (Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value) || {}).value || ''; const g = getMerchantSettlementReadiness(mid);
+  if (!g.ready || g.netPayoutDue > getVaultBalance()) return;
   const merchantName = DB.merchants.find(m => m.id === mid)?.name || mid;
-  if (!confirm(`تأكيد تسوية التاجر ${merchantName}؟`)) return;
-  if (g.netPayoutDue > 0) {
-    DB.merchantPayouts = DB.merchantPayouts || [];
-    const pid = 'STL-M-' + Date.now().toString().slice(-6);
-    DB.merchantPayouts.unshift({ id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount: g.netPayoutDue, note: 'تسوية نهائية' });
-    addVaultEntry('OUT', `تسوية نهائية للتاجر ${merchantName} (${pid})`, g.netPayoutDue);
-  }
-  (DB.merchantAdvances || []).forEach(a => { if (a.merchantId === mid && a.status === 'OPEN') { a.settledAmount = Number(a.amount) || 0; a.status = 'SETTLED'; } });
+  if (g.netPayoutDue > 0) { DB.merchantPayouts = DB.merchantPayouts || []; const pid = 'STL-M-' + Date.now().toString().slice(-6); DB.merchantPayouts.unshift({ id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount: g.netPayoutDue, note: 'تسوية نهائية' }); addVaultEntry('OUT', `تسوية نهائية للتاجر ${merchantName}`, g.netPayoutDue); }
   g.returnOrCancelled.forEach(s => { s.merchantReturned = true; s.merchantReturnedAt = new Date().toISOString().slice(0, 10); });
-  recordAdminAudit('تسوية نهائية لتاجر', `${merchantName} — ${g.netPayoutDue.toLocaleString()} ج`); saveDB(); renderAll(); toast('تمت التسوية النهائية');
+  saveDB(); renderAll(); toast('تمت التسوية النهائية');
 }
 function renderMerchantAccount() {
-  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
-  const mid = (selects.find(s => s.value) || selects[0] || {}).value || '';
-  selects.forEach(s => { s.value = mid; });
+  const selects = Array.from(document.querySelectorAll('.m-acc-select')); const mid = (selects.find(s => s.value) || selects[0] || {}).value || ''; selects.forEach(s => { s.value = mid; });
   const sumEls = Array.from(document.querySelectorAll('.m-acc-summary'));
-  if (!mid) {
-    sumEls.forEach(el => { el.textContent = 'اختر تاجراً لعرض مستحقاته ودفعاته.'; });
-    document.getElementById('m-acc-shipments-tbody').innerHTML = '';
-    document.getElementById('m-acc-payouts-tbody').innerHTML = '';
-    renderMerchantSettlementGate(); return;
-  }
+  if (!mid) { sumEls.forEach(el => { el.textContent = 'اختر تاجراً.'; }); return; }
   const info = getMerchantNetDue(mid);
-  sumEls.forEach(el => { el.innerHTML = `إجمالي الشحنات (${info.activeCount}): <strong>${info.grossShipments.toLocaleString()} ج</strong> | صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | سلف مفتوحة: <strong>${info.openAdv.toLocaleString()} ج</strong> | المتبقي: <strong>${info.due.toLocaleString()} ج</strong>`; });
-  const rows = DB.shipments.filter(s => s.merchantId === mid);
-  document.getElementById('m-acc-shipments-tbody').innerHTML = rows.map(s => {
-    const fee = ZONES[s.zone]?.fee || 55;
-    const net = (s.status === 'DLV' || s.status === 'STL') ? Math.max(0, (Number(s.cod) || 0) - fee) : 0;
-    return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${fee} ج</td><td>${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`;
-  }).join('');
-  const payouts = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => ({ id: p.id, date: p.date, merchantName: p.merchantName, amount: p.amount, note: p.note || 'دفعة جزئية' }));
-  const advLedger = (DB.merchantAdvances || []).filter(a => a.merchantId === mid).map(a => ({ id: a.id, date: a.date, merchantName: a.merchantName || mid, amount: a.amount, note: `سلفة (${a.status === 'OPEN' ? 'مفتوحة' : 'مسواة'})` }));
-  document.getElementById('m-acc-payouts-tbody').innerHTML = [...payouts, ...advLedger].map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td></tr>`).join('');
-  const advs = (DB.merchantAdvances || []).filter(a => a.merchantId === mid);
-  const advTbody = document.getElementById('m-acc-advances-tbody');
-  if (advTbody) {
-    advTbody.innerHTML = advs.map(a => {
-      const amt = Number(a.amount) || 0, settled = Number(a.settledAmount) || 0, rem = Math.max(0, amt - settled);
-      const actions = rem > 0 ? `<button type="button" class="btn btn-success" onclick="settleMerchantAdvance('${a.id}')">خصم</button><button type="button" class="btn btn-outline" onclick="refundMerchantAdvanceCash('${a.id}')">استرداد</button>` : 'مقفلة';
-      return `<tr><td>${a.id}</td><td>${a.date}</td><td>${amt.toLocaleString()} ج</td><td>${settled.toLocaleString()} ج</td><td>${rem.toLocaleString()} ج</td><td>${a.status}</td><td>${a.note || '-'}</td><td class="actions-cell">${actions}</td></tr>`;
-    }).join('');
-  }
+  sumEls.forEach(el => { el.innerHTML = `صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | المتبقي: <strong>${info.due.toLocaleString()} ج</strong>`; });
+  document.getElementById('m-acc-shipments-tbody').innerHTML = DB.shipments.filter(s => s.merchantId === mid).map(s => { const fee = ZONES[s.zone]?.fee || 55; const net = (s.status === 'DLV' || s.status === 'STL') ? Math.max(0, (Number(s.cod) || 0) - fee) : 0; return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${fee} ج</td><td>${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`; }).join('');
+  document.getElementById('m-acc-payouts-tbody').innerHTML = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td></tr>`).join('');
   renderMerchantSettlementGate();
 }
 function updateMerchantPayoutButton() {
   const type = (document.querySelector('.tab-pane.active') || document).querySelector('.m-payout-type')?.value || 'PARTIAL';
-  document.querySelectorAll('.m-payout-submit-btn').forEach(btn => {
-    btn.className = `btn ${type === 'ADVANCE' ? 'btn-primary' : 'btn-success'} m-payout-submit-btn`;
-    btn.textContent = type === 'ADVANCE' ? '🤝 صرف سلفة للتاجر من رأس المال' : '💸 صرف من حساب التاجر من الخزنة';
-  });
+  document.querySelectorAll('.m-payout-submit-btn').forEach(btn => { btn.className = `btn ${type === 'ADVANCE' ? 'btn-primary' : 'btn-success'} m-payout-submit-btn`; btn.textContent = type === 'ADVANCE' ? '🤝 صرف سلفة للتاجر من رأس المال' : '💸 صرف من حساب التاجر من الخزنة'; });
 }
 function settleMerchantPayout(e) {
-  e.preventDefault();
-  const form = e.currentTarget;
-  const mid = (document.querySelector('.tab-pane.active')?.querySelector('.m-acc-select')?.value) || Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value)?.value || '';
-  if (!mid) { toast('اختر تاجراً أولاً'); return; }
-  const amount = Number(form.querySelector('.m-payout-amount')?.value) || 0;
-  if (amount <= 0) return;
-  const merchantName = DB.merchants.find(m => m.id === mid)?.name || mid;
-  const payoutType = form.querySelector('.m-payout-type')?.value || 'PARTIAL';
-  if (payoutType === 'ADVANCE') {
-    if (amount > getCapitalBalance()) { toast('رصيد رأس المال غير كافٍ'); return; }
-    DB.merchantAdvances = DB.merchantAdvances || [];
-    DB.merchantAdvances.unshift({ id: 'ADV-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount, settledAmount: 0, status: 'OPEN', note: 'سلفة' });
-    form.reset(); saveDB(); renderAll(); toast('تم صرف السلفة'); return;
-  }
-  if (amount > getVaultBalance()) { toast('رصيد الخزنة غير كافٍ'); return; }
-  DB.merchantPayouts = DB.merchantPayouts || [];
-  DB.merchantPayouts.unshift({ id: 'PAY-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount, note: 'دفعة جزئية' });
-  addVaultEntry('OUT', `صرف للتاجر ${merchantName}`, amount);
-  form.reset(); recordAdminAudit('صرف للتاجر', `${merchantName} — ${amount.toLocaleString()} ج`); saveDB(); renderAll(); toast('تم الصرف');
+  e.preventDefault(); const form = e.currentTarget; const mid = (document.querySelector('.tab-pane.active')?.querySelector('.m-acc-select')?.value) || Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value)?.value || '';
+  const amount = Number(form.querySelector('.m-payout-amount')?.value) || 0; if (!mid || amount <= 0) return;
+  const merchantName = DB.merchants.find(m => m.id === mid)?.name || mid; const payoutType = form.querySelector('.m-payout-type')?.value || 'PARTIAL';
+  if (payoutType === 'ADVANCE') { if (amount > getCapitalBalance()) return; DB.merchantAdvances = DB.merchantAdvances || []; DB.merchantAdvances.unshift({ id: 'ADV-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount, settledAmount: 0, status: 'OPEN', note: 'سلفة' }); form.reset(); saveDB(); renderAll(); return; }
+  if (amount > getVaultBalance()) return; DB.merchantPayouts = DB.merchantPayouts || []; DB.merchantPayouts.unshift({ id: 'PAY-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount, note: 'دفعة جزئية' });
+  addVaultEntry('OUT', `صرف للتاجر ${merchantName}`, amount); form.reset(); saveDB(); renderAll();
 }
 
 function renderSettlements() {
-  const vault = DB.vaultLedger || [];
-  const bal = getVaultBalance();
+  const vault = DB.vaultLedger || []; const bal = getVaultBalance();
   const totalOut = (DB.merchantPayouts || []).reduce((s, p) => s + (Number(p.amount) || 0), 0) + (DB.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
   document.getElementById('vault-capital').textContent = getCapitalBalance().toLocaleString() + ' ج';
   document.getElementById('vault-balance').textContent = bal.toLocaleString() + ' ج';
   document.getElementById('vault-out').textContent = totalOut.toLocaleString() + ' ج';
-  const cid = document.getElementById('stl-courier').value;
-  const box = document.getElementById('stl-summary');
+  const cid = document.getElementById('stl-courier').value; const box = document.getElementById('stl-summary');
   if (!cid) { box.textContent = 'اختر مندوباً لعرض ملخص التسوية الجاهزة.'; }
   else {
     const rows = DB.shipments.filter(s => s.courierId === cid && ['DLV','RTO','CNL','REJ'].includes(s.status));
     const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? ZONES[s.zone].fee : 0)), 0);
     const comm = rows.reduce((a, s) => a + (s.status === 'DLV' ? ZONES[s.zone].cDlv : ZONES[s.zone].cRto), 0);
-    box.innerHTML = `عدد الشحنات: <strong>${rows.length}</strong> | التحصيل: <strong>${grossCash.toLocaleString()} ج</strong> | العمولة: <strong>${comm.toLocaleString()} ج</strong> | الصافي: <strong style="color:var(--success);">${Math.max(0, grossCash - comm).toLocaleString()} ج</strong>`;
+    box.innerHTML = `عدد الشحنات: <strong>${rows.length}</strong> | الصافي: <strong style="color:var(--success);">${Math.max(0, grossCash - comm).toLocaleString()} ج</strong>`;
   }
-  const hist = (DB.settlements || []).filter(h => !cid || h.courierId === cid);
-  document.getElementById('settlements-history-tbody').innerHTML = hist.map(h => `<tr><td>${h.id}</td><td>${h.date}</td><td>${h.courierName}</td><td>${h.count}</td><td>${Number(h.cash).toLocaleString()} ج</td><td>${Number(h.comm).toLocaleString()} ج</td><td><button type="button" class="btn btn-outline" onclick="openSettlementModal('${h.id}')">تفاصيل</button></td></tr>`).join('');
+  document.getElementById('settlements-history-tbody').innerHTML = (DB.settlements || []).filter(h => !cid || h.courierId === cid).map(h => `<tr><td>${h.id}</td><td>${h.date}</td><td>${h.courierName}</td><td>${h.count}</td><td>${Number(h.cash).toLocaleString()} ج</td><td>${Number(h.comm).toLocaleString()} ج</td><td><button type="button" class="btn btn-outline" onclick="openSettlementModal('${h.id}')">تفاصيل</button></td></tr>`).join('');
   document.getElementById('vault-ledger-tbody').innerHTML = vault.slice(0, 40).map(v => `<tr><td>${v.id}</td><td>${v.date}</td><td><span class="badge ${v.type === 'IN' ? 'st-DLV' : 'st-RTO'}">${v.type === 'IN' ? 'دخول' : 'خروج'}</span></td><td>${v.label}</td><td>${Number(v.amount).toLocaleString()} ج</td><td><strong>${Number(v.balanceAfter).toLocaleString()} ج</strong></td></tr>`).join('');
 }
 
 function settleCourier() {
   const cid = document.getElementById('stl-courier').value; if (!cid) return;
-  const rows = DB.shipments.filter(s => s.courierId === cid && ['DLV','RTO','CNL','REJ'].includes(s.status));
-  if (!rows.length) { toast('لا توجد شحنات جاهزة للتسوية'); return; }
+  const rows = DB.shipments.filter(s => s.courierId === cid && ['DLV','RTO','CNL','REJ'].includes(s.status)); if (!rows.length) return;
   const courierName = DB.couriers.find(c => c.id === cid)?.name || cid;
   const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? ZONES[s.zone].fee : 0)), 0);
   const comm = rows.reduce((a, s) => a + (s.status === 'DLV' ? ZONES[s.zone].cDlv : ZONES[s.zone].cRto), 0);
   const netCash = Math.max(0, grossCash - comm);
-  DB.settlements = DB.settlements || [];
-  const sid = 'STL-' + Date.now().toString().slice(-6);
+  DB.settlements = DB.settlements || []; const sid = 'STL-' + Date.now().toString().slice(-6);
   DB.settlements.unshift({ id: sid, date: new Date().toLocaleString('ar-EG'), courierId: cid, courierName, count: rows.length, grossCash, cash: netCash, comm, shipmentIds: rows.map(r => r.id) });
   if (netCash > 0) addVaultEntry('IN', `تسوية عهدة المندوب ${courierName} (${sid})`, netCash);
-  rows.forEach(s => { s.status = 'STL'; });
-  recordAdminAudit('تسوية عهدة مندوب', `${sid} — ${courierName} — ${netCash.toLocaleString()} ج`); saveDB(); renderAll(); toast('تمت التسوية');
+  rows.forEach(s => { s.status = 'STL'; }); saveDB(); renderAll(); toast('تمت التسوية');
 }
-
-function openSettlementModal(id) {
-  const h = (DB.settlements || []).find(x => x.id === id); if (!h) return;
-  document.getElementById('stl-modal-title').textContent = `تفاصيل التسوية ${h.id}`;
-  document.getElementById('stl-modal-body').innerHTML = `<p><strong>المندوب:</strong> ${h.courierName}</p><p><strong>التاريخ:</strong> ${h.date}</p><p><strong>الكاش:</strong> ${Number(h.cash).toLocaleString()} ج</p><p><strong>العمولة:</strong> ${Number(h.comm).toLocaleString()} ج</p>`;
-  document.getElementById('settlement-detail-modal').style.display = 'flex';
-}
+function openSettlementModal(id) { const h = (DB.settlements || []).find(x => x.id === id); if (!h) return; document.getElementById('stl-modal-title').textContent = `تفاصيل التسوية ${h.id}`; document.getElementById('stl-modal-body').innerHTML = `<p><strong>المندوب:</strong> ${h.courierName}</p><p><strong>الكاش:</strong> ${Number(h.cash).toLocaleString()} ج</p>`; document.getElementById('settlement-detail-modal').style.display = 'flex'; }
 function closeSettlementModal() { document.getElementById('settlement-detail-modal').style.display = 'none'; }
-function exportSettlementsCSV() {
-  const hist = DB.settlements || []; if (!hist.length) return;
-  const lines = [['SettlementID','Date','CourierID','CourierName','Count','Cash','Commission'].join(','), ...hist.map(h => [h.id, `"${h.date}"`, h.courierId, `"${h.courierName}"`, h.count, h.cash, h.comm].join(','))];
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'sabq-settlements.csv'; a.click();
-}
-function exportJSON() {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'sabq-db-backup.json'; a.click();
-}
-function importJSON(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.shipments)) { DB = parsed; saveDB(); renderAll(); toast('تم الاستيراد'); } } catch { toast('ملف غير صالح'); }
-  };
-  reader.readAsText(file); e.target.value = '';
-}
-function refreshAdminPortal(btn) {
-  if (btn) { btn.disabled = true; btn.textContent = '🔄 جاري التنشيط...'; }
-  DB = loadDB(); renderAll(); renderExpenses(); applyRolePermissionsToUI(); toast('تم تنشيط البيانات');
-  setTimeout(() => { window.location.reload(); }, 180);
-}
+function exportSettlementsCSV() { const hist = DB.settlements || []; if (!hist.length) return; const lines = [['SettlementID','Date','CourierID','CourierName','Count','Cash','Commission'].join(','), ...hist.map(h => [h.id, `"${h.date}"`, h.courierId, `"${h.courierName}"`, h.count, h.cash, h.comm].join(','))]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'sabq-settlements.csv'; a.click(); }
+function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'sabq-db-backup.json'; a.click(); }
+function importJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.shipments)) { DB = parsed; saveDB(); renderAll(); toast('تم الاستيراد'); } } catch { toast('ملف غير صالح'); } }; reader.readAsText(file); e.target.value = ''; }
+function refreshAdminPortal(btn) { if (btn) { btn.disabled = true; btn.textContent = '🔄 جاري التنشيط...'; } DB = loadDB(); renderAll(); renderExpenses(); applyRolePermissionsToUI(); setTimeout(() => { window.location.reload(); }, 180); }
 
-const expDateInput = document.getElementById('exp-date');
-if (expDateInput && !expDateInput.value) expDateInput.value = new Date().toISOString().slice(0, 10);
-const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY);
-if (activeAdmin) enterAdminShell(activeAdmin);
+const expDateInput = document.getElementById('exp-date'); if (expDateInput && !expDateInput.value) expDateInput.value = new Date().toISOString().slice(0, 10);
+const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) enterAdminShell(activeAdmin);
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1651,153 +1345,49 @@ if (activeAdmin) enterAdminShell(activeAdmin);
   const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
   if (!window.supabase) return;
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  window.SB_CLIENT = sb;
-  window.sabqSupabase = sb;
-
-  let cloudProfile = null;
-  let realtimeChannel = null;
-
-  async function fetchProfile(userId) {
-    const { data, error } = await sb.from("profiles").select("user_id, username, role, active, courier_id").eq("user_id", userId).single();
-    if (error || !data || data.active === false) return null;
-    return data;
-  }
-  async function pullCloudState() {
-    const { data, error } = await sb.from("app_state").select("data").eq("id", 1).single();
-    if (!error && data && data.data && typeof data.data === "object") {
-      const merged = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, seq: 0 }, data.data);
-      window.DB = merged; DB = merged;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-      renderAll(); renderExpenses();
-    }
-  }
-  async function pushCloudState() {
-    if (!cloudProfile) return;
-    await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", 1);
-  }
-  function subscribeRealtime() {
-    if (realtimeChannel) return;
-    realtimeChannel = sb.channel("sabq-admin-state").on("postgres_changes", { event: "UPDATE", schema: "public", table: "app_state", filter: "id=eq.1" }, () => pullCloudState()).subscribe();
-  }
-  const origSaveDB = window.saveDB;
-  window.saveDB = function() { if (typeof origSaveDB === "function") origSaveDB(); pushCloudState(); };
-
+  window.SB_CLIENT = sb; window.sabqSupabase = sb;
+  let cloudProfile = null, realtimeChannel = null;
+  async function fetchProfile(userId) { const { data, error } = await sb.from("profiles").select("user_id, username, role, active, courier_id").eq("user_id", userId).single(); return (error || !data || data.active === false) ? null : data; }
+  async function pullCloudState() { const { data, error } = await sb.from("app_state").select("data").eq("id", 1).single(); if (!error && data?.data) { window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, seq: 0 }, data.data); localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); renderAll(); renderExpenses(); } }
+  async function pushCloudState() { if (cloudProfile) await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", 1); }
+  function subscribeRealtime() { if (!realtimeChannel) realtimeChannel = sb.channel("sabq-admin-state").on("postgres_changes", { event: "UPDATE", schema: "public", table: "app_state", filter: "id=eq.1" }, () => pullCloudState()).subscribe(); }
+  const origSaveDB = window.saveDB; window.saveDB = function() { if (typeof origSaveDB === "function") origSaveDB(); pushCloudState(); };
   window.handleAdminLogin = async function(e) {
     e.preventDefault();
-    const email = document.getElementById("admin-user-input").value.trim();
-    const password = document.getElementById("admin-pass-input").value;
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("admin-user-input").value.trim(), password: document.getElementById("admin-pass-input").value });
     if (error || !data.user) { toast("بيانات الدخول غير صحيحة أو الحساب موقوف"); return; }
-    const prof = await fetchProfile(data.user.id);
-    if (!prof) { await sb.auth.signOut(); toast("الحساب موقوف"); return; }
+    const prof = await fetchProfile(data.user.id); if (!prof) { await sb.auth.signOut(); return; }
     if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
-    cloudProfile = prof;
-    sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username);
-    document.getElementById("admin-pass-input").value = "";
-    enterAdminShell(prof.username);
-    await pullCloudState(); subscribeRealtime();
-    if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
-    toast("تم تسجيل الدخول السحابي بنجاح");
+    cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username); document.getElementById("admin-pass-input").value = "";
+    enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
   };
-
-  const origLogout = window.logoutAdmin;
-  window.logoutAdmin = async function() { cloudProfile = null; await sb.auth.signOut(); if (typeof origLogout === "function") origLogout(); };
-
-  sb.auth.getSession().then(async ({ data }) => {
-    if (data?.session?.user) {
-      const prof = await fetchProfile(data.session.user.id);
-      if (!prof) return;
-      if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
-      cloudProfile = prof;
-      sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username);
-      enterAdminShell(prof.username);
-      await pullCloudState(); subscribeRealtime();
-      if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
-    }
-  });
+  const origLogout = window.logoutAdmin; window.logoutAdmin = async function() { cloudProfile = null; await sb.auth.signOut(); if (typeof origLogout === "function") origLogout(); };
+  sb.auth.getSession().then(async ({ data }) => { if (data?.session?.user) { const prof = await fetchProfile(data.session.user.id); if (!prof) return; if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; } cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username); enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab(); } });
 })();
 
 const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
 function getSabqSupabaseClient() { return window.SB_CLIENT || window.sabqSupabase || null; }
 async function callAdminManageUser(payload) {
-  const client = getSabqSupabaseClient(); if (!client) throw new Error("عميل Supabase غير مهيأ.");
-  const { data: sessionData } = await client.auth.getSession();
-  const token = sessionData?.session?.access_token;
-  if (!token) throw new Error("انتهت الجلسة.");
-  const res = await fetch(EDGE_FN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "apikey": "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK" },
-    body: JSON.stringify(payload)
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json?.error || "فشل تنفيذ العملية.");
-  return json;
+  const client = getSabqSupabaseClient(); const { data: sessionData } = await client.auth.getSession(); const token = sessionData?.session?.access_token;
+  const res = await fetch(EDGE_FN_URL, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "apikey": "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK" }, body: JSON.stringify(payload) });
+  const json = await res.json(); if (!res.ok) throw new Error(json?.error || "فشل تنفيذ العملية."); return json;
 }
 async function loadUsersTable() {
-  const container = document.getElementById("users-list"); const client = getSabqSupabaseClient();
-  if (!container || !client) return;
-  const { data, error } = await client.from("profiles").select("user_id, username, role, active, courier_id, created_at").order("created_at", { ascending: false });
-  if (error) { container.textContent = "تعذر تحميل المستخدمين: " + error.message; return; }
+  const container = document.getElementById("users-list"); const client = getSabqSupabaseClient(); if (!container || !client) return;
+  const { data } = await client.from("profiles").select("user_id, username, role, active, courier_id, created_at").order("created_at", { ascending: false });
   container.innerHTML = `<table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;"><thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>رقم المندوب</th><th>حفظ</th></tr></thead><tbody>${(data || []).map(u => `<tr data-uid="${u.user_id}"><td>${u.username || u.user_id}</td><td><select class="role-select"><option value="SUPER_ADMIN" ${u.role==="SUPER_ADMIN"?"selected":""}>SUPER_ADMIN</option><option value="ADMIN" ${u.role==="ADMIN"?"selected":""}>ADMIN</option><option value="OPERATOR" ${u.role==="OPERATOR"?"selected":""}>OPERATOR</option><option value="COURIER" ${u.role==="COURIER"?"selected":""}>COURIER</option></select></td><td><select class="active-select"><option value="true" ${u.active?"selected":""}>نشط</option><option value="false" ${!u.active?"selected":""}>موقوف</option></select></td><td>${u.courier_id || "-"}</td><td><button type="button" class="save-user-btn btn btn-primary">تحديث</button></td></tr>`).join("")}</tbody></table>`;
-  container.querySelectorAll(".save-user-btn").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const tr = btn.closest("tr");
-      try {
-        await callAdminManageUser({ action: "update_role", user_id: tr.dataset.uid, role: tr.querySelector(".role-select").value, active: tr.querySelector(".active-select").value === "true" });
-        document.getElementById("users-status").textContent = "تم تحديث الصلاحية بنجاح.";
-        await loadUsersTable();
-      } catch (err) { document.getElementById("users-status").textContent = "خطأ: " + err.message; }
-    });
-  });
+  container.querySelectorAll(".save-user-btn").forEach(btn => btn.addEventListener("click", async () => { const tr = btn.closest("tr"); await callAdminManageUser({ action: "update_role", user_id: tr.dataset.uid, role: tr.querySelector(".role-select").value, active: tr.querySelector(".active-select").value === "true" }); await loadUsersTable(); }));
 }
 document.getElementById("create-user-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  try {
-    await callAdminManageUser({
-      action: "create_user",
-      email: document.getElementById("new-user-email").value.trim(),
-      password: document.getElementById("new-user-password").value,
-      username: document.getElementById("new-user-username").value.trim(),
-      role: document.getElementById("new-user-role").value,
-      courier_id: document.getElementById("new-user-courier-id").value.trim()
-    });
-    e.target.reset();
-    document.getElementById("users-status").textContent = "تم إنشاء المستخدم بنجاح.";
-    await loadUsersTable();
-  } catch (err) { document.getElementById("users-status").textContent = "خطأ: " + err.message; }
+  await callAdminManageUser({ action: "create_user", email: document.getElementById("new-user-email").value.trim(), password: document.getElementById("new-user-password").value, username: document.getElementById("new-user-username").value.trim(), role: document.getElementById("new-user-role").value, courier_id: document.getElementById("new-user-courier-id").value.trim() });
+  e.target.reset(); await loadUsersTable();
 });
-function setUsersPanelVisible(show) {
-  const panel = document.getElementById("admin-users-panel"); if (!panel) return;
-  panel.style.display = show ? "block" : "none";
-  if (show) loadUsersTable();
-}
-function openUsersTab(btn) {
-  if (!isSuperRole(getActiveAdminRole())) return;
-  document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
-  document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  setUsersPanelVisible(true);
-}
-async function initSuperAdminUsersTab() {
-  const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient();
-  if (!tabBtn || !client) return;
-  const { data: userData } = await client.auth.getUser();
-  const uid = userData?.user?.id;
-  if (!uid) { applyRolePermissionsToUI(); return; }
-  const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle();
-  const isSuperAdmin = me?.role === "SUPER_ADMIN" && me?.active === true;
-  tabBtn.style.display = isSuperAdmin ? "inline-flex" : "none";
-  if (!isSuperAdmin) setUsersPanelVisible(false);
-}
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("nav .tab-btn");
-  if (!btn || btn.id === "nav-users-tab") return;
-  setUsersPanelVisible(false);
-});
-window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(initSuperAdminUsersTab, 800);
-  getSabqSupabaseClient()?.auth?.onAuthStateChange(() => setTimeout(initSuperAdminUsersTab, 300));
-});
+function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
+function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); }
+async function initSuperAdminUsersTab() { const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient(); if (!tabBtn || !client) return; const { data: userData } = await client.auth.getUser(); const uid = userData?.user?.id; if (!uid) return; const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle(); tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "inline-flex" : "none"; }
+document.addEventListener("click", (e) => { const btn = e.target.closest("nav .tab-btn"); if (!btn || btn.id === "nav-users-tab") return; setUsersPanelVisible(false); });
+window.addEventListener("DOMContentLoaded", () => { setTimeout(initSuperAdminUsersTab, 800); getSabqSupabaseClient()?.auth?.onAuthStateChange(() => setTimeout(initSuperAdminUsersTab, 300)); });
 </script>
 
 <script>
@@ -1820,9 +1410,7 @@ function setPageBackground(pageKey) {
 }
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.body.dataset.page) setPageBackground("overview");
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sabq-express/sw.js").catch(() => {});
-  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sabq-express/sw.js").catch(() => {});
 });
 </script>
 </body>
