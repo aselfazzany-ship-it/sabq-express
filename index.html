@@ -1352,22 +1352,89 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   window.SB_CLIENT = sb; window.sabqSupabase = sb;
   let cloudProfile = null, realtimeChannel = null;
-  async function fetchProfile(userId) { const { data, error } = await sb.from("profiles").select("user_id, username, role, active, courier_id").eq("user_id", userId).single(); return (error || !data || data.active === false) ? null : data; }
-  async function pullCloudState() { const { data, error } = await sb.from("app_state").select("data").eq("id", 1).single(); if (!error && data?.data) { window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, seq: 0 }, data.data); localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); renderAll(); renderExpenses(); } }
-  async function pushCloudState() { if (cloudProfile) await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", 1); }
-  function subscribeRealtime() { if (!realtimeChannel) realtimeChannel = sb.channel("sabq-admin-state").on("postgres_changes", { event: "UPDATE", schema: "public", table: "app_state", filter: "id=eq.1" }, () => pullCloudState()).subscribe(); }
-  const origSaveDB = window.saveDB; window.saveDB = function() { if (typeof origSaveDB === "function") origSaveDB(); pushCloudState(); };
+
+  function normalizePhoneDigits(val) {
+    let d = String(val || "").replace(/\D+/g, "");
+    if (!d) return "";
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("20")) return d;
+    if (d.startsWith("0")) return "2" + d;
+    return d;
+  }
+
+  function fallbackInternalEmail(identifier) {
+    const raw = String(identifier || "").trim().toLowerCase();
+    if (raw.includes("@")) return raw;
+    const digits = normalizePhoneDigits(raw);
+    if (digits.length >= 10) return `${digits}@sabq.local`;
+    const slug = raw
+      .normalize("NFKD")
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/[\s_-]+/g, ".") || "user";
+    return `${slug}@sabq.local`;
+  }
+
+  async function resolveLoginEmail(identifier) {
+    const raw = String(identifier || "").trim();
+    if (!raw) return "";
+    if (raw.includes("@")) return raw.toLowerCase();
+    try {
+      const { data, error } = await sb.rpc("resolve_auth_email", { p_identifier: raw });
+      if (!error && data) return String(data).trim().toLowerCase();
+    } catch (_) {}
+    return fallbackInternalEmail(raw);
+  }
+
+  window.sabqNormalizePhone = normalizePhoneDigits;
+  window.sabqFallbackEmail = fallbackInternalEmail;
+  window.sabqResolveLoginEmail = resolveLoginEmail;
+
+  async function fetchProfile(userId) {
+    const { data, error } = await sb.from("profiles").select("user_id, username, role, active, courier_id").eq("user_id", userId).maybeSingle();
+    return (error || !data || data.active === false) ? null : data;
+  }
+  async function pullCloudState() {
+    const { data, error } = await sb.from("app_state").select("data").eq("id", "1").maybeSingle();
+    if (!error && data?.data) {
+      window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, seq: 0 }, data.data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      renderAll(); renderExpenses();
+    }
+  }
+  async function pushCloudState() {
+    if (cloudProfile) await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", "1");
+  }
+  function subscribeRealtime() {
+    if (!realtimeChannel) realtimeChannel = sb.channel("sabq-admin-state").on("postgres_changes", { event: "UPDATE", schema: "public", table: "app_state", filter: "id=eq.1" }, () => pullCloudState()).subscribe();
+  }
+  const origSaveDB = window.saveDB;
+  window.saveDB = function() { if (typeof origSaveDB === "function") origSaveDB(); pushCloudState(); };
+
   window.handleAdminLogin = async function(e) {
     e.preventDefault();
-    const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("admin-user-input").value.trim(), password: document.getElementById("admin-pass-input").value });
+    const rawIdentifier = document.getElementById("admin-user-input").value.trim();
+    const password = document.getElementById("admin-pass-input").value;
+    const email = await resolveLoginEmail(rawIdentifier);
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error || !data.user) { toast("بيانات الدخول غير صحيحة أو الحساب موقوف"); return; }
     const prof = await fetchProfile(data.user.id); if (!prof) { await sb.auth.signOut(); return; }
     if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
     cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username); document.getElementById("admin-pass-input").value = "";
     enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
   };
-  const origLogout = window.logoutAdmin; window.logoutAdmin = async function() { cloudProfile = null; await sb.auth.signOut(); if (typeof origLogout === "function") origLogout(); };
-  sb.auth.getSession().then(async ({ data }) => { if (data?.session?.user) { const prof = await fetchProfile(data.session.user.id); if (!prof) return; if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; } cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username); enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab(); } });
+
+  const origLogout = window.logoutAdmin;
+  window.logoutAdmin = async function() { cloudProfile = null; await sb.auth.signOut(); if (typeof origLogout === "function") origLogout(); };
+
+  sb.auth.getSession().then(async ({ data }) => {
+    if (data?.session?.user) {
+      const prof = await fetchProfile(data.session.user.id); if (!prof) return;
+      if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
+      cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username);
+      enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
+    }
+  });
 })();
 
 const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
@@ -1379,13 +1446,28 @@ async function callAdminManageUser(payload) {
 }
 async function loadUsersTable() {
   const container = document.getElementById("users-list"); const client = getSabqSupabaseClient(); if (!container || !client) return;
-  const { data } = await client.from("profiles").select("user_id, username, role, active, courier_id, created_at").order("created_at", { ascending: false });
-  container.innerHTML = `<table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;"><thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>رقم المندوب</th><th>حفظ</th></tr></thead><tbody>${(data || []).map(u => `<tr data-uid="${u.user_id}"><td>${u.username || u.user_id}</td><td><select class="role-select"><option value="SUPER_ADMIN" ${u.role==="SUPER_ADMIN"?"selected":""}>SUPER_ADMIN</option><option value="ADMIN" ${u.role==="ADMIN"?"selected":""}>ADMIN</option><option value="OPERATOR" ${u.role==="OPERATOR"?"selected":""}>OPERATOR</option><option value="COURIER" ${u.role==="COURIER"?"selected":""}>COURIER</option></select></td><td><select class="active-select"><option value="true" ${u.active?"selected":""}>نشط</option><option value="false" ${!u.active?"selected":""}>موقوف</option></select></td><td>${u.courier_id || "-"}</td><td><button type="button" class="save-user-btn btn btn-primary">تحديث</button></td></tr>`).join("")}</tbody></table>`;
-  container.querySelectorAll(".save-user-btn").forEach(btn => btn.addEventListener("click", async () => { const tr = btn.closest("tr"); await callAdminManageUser({ action: "update_role", user_id: tr.dataset.uid, role: tr.querySelector(".role-select").value, active: tr.querySelector(".active-select").value === "true" }); await loadUsersTable(); }));
+  const { data } = await client.from("profiles").select("user_id, username, phone, role, active, courier_id, created_at").order("created_at", { ascending: false });
+  container.innerHTML = `<table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;"><thead><tr><th>المستخدم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>رقم المندوب</th><th>حفظ</th></tr></thead><tbody>${(data || []).map(u => `<tr data-uid="${u.user_id}"><td>${u.username || u.user_id}</td><td>${u.phone || "-"}</td><td><select class="role-select"><option value="SUPER_ADMIN" ${u.role==="SUPER_ADMIN"?"selected":""}>SUPER_ADMIN</option><option value="ADMIN" ${u.role==="ADMIN"?"selected":""}>ADMIN</option><option value="OPERATOR" ${u.role==="OPERATOR"?"selected":""}>OPERATOR</option><option value="COURIER" ${u.role==="COURIER"?"selected":""}>COURIER</option></select></td><td><select class="active-select"><option value="true" ${u.active?"selected":""}>نشط</option><option value="false" ${!u.active?"selected":""}>موقوف</option></select></td><td>${u.courier_id || "-"}</td><td><button type="button" class="save-user-btn btn btn-primary">تحديث</button></td></tr>`).join("")}</tbody></table>`;
+  container.querySelectorAll(".save-user-btn").forEach(btn => btn.addEventListener("click", async () => {
+    const tr = btn.closest("tr");
+    await callAdminManageUser({ action: "update", user_id: tr.dataset.uid, role: tr.querySelector(".role-select").value, active: tr.querySelector(".active-select").value === "true" });
+    await loadUsersTable();
+  }));
 }
 document.getElementById("create-user-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  await callAdminManageUser({ action: "create_user", email: document.getElementById("new-user-email").value.trim(), password: document.getElementById("new-user-password").value, username: document.getElementById("new-user-username").value.trim(), role: document.getElementById("new-user-role").value, courier_id: document.getElementById("new-user-courier-id").value.trim() });
+  const emailVal = document.getElementById("new-user-email")?.value?.trim() || "";
+  const phoneVal = document.getElementById("new-user-phone")?.value?.trim() || "";
+  const usernameVal = document.getElementById("new-user-username")?.value?.trim() || "";
+  await callAdminManageUser({
+    action: "create",
+    email: emailVal || undefined,
+    phone: phoneVal || undefined,
+    password: document.getElementById("new-user-password").value,
+    username: usernameVal,
+    role: document.getElementById("new-user-role").value,
+    courier_id: document.getElementById("new-user-courier-id")?.value?.trim() || ""
+  });
   e.target.reset(); await loadUsersTable();
 });
 function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
@@ -1394,7 +1476,6 @@ async function initSuperAdminUsersTab() { const tabBtn = document.getElementById
 document.addEventListener("click", (e) => { const btn = e.target.closest("nav .tab-btn"); if (!btn || btn.id === "nav-users-tab") return; setUsersPanelVisible(false); });
 window.addEventListener("DOMContentLoaded", () => { setTimeout(initSuperAdminUsersTab, 800); getSabqSupabaseClient()?.auth?.onAuthStateChange(() => setTimeout(initSuperAdminUsersTab, 300)); });
 </script>
-
 <script>
 function setPageBackground(pageKey) {
   const map = {
