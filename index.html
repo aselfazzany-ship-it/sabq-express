@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="manifest" href="/sabq-express/manifest.json">
+<meta name="theme-color" content="#111827">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة الإدارة والإدخال — سبق إكسبريس</title>
@@ -2488,8 +2490,12 @@ window.addEventListener("DOMContentLoaded", () => {
   const client = getSabqSupabaseClient();
   client?.auth?.onAuthStateChange(() => {
     setTimeout(initSuperAdminUsersTab, 300);
-  });
 });
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sabq-express/sw.js");
+  }
 </script>
 </body>
 </html>
