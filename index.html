@@ -2590,29 +2590,7 @@ if ("serviceWorker" in navigator) {
   }
   <script>
 (function () {
-  // 1. أيقونة المتصفح (Favicon)
-  let icon = document.querySelector('link[rel="icon"]');
-  if (!icon) {
-    icon = document.createElement('link');
-    icon.rel = 'icon';
-    document.head.appendChild(icon);
-  }
-  icon.type = 'image/png';
-  icon.href = './logo.png';
-
-  // 2. لوجو الهيدر (بدل حرف "س" أو بجانبه)
-  const headerBrand = document.querySelector('header .logo, .topbar .logo, .brand, header');
-  if (headerBrand && !document.getElementById('sabq-header-logo')) {
-    const logoImg = document.createElement('img');
-    logoImg.id = 'sabq-header-logo';
-    logoImg.src = './logo.png';
-    logoImg.alt = 'سبق إكسبريس';
-    logoImg.style.cssText = 'height:36px;width:36px;object-fit:cover;border-radius:8px;margin-left:8px;vertical-align:middle;';
-    headerBrand.prepend(logoImg);
-  }
-
-  // 3. ربط صورة لكل تبويب حسب نص الزر/العنوان
-  const tabImages = [
+  const MAP = [
     { match: 'النظرة العامة', src: './hero-banner.jpg' },
     { match: 'الشحنات والإدخال', src: './shipments.jpg' },
     { match: 'التجار والمناديب', src: './merchants-couriers.jpg' },
@@ -2625,20 +2603,81 @@ if ("serviceWorker" in navigator) {
     { match: 'سجل الحركات', src: './activity-log.jpg' }
   ];
 
-  const panes = Array.from(document.querySelectorAll('.tab-pane, [data-tab], section'));
-  tabImages.forEach(({ match, src }) => {
-    const target = panes.find((el) => (el.textContent || '').includes(match) && el.offsetParent !== null || (el.id || '').includes(match));
-    if (!target || target.querySelector('.sabq-tab-banner')) return;
+  function applyFavicon() {
+    let icon = document.querySelector('link[rel="icon"]');
+    if (!icon) {
+      icon = document.createElement('link');
+      icon.rel = 'icon';
+      document.head.appendChild(icon);
+    }
+    icon.type = 'image/png';
+    icon.href = './logo.png?v=2';
+  }
+
+  function applyHeaderLogo() {
+    if (document.getElementById('sabq-header-logo')) return;
+    const candidates = Array.from(document.querySelectorAll('header, nav, .header, .topbar, div'));
+    const header = candidates.find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.top < 120 && r.width > 500 && r.height >= 45 && r.height <= 140 && (el.textContent || '').includes('لوحة الإدارة');
+    });
+    if (!header) return;
 
     const img = document.createElement('img');
-    img.className = 'sabq-tab-banner';
-    img.src = src;
-    img.alt = match;
-    img.style.cssText = 'width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;';
-    target.prepend(img);
-  });
+    img.id = 'sabq-header-logo';
+    img.src = './logo.png?v=2';
+    img.alt = 'سبق إكسبريس';
+    img.style.cssText = 'height:38px;width:38px;object-fit:cover;border-radius:8px;margin-left:10px;flex-shrink:0;';
+    header.prepend(img);
+  }
+
+  function applyActiveTabBanner() {
+    // ابحث عن التبويب النشط (اللي لونه/حالته active أو أول عنصر يحتوي على عنوان القسم)
+    const activeTabBtn = Array.from(document.querySelectorAll('button, a, [role="tab"]'))
+      .find((el) => {
+        const cls = (el.className || '').toString();
+        const r = el.getBoundingClientRect();
+        return r.top > 60 && r.top < 240 && (cls.includes('active') || el.getAttribute('aria-selected') === 'true');
+      });
+
+    const activeLabel = activeTabBtn ? (activeTabBtn.textContent || '').trim() : 'النظرة العامة';
+    const found = MAP.find((m) => activeLabel.includes(m.match)) || MAP[0];
+
+    // حاوية المحتوى الرئيسية تحت شريط التبويبات
+    const containers = Array.from(document.querySelectorAll('main, .content, .tab-content, section, div'))
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 600 && r.height > 200 && r.top > 130 && r.top < 360;
+      })
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+
+    const container = containers[0];
+    if (!container) return;
+
+    let banner = document.getElementById('sabq-active-banner');
+    if (!banner) {
+      banner = document.createElement('img');
+      banner.id = 'sabq-active-banner';
+      banner.style.cssText = 'width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;';
+      container.prepend(banner);
+    }
+    if (banner.getAttribute('data-src') !== found.src) {
+      banner.setAttribute('data-src', found.src);
+      banner.src = found.src + '?v=2';
+      banner.alt = found.match;
+    }
+  }
+
+  function run() {
+    applyFavicon();
+    applyHeaderLogo();
+    applyActiveTabBanner();
+  }
+
+  window.addEventListener('load', () => setTimeout(run, 300));
+  document.addEventListener('click', () => setTimeout(run, 120));
+  setInterval(run, 1500);
 })();
-</script>
 </script>
 </body>
 </html>
