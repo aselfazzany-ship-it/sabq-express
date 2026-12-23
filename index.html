@@ -393,45 +393,10 @@
               <label for="c-phone">رقم الهاتف (اليوزر)</label>
               <input type="text" id="c-phone" placeholder="رقم الهاتف" required>
             </div>
-            <div class="field-box">
-              <label for="c-pass">كلمة المرور</label>
-              <input type="password" id="c-pass" placeholder="كلمة مرور المندوب" required>
-            </div>
             <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة مندوب</button>
           </form>
           <div class="table-wrap" style="margin-top:12px;">
             <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف (اليوزر)</th><th>كلمة المرور</th><th>إجراء</th></tr></thead><tbody id="couriers-tbody"></tbody></table>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="admin-users-card" style="grid-column: 1 / -1;">
-        <h2>🔐 يوزرات الإدارة الإضافية (كل الصلاحيات ماعدا تعيين/تعديل كلمات المرور للغير)</h2>
-        <form class="grid-form" style="grid-template-columns: minmax(160px, 1fr) minmax(150px, 1fr) minmax(220px, 1.4fr) auto;" onsubmit="addAdminUser(event)">
-          <div class="field-box">
-            <label for="au-username">اسم المستخدم</label>
-            <input type="text" id="au-username" placeholder="اسم المستخدم (للدخول)" required>
-          </div>
-          <div class="field-box">
-            <label for="au-pass">كلمة المرور</label>
-            <input type="password" id="au-pass" minlength="4" placeholder="كلمة المرور" required>
-          </div>
-          <div class="field-box">
-            <label for="au-full-perm">الصلاحيات</label>
-            <select id="au-full-perm">
-              <option value="0">محدودة (بدون الأرباح وكلمات المرور)</option>
-              <option value="1">كل الصلاحيات (يشمل الأرباح وكلمات المرور)</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة يوزر إدارة</button>
-        </form>
-        <div class="table-wrap" style="margin-top:12px;">
-          <table>
-            <thead>
-              <tr><th>اسم المستخدم</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr>
-            </thead>
-            <tbody id="admin-users-tbody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -1176,7 +1141,8 @@ function addPartner(type, e) {
   const newId = prefix + (DB[type].length + 101);
   DB[type].push({ id: newId, name, phone });
   if (type === 'couriers') {
-    const passVal = document.getElementById('c-pass').value.trim();
+    const passInput = document.getElementById('c-pass');
+    const passVal = passInput ? passInput.value.trim() : '';
     if (passVal) setCourierPassword(newId, passVal);
   }
   recordAdminAudit('إضافة ' + (type === 'couriers' ? 'مندوب' : 'تاجر'), `${newId} — ${name} (${phone})`);
