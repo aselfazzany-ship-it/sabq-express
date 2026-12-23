@@ -2588,6 +2588,57 @@ document.addEventListener("DOMContentLoaded", () => {
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sabq-express/sw.js");
   }
+  <script>
+(function () {
+  // 1. أيقونة المتصفح (Favicon)
+  let icon = document.querySelector('link[rel="icon"]');
+  if (!icon) {
+    icon = document.createElement('link');
+    icon.rel = 'icon';
+    document.head.appendChild(icon);
+  }
+  icon.type = 'image/png';
+  icon.href = './logo.png';
+
+  // 2. لوجو الهيدر (بدل حرف "س" أو بجانبه)
+  const headerBrand = document.querySelector('header .logo, .topbar .logo, .brand, header');
+  if (headerBrand && !document.getElementById('sabq-header-logo')) {
+    const logoImg = document.createElement('img');
+    logoImg.id = 'sabq-header-logo';
+    logoImg.src = './logo.png';
+    logoImg.alt = 'سبق إكسبريس';
+    logoImg.style.cssText = 'height:36px;width:36px;object-fit:cover;border-radius:8px;margin-left:8px;vertical-align:middle;';
+    headerBrand.prepend(logoImg);
+  }
+
+  // 3. ربط صورة لكل تبويب حسب نص الزر/العنوان
+  const tabImages = [
+    { match: 'النظرة العامة', src: './hero-banner.jpg' },
+    { match: 'الشحنات والإدخال', src: './shipments.jpg' },
+    { match: 'التجار والمناديب', src: './merchants-couriers.jpg' },
+    { match: 'تسوية المناديب', src: './courier-settlements.jpg' },
+    { match: 'تسوية التجار', src: './merchant-settlements.jpg' },
+    { match: 'الخزنة', src: './vault.jpg' },
+    { match: 'المناطق', src: './regions.jpg' },
+    { match: 'أرباح الشركة', src: './profits.jpg' },
+    { match: 'المصروفات', src: './expenses.jpg' },
+    { match: 'سجل الحركات', src: './activity-log.jpg' }
+  ];
+
+  const panes = Array.from(document.querySelectorAll('.tab-pane, [data-tab], section'));
+  tabImages.forEach(({ match, src }) => {
+    const target = panes.find((el) => (el.textContent || '').includes(match) && el.offsetParent !== null || (el.id || '').includes(match));
+    if (!target || target.querySelector('.sabq-tab-banner')) return;
+
+    const img = document.createElement('img');
+    img.className = 'sabq-tab-banner';
+    img.src = src;
+    img.alt = match;
+    img.style.cssText = 'width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;';
+    target.prepend(img);
+  });
+})();
+</script>
 </script>
 </body>
 </html>
