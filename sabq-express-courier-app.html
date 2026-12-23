@@ -48,7 +48,6 @@
   }
   body > * { position: relative; z-index: 1; }
 
-  /* شاشة الدخول المضيئة بالـ SVG */
   .login-screen {
     width: 100%;
     max-width: 460px;
@@ -119,7 +118,6 @@
     padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
-  /* شاشة التطبيق داخل إطار الموبايل (Sabq Delivery) */
   .app-wrap {
     display: none;
     width: 100%;
@@ -248,14 +246,23 @@
 
   <div class="login-card">
     <form id="form-login" onsubmit="handleLogin(event)">
-      <div class="form-group"><label for="login-phone">رقم التليفون</label><input type="tel" id="login-phone" required placeholder="010xxxxxxxx"></div>
-      <div class="form-group"><label for="login-password">كلمة المرور</label><input type="password" id="login-password" required placeholder="أدخل كلمة المرور"></div>
-      <div class="row-inline"><span style="font-size:11px;color:var(--muted);">دخول برقم الهاتف المسجل</span><span style="font-size:11px;color:var(--muted);">يتم إدارتها من لوحة الإدارة</span></div>
+      <div class="form-group">
+        <label for="login-phone">اسم المستخدم أو رقم التليفون</label>
+        <input type="text" id="login-phone" required placeholder="مثال: علاء وحيد أو 010xxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label for="login-password">كلمة المرور</label>
+        <input type="password" id="login-password" required placeholder="أدخل كلمة المرور">
+      </div>
+      <div class="row-inline">
+        <span style="font-size:11px;color:var(--muted);">دخول بالاسم أو رقم الهاتف</span>
+        <span style="font-size:11px;color:var(--muted);">يتم إدارتها من لوحة الإدارة</span>
+      </div>
       <button type="submit" class="btn btn-primary">دخول إلى البوابة ←</button>
     </form>
 
     <form id="form-register" style="display:none;" onsubmit="handleRegisterPassword(event)">
-      <div class="form-group"><label for="reg-phone">رقم تليفون المندوب</label><input type="tel" id="reg-phone" required placeholder="010xxxxxxxx"></div>
+      <div class="form-group"><label for="reg-phone">اسم المستخدم أو رقم التليفون</label><input type="text" id="reg-phone" required placeholder="010xxxxxxxx"></div>
       <div class="form-group"><label for="reg-password">كلمة المرور الجديدة</label><input type="password" id="reg-password" minlength="4" required></div>
       <div class="form-group"><label for="reg-password-confirm">تأكيد كلمة المرور</label><input type="password" id="reg-password-confirm" minlength="4" required></div>
       <button type="submit" class="btn btn-primary">حفظ كلمة المرور والدخول ←</button>
@@ -385,7 +392,12 @@
 
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
 const STORAGE_KEY = 'sabq_db_v9';
 const PASS_KEY = 'sabq_courier_passwords_v1';
 const PLAIN_KEY = 'sabq_courier_plain_v1';
@@ -397,13 +409,8 @@ const DEFAULT_ZONES = {
   'Zone C': { fee: 85, cDlv: 55, cRto: 25 }
 };
 const STATUS_LABELS = {
-  OUT: 'قيد التوصيل',
-  HOLD: 'مؤجل',
-  DLV: 'تم التسليم',
-  RTO: 'مرتجع',
-  CNL: 'ملغاة',
-  REJ: 'رفض الاستلام',
-  STL: 'تمت التسوية'
+  OUT: 'قيد التوصيل', HOLD: 'مؤجل', DLV: 'تم التسليم',
+  RTO: 'مرتجع', CNL: 'ملغاة', REJ: 'رفض الاستلام', STL: 'تمت التسوية'
 };
 const RTO_REASONS = [
   'رقم خاطئ', 'العميل لغى الأوردر', 'تهرب قبل الوصول والتنسيق',
@@ -414,9 +421,7 @@ const RTO_REASONS = [
 let DB = loadDB();
 let PASS_DB = loadPasswords();
 let currentCourier = null;
-let pendingHoldId = null;
-let pendingRtoId = null;
-let pendingRejectId = null;
+let pendingHoldId = null, pendingRtoId = null, pendingRejectId = null;
 
 function loadDB() {
   try {
@@ -425,21 +430,52 @@ function loadDB() {
   } catch (e) {}
   return { merchants: [], couriers: [], shipments: [], settlements: [], customZones: {}, seq: 0 };
 }
-function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  if (sb && currentCourier) {
+    sb.from("app_state").update({ data: DB, updated_at: new Date().toISOString() }).eq("id", "1").then(() => {});
+  }
+}
 function loadPasswords() { try { return JSON.parse(localStorage.getItem(PASS_KEY)) || {}; } catch (e) { return {}; } }
 function savePasswords() { localStorage.setItem(PASS_KEY, JSON.stringify(PASS_DB)); }
 function getZones() { return { ...DEFAULT_ZONES, ...(DB.customZones || {}) }; }
 function cleanPhone(p) { return String(p || '').replace(/\D+/g, ''); }
 function normalizePhone(p) {
   let d = cleanPhone(p);
+  if (!d) return '';
   if (d.startsWith('00')) d = d.slice(2);
   if (d.startsWith('20')) return d;
   if (d.startsWith('0')) return '2' + d;
   return '20' + d;
 }
-function findCourierByPhone(phone) {
-  const d = cleanPhone(phone);
-  return d ? (DB.couriers || []).find(c => cleanPhone(c.phone) === d) || null : null;
+function fallbackInternalEmail(identifier) {
+  const raw = String(identifier || '').trim().toLowerCase();
+  if (raw.includes('@')) return raw;
+  const digits = normalizePhone(raw);
+  if (digits.length >= 10) return `${digits}@sabq.local`;
+  const slug = raw.normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '.') || 'user';
+  return `${slug}@sabq.local`;
+}
+async function resolveCourierLoginEmail(identifier) {
+  const raw = String(identifier || '').trim();
+  if (!raw) return '';
+  if (raw.includes('@')) return raw.toLowerCase();
+  if (sb) {
+    try {
+      const { data, error } = await sb.rpc('resolve_auth_email', { p_identifier: raw });
+      if (!error && data) return String(data).trim().toLowerCase();
+    } catch (_) {}
+  }
+  return fallbackInternalEmail(raw);
+}
+function findCourierByIdentifier(identifier) {
+  const raw = String(identifier || '').trim().toLowerCase();
+  const d = cleanPhone(raw);
+  return (DB.couriers || []).find(c =>
+    (d && cleanPhone(c.phone) === d) ||
+    String(c.name || '').trim().toLowerCase() === raw ||
+    String(c.id || '').trim().toLowerCase() === raw
+  ) || null;
 }
 async function hashPassword(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
@@ -461,19 +497,43 @@ function updateHint() {
     ? `عدد المناديب: ${DB.couriers.length}`
     : 'يمكنك إنشاء كلمة مرور أو استيراد JSON';
 }
+
 async function handleLogin(e) {
   e.preventDefault();
-  const courier = findCourierByPhone(document.getElementById('login-phone').value.trim());
-  if (!courier) { toast('رقم التليفون غير مسجل'); return; }
+  const identifier = document.getElementById('login-phone').value.trim();
   const inputPass = document.getElementById('login-password').value;
+
+  if (sb) {
+    const email = await resolveCourierLoginEmail(identifier);
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: inputPass });
+    if (!error && data?.user) {
+      const { data: prof } = await sb
+        .from('profiles')
+        .select('user_id, username, phone, role, active, courier_id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+      if (prof && prof.active !== false) {
+        const matchedCourier = (DB.couriers || []).find(c => c.id === prof.courier_id) || {
+          id: prof.courier_id || prof.user_id,
+          name: prof.username || identifier,
+          phone: prof.phone || ''
+        };
+        enterApp(matchedCourier);
+        return;
+      }
+    }
+  }
+
+  const courier = findCourierByIdentifier(identifier);
+  if (!courier) { toast('بيانات الدخول غير صحيحة أو الحساب غير مسجل'); return; }
   let plainMap = {};
-  try { plainMap = JSON.parse(localStorage.getItem(PLAIN_KEY)) || {}; } catch (e) {}
+  try { plainMap = JSON.parse(localStorage.getItem(PLAIN_KEY)) || {}; } catch (err) {}
   const storedHash = PASS_DB[courier.id];
   const plainMatch = plainMap[courier.id] && plainMap[courier.id] === inputPass;
   if (!storedHash && !plainMatch) {
     document.getElementById('form-login').style.display = 'none';
     document.getElementById('form-register').style.display = 'block';
-    document.getElementById('reg-phone').value = courier.phone || '';
+    document.getElementById('reg-phone').value = courier.phone || courier.name || '';
     toast('أنشئ كلمة مرور أولاً');
     return;
   }
@@ -481,17 +541,19 @@ async function handleLogin(e) {
   if (!plainMatch && !hashMatch) { toast('كلمة المرور غير صحيحة'); return; }
   enterApp(courier);
 }
+
 async function handleRegisterPassword(e) {
   e.preventDefault();
   const p1 = document.getElementById('reg-password').value;
   const p2 = document.getElementById('reg-password-confirm').value;
   if (p1 !== p2) { toast('كلمتا المرور غير متطابقتين'); return; }
-  const courier = findCourierByPhone(document.getElementById('reg-phone').value.trim());
-  if (!courier) { toast('الرقم غير مسجل في الإدارة'); return; }
+  const courier = findCourierByIdentifier(document.getElementById('reg-phone').value.trim());
+  if (!courier) { toast('الاسم أو الرقم غير مسجل في الإدارة'); return; }
   PASS_DB[courier.id] = await hashPassword(p1);
   savePasswords();
   enterApp(courier);
 }
+
 function enterApp(courier) {
   currentCourier = courier;
   localStorage.setItem(SESSION_KEY, JSON.stringify(courier));
@@ -500,21 +562,34 @@ function enterApp(courier) {
   document.getElementById('strip-courier').textContent = courier.name;
   document.getElementById('courier-name').textContent = courier.name;
   document.getElementById('courier-meta').textContent = `كود: ${courier.id} • هاتف: ${courier.phone || '-'}`;
-  renderOrders();
+  reloadDB(true);
 }
-function logoutCourier() {
+
+async function logoutCourier() {
   currentCourier = null;
   localStorage.removeItem(SESSION_KEY);
+  if (sb) await sb.auth.signOut().catch(() => {});
   document.getElementById('app-wrap').classList.remove('active');
   document.getElementById('login-screen').classList.remove('hidden');
 }
-function reloadDB() {
+
+async function reloadDB(silent = false) {
   DB = loadDB();
   PASS_DB = loadPasswords();
+  if (sb) {
+    try {
+      const { data, error } = await sb.from('app_state').select('data').eq('id', '1').maybeSingle();
+      if (!error && data?.data && Array.isArray(data.data.shipments)) {
+        DB = data.data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      }
+    } catch (_) {}
+  }
   updateHint();
   if (currentCourier) renderOrders();
-  toast('تمت المزامنة');
+  if (!silent) toast('تمت المزامنة');
 }
+
 function importDB(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -526,7 +601,7 @@ function importDB(e) {
   };
   r.readAsText(f); e.target.value = '';
 }
-function renderOrders() {
+  function renderOrders() {
   if (!currentCourier) return;
   const zones = getZones();
   const base = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL');
@@ -591,6 +666,7 @@ function renderOrders() {
     `;
   }).join('') : '<p style="text-align:center;color:var(--muted);padding:34px;font-size:13px;">لا توجد شحنات مطابقة</p>';
 }
+
 function setStatusDirect(id, status, note, extra) {
   const s = (DB.shipments || []).find(x => x.id === id);
   if (!s) return;
@@ -598,6 +674,7 @@ function setStatusDirect(id, status, note, extra) {
   if (extra) Object.assign(s, extra);
   saveDB(); renderOrders(); toast('تم التحديث: ' + note);
 }
+
 function openHoldModal(id) {
   pendingHoldId = id;
   document.getElementById('hold-date').value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -614,6 +691,7 @@ function confirmHold(e) {
   setStatusDirect(pendingHoldId, 'HOLD', `مؤجل: ${d} (${slot})`, { holdUntil: `${d} (${slot})`, holdReason: reason });
   closeHoldModal();
 }
+
 function openRtoModal(id) {
   pendingRtoId = id;
   document.getElementById('rto-reasons').innerHTML = RTO_REASONS.map(r =>
@@ -622,6 +700,7 @@ function openRtoModal(id) {
   document.getElementById('rto-modal').style.display = 'flex';
 }
 function closeRtoModal() { pendingRtoId = null; document.getElementById('rto-modal').style.display = 'none'; }
+
 function openRejectModal(id) {
   const s = (DB.shipments || []).find(x => x.id === id);
   if (!s) return;
@@ -630,6 +709,7 @@ function openRejectModal(id) {
   document.getElementById('reject-modal').style.display = 'flex';
 }
 function closeRejectModal() { pendingRejectId = null; document.getElementById('reject-modal').style.display = 'none'; }
+
 function openEarnings() {
   if (!currentCourier) return;
   const zones = getZones();
@@ -650,13 +730,24 @@ function closeEarnings() {
   document.getElementById('earnings-panel').classList.remove('active');
   document.getElementById('main-panel').style.display = 'block';
 }
+
+if (sb) {
+  sb.channel('sabq-courier-state')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_state', filter: 'id=eq.1' }, () => {
+      reloadDB(true);
+    })
+    .subscribe();
+}
+
 updateClock();
 setInterval(updateClock, 30000);
 updateHint();
-try {
-  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  if (saved && saved.id && (DB.couriers || []).some(c => c.id === saved.id)) enterApp(saved);
-} catch (e) {}
+reloadDB(true).then(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (saved && saved.id && (DB.couriers || []).some(c => c.id === saved.id)) enterApp(saved);
+  } catch (e) {}
+});
 </script>
 </body>
 </html>
