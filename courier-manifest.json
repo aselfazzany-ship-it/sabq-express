@@ -1,8 +1,8 @@
 {
   "name": "مندوب — سبق إكسبريس",
   "short_name": "مندوب سبق",
-  "id": "/sabq-express/courier.html",
-  "start_url": "/sabq-express/courier.html",
+  "id": "/sabq-express/sabq-express-courier-app.html",
+  "start_url": "/sabq-express/sabq-express-courier-app.html",
   "scope": "/sabq-express/",
   "display": "standalone",
   "background_color": "#0f172a",
