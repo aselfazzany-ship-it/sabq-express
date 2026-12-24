@@ -488,6 +488,29 @@ function findCourierByIdentifier(identifier) {
     String(c.id || '').trim().toLowerCase() === raw
   ) || null;
 }
+function getCourierIds(courier, dbCouriers = []) {
+  const ids = new Set();
+  const push = v => { if (v !== undefined && v !== null && String(v).trim() !== '') ids.add(String(v).trim()); };
+  if (!courier) return ids;
+  push(courier.id);
+  push(courier.courier_id);
+  push(courier.user_id);
+  push(courier.phone);
+  push(courier.name);
+
+  const matched = (dbCouriers || []).find(c =>
+    (courier.id && String(c.id) === String(courier.id)) ||
+    (courier.courier_id && String(c.id) === String(courier.courier_id)) ||
+    (courier.phone && cleanPhone(c.phone) === cleanPhone(courier.phone)) ||
+    (courier.name && String(c.name || '').trim() === String(courier.name || '').trim())
+  );
+  if (matched) {
+    push(matched.id);
+    push(matched.phone);
+    push(matched.name);
+  }
+  return ids;
+}
 async function hashPassword(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -524,8 +547,14 @@ async function handleLogin(e) {
         .eq('user_id', data.user.id)
         .maybeSingle();
       if (prof && prof.active !== false) {
-        const matchedCourier = (DB.couriers || []).find(c => c.id === prof.courier_id) || {
+        const matchedCourier = (DB.couriers || []).find(c =>
+          (prof.courier_id && String(c.id) === String(prof.courier_id)) ||
+          (prof.phone && cleanPhone(c.phone) === cleanPhone(prof.phone)) ||
+          (prof.username && String(c.name || '').trim() === String(prof.username || '').trim())
+        ) || {
           id: prof.courier_id || prof.user_id,
+          courier_id: prof.courier_id || '',
+          user_id: prof.user_id,
           name: prof.username || identifier,
           phone: prof.phone || ''
         };
@@ -616,7 +645,10 @@ function importDB(e) {
 function renderOrders() {
   if (!currentCourier) return;
   const zones = getZones();
-  const base = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL');
+  const myIds = getCourierIds(currentCourier, DB.couriers);
+  const base = (DB.shipments || []).filter(s =>
+    myIds.has(String(s.courierId || '').trim()) && s.status !== 'STL'
+  );
   const outRows = base.filter(s => s.status === 'OUT' || s.status === 'HOLD');
   const codPending = outRows.reduce((sum, s) => sum + (Number(s.cod) || 0), 0);
   const collected = base.reduce((sum, s) => {
@@ -707,13 +739,13 @@ function openHoldModal(id) {
   document.getElementById('hold-modal').style.display = 'flex';
 }
 function closeHoldModal() { pendingHoldId = null; document.getElementById('hold-modal').style.display = 'none'; }
-function confirmHold(e) {
+async function confirmHold(e) {
   e.preventDefault();
   if (!pendingHoldId) return;
   const d = document.getElementById('hold-date').value;
   const slot = document.getElementById('hold-slot').value;
   const reason = document.getElementById('hold-reason').value.trim();
-  setStatusDirect(pendingHoldId, 'HOLD', `مؤجل: ${d} (${slot})`, { holdUntil: `${d} (${slot})`, holdReason: reason });
+  await setStatusDirect(pendingHoldId, 'HOLD', `مؤجل: ${d} (${slot})`, { holdUntil: `${d} (${slot})`, holdReason: reason });
   closeHoldModal();
 }
 
@@ -738,7 +770,12 @@ function closeRejectModal() { pendingRejectId = null; document.getElementById('r
 function openEarnings() {
   if (!currentCourier) return;
   const zones = getZones();
-  const rows = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL' && ['DLV','RTO','CNL','REJ'].includes(s.status));
+  const myIds = getCourierIds(currentCourier, DB.couriers);
+  const rows = (DB.shipments || []).filter(s =>
+    myIds.has(String(s.courierId || '').trim()) &&
+    s.status !== 'STL' &&
+    ['DLV','RTO','CNL','REJ'].includes(s.status)
+  );
   let total = 0;
   document.getElementById('earn-sub').textContent = `${currentCourier.name} • ${currentCourier.id}`;
   document.getElementById('earn-list').innerHTML = rows.length ? rows.map(s => {
@@ -776,7 +813,11 @@ updateHint();
 reloadDB(true).then(() => {
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-    if (saved && saved.id && (DB.couriers || []).some(c => c.id === saved.id)) enterApp(saved);
+    if (saved && (saved.id || saved.user_id || saved.courier_id)) {
+      const myIds = getCourierIds(saved, DB.couriers);
+      const exists = (DB.couriers || []).some(c => myIds.has(String(c.id || '').trim()));
+      if (exists || saved.user_id) enterApp(saved);
+    }
   } catch (e) {}
 });
 </script>
