@@ -765,7 +765,35 @@ function importDB(e) {
   };
   r.readAsText(f); e.target.value = '';
 }
+function buildWhatsAppUrl(s, courier) {
+  const phone = typeof normalizePhone === 'function'
+    ? normalizePhone(s.phone)
+    : String(s.phone || '').replace(/\D/g, '').replace(/^0/, '2');
 
+  const merchantName =
+    s.merchantName ||
+    (typeof DB !== 'undefined' && (DB.merchants || []).find(m => m.id === s.merchantId)?.name) ||
+    '-';
+
+  const contentDetails = s.itemDetails || s.content || s.description || s.notes || '';
+  const courierInfo = courier || (typeof currentCourierObj !== 'undefined' ? currentCourierObj : null);
+
+  const lines = [
+    `أهلاً بحضرتك ${s.customerName || 'العميل'} 👋`,
+    `معاك ${courierInfo?.name || 'مندوب'}، مندوب *سبق إكسبريس* (${courierInfo?.phone || ''}).`,
+    '',
+    `بخصوص تسليم شحنتك رقم *${s.id || '-'}*`,
+    `📦 من: ${merchantName}`,
+    contentDetails ? `📋 تفاصيل الشحنة: ${contentDetails}` : null,
+    `💰 المطلوب تحصيله: *${Number(s.cod || 0).toLocaleString()} جنيه*`,
+    `📍 العنوان: ${s.address || '-'}`,
+    '',
+    'لو العنوان محتاج تعديل يا ريت تبعتلنا *اللوكيشن* أو أقرب علامة مميزة.',
+    '*هل حضرتك متاح للاستلام الآن؟*'
+  ].filter(Boolean);
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
 function renderOrders() {
   if (!currentCourier) return;
   const zones = getZones();
@@ -826,7 +854,7 @@ function renderOrders() {
         ${showContact ? `
           <div class="contact-row">
             <a class="btn btn-call" href="tel:${s.phone}">📞 اتصال</a>
-            <a class="btn btn-wa" href="https://wa.me/${normalizePhone(s.phone)}" target="_blank" rel="noopener">💬 واتساب</a>
+            <a class="btn btn-wa" href="${buildWhatsAppUrl(s, currentCourier)}" target="_blank" rel="noopener">💬 واتساب</a>
           </div>
         ` : ''}
         ${canAct ? `
