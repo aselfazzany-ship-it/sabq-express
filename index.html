@@ -595,20 +595,19 @@
           </div>
         </div>
         <div class="card">
-          <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
-            <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
-          </div>
-          <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
-            <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
-            <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
-              <option value="PARTIAL">دفعة جزئية</option>
-              <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
-            </select>
-            <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
-          </form>
-        </div>
+  <h2>كشف حساب التاجر وتصفية مستحقاته بالكامل</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+    <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+  </div>
+  <form class="grid-form" style="margin-top:14px;grid-template-columns: minmax(220px, 1fr) auto;" onsubmit="settleMerchantFullPayout(event)">
+    <div class="field-box">
+      <label>المبلغ المتبقي للتاجر (تصفية بالكامل)</label>
+      <input type="text" id="m-stl-full-amount" readonly value="0 ج" style="background:#f1f5f9;font-weight:900;color:var(--primary);cursor:not-allowed;">
+    </div>
+    <button type="submit" id="m-stl-full-btn" class="btn btn-success" style="padding:11px 18px;" disabled>✅ تسوية حساب التاجر بالمبلغ كامل</button>
+  </form>
+</div>
         <div class="card">
           <h2>📦 شحنات الملغاة والمرتجعة للتسليم للتاجر</h2>
           <div class="table-wrap">
