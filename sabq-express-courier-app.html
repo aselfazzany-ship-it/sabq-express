@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/sabq-express/manifest-courier.json">
+<link rel="icon" type="image/png" href="./logo.png?v=5">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" sizes="192x192" href="/sabq-express/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/sabq-express/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مندوب سبق">
+<meta name="mobile-web-app-capable" content="yes">
 <title>تطبيق المندوب — سبق إكسبريس</title>
 <style>
   :root {
@@ -404,9 +413,9 @@ const PLAIN_KEY = 'sabq_courier_plain_v1';
 const SESSION_KEY = 'sabq_courier_session';
 
 const DEFAULT_ZONES = {
-  'Zone A': { fee: 55, cDlv: 35, cRto: 15 },
-  'Zone B': { fee: 65, cDlv: 40, cRto: 20 },
-  'Zone C': { fee: 85, cDlv: 55, cRto: 25 }
+  'Zone A': { fee: 55, rto: 30, cDlv: 35, cRto: 15 },
+  'Zone B': { fee: 65, rto: 35, cDlv: 40, cRto: 20 },
+  'Zone C': { fee: 85, rto: 45, cDlv: 55, cRto: 25 }
 };
 const STATUS_LABELS = {
   OUT: 'قيد التوصيل', HOLD: 'مؤجل', DLV: 'تم التسليم',
@@ -430,10 +439,12 @@ function loadDB() {
   } catch (e) {}
   return { merchants: [], couriers: [], shipments: [], settlements: [], customZones: {}, seq: 0 };
 }
-function saveDB() {
+async function saveDB() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
   if (sb && currentCourier) {
-    sb.from("app_state").update({ data: DB, updated_at: new Date().toISOString() }).eq("id", "1").then(() => {});
+    try {
+      await sb.from("app_state").update({ data: DB, updated_at: new Date().toISOString() }).eq("id", "1");
+    } catch (_) {}
   }
 }
 function loadPasswords() { try { return JSON.parse(localStorage.getItem(PASS_KEY)) || {}; } catch (e) { return {}; } }
@@ -601,7 +612,8 @@ function importDB(e) {
   };
   r.readAsText(f); e.target.value = '';
 }
-  function renderOrders() {
+
+function renderOrders() {
   if (!currentCourier) return;
   const zones = getZones();
   const base = (DB.shipments || []).filter(s => s.courierId === currentCourier.id && s.status !== 'STL');
@@ -634,6 +646,7 @@ function importDB(e) {
 
   document.getElementById('orders-list').innerHTML = rows.length ? rows.map(s => {
     const canAct = s.status === 'OUT' || s.status === 'HOLD';
+    const merchantLabel = s.merchantName || (DB.merchants || []).find(m => m.id === s.merchantId)?.name || '';
     return `
       <div class="ship-card">
         <div class="ship-top">
@@ -641,6 +654,7 @@ function importDB(e) {
           <span class="badge st-${s.status}">${s.status} - ${STATUS_LABELS[s.status] || s.status}</span>
         </div>
         <div style="font-size:14px;font-weight:800;color:var(--primary);">${s.customerName}</div>
+        ${merchantLabel ? `<div class="meta-line">🏪 التاجر: <strong>${merchantLabel}</strong></div>` : ''}
         <div class="meta-line">📍 ${s.zone}${s.area ? ' — ' + s.area : ''} • ${s.address || ''}</div>
         <div class="meta-line">📞 ${s.phone || '-'}</div>
         ${s.bagCode ? `<div class="meta-line">📦 ${s.bagCode}</div>` : ''}
@@ -667,12 +681,23 @@ function importDB(e) {
   }).join('') : '<p style="text-align:center;color:var(--muted);padding:34px;font-size:13px;">لا توجد شحنات مطابقة</p>';
 }
 
-function setStatusDirect(id, status, note, extra) {
+async function setStatusDirect(id, status, note, extra) {
   const s = (DB.shipments || []).find(x => x.id === id);
   if (!s) return;
-  s.status = status; s.note = note;
+  const zones = getZones();
+  const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
+  s.status = status;
+  s.note = note;
+  s.updatedAt = new Date().toISOString();
+  s.merchantName = s.merchantName || (DB.merchants || []).find(m => m.id === s.merchantId)?.name || 'غير محدد';
+  if (status === 'RTO' || status === 'REJ') {
+    s.returnFee = Number(z.rto ?? z.fee ?? 0);
+    s.returnedAt = new Date().toISOString().slice(0, 10);
+  }
   if (extra) Object.assign(s, extra);
-  saveDB(); renderOrders(); toast('تم التحديث: ' + note);
+  await saveDB();
+  renderOrders();
+  toast('تم التحديث: ' + note);
 }
 
 function openHoldModal(id) {
@@ -737,6 +762,12 @@ if (sb) {
       reloadDB(true);
     })
     .subscribe();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('DOMContentLoaded', () => {
+    navigator.serviceWorker.register('/sabq-express/sw.js').catch(() => {});
+  });
 }
 
 updateClock();
