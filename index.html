@@ -39,7 +39,6 @@
     body::before { display: none; }
     body > * { position: relative; z-index: 1; }
 
-    /* خلفية كاملة لشاشة الدخول */
     .admin-auth-wrap {
       min-height: 100vh;
       width: 100%;
@@ -107,53 +106,21 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* خلفيات كاملة لكل تبويب داخل اللوحة */
     body[data-page] {
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
+      background-position: center; background-size: cover; background-repeat: no-repeat; background-attachment: fixed;
     }
-    body[data-page="overview"] {
-      background-image: var(--page-overlay), url("./hero-banner.jpg");
-    }
-    body[data-page="shipments"],
-    body[data-page="entry"] {
-      background-image: var(--page-overlay), url("./shipments.jpg");
-    }
-    body[data-page="merchants"] {
-      background-image: var(--page-overlay), url("./merchant-settlements.jpg");
-    }
-    body[data-page="partners"],
-    body[data-page="couriers"] {
-      background-image: var(--page-overlay), url("./merchants-couriers.jpg");
-    }
-    body[data-page="courier-settlements"],
-    body[data-page="courier-settlement"] {
-      background-image: var(--page-overlay), url("./courier-settlements.jpg");
-    }
-    body[data-page="merchant-settlements"],
-    body[data-page="merchant-settlement"] {
-      background-image: var(--page-overlay), url("./merchant-settlements.jpg");
-    }
-    body[data-page="vault"],
-    body[data-page="treasury"] {
-      background-image: var(--page-overlay), url("./vault.jpg");
-    }
-    body[data-page="zones"],
-    body[data-page="areas"] {
-      background-image: var(--page-overlay), url("./regions.jpg");
-    }
-    body[data-page="profits"] {
-      background-image: var(--page-overlay), url("./profits.jpg");
-    }
-    body[data-page="expenses"] {
-      background-image: var(--page-overlay), url("./expenses.jpg");
-    }
-    body[data-page="audit"],
-    body[data-page="activity-log"] {
-      background-image: var(--page-overlay), url("./activity-log.jpg");
-    }
+    body[data-page="overview"] { background-image: var(--page-overlay), url("./hero-banner.jpg"); }
+    body[data-page="shipments"], body[data-page="entry"] { background-image: var(--page-overlay), url("./shipments.jpg"); }
+    body[data-page="merchants"] { background-image: var(--page-overlay), url("./merchant-settlements.jpg"); }
+    body[data-page="partners"], body[data-page="couriers"] { background-image: var(--page-overlay), url("./merchants-couriers.jpg"); }
+    body[data-page="courier-settlements"], body[data-page="courier-settlement"] { background-image: var(--page-overlay), url("./courier-settlements.jpg"); }
+    body[data-page="merchant-settlements"], body[data-page="merchant-settlement"] { background-image: var(--page-overlay), url("./merchant-settlements.jpg"); }
+    body[data-page="returns"] { background-image: var(--page-overlay), url("./merchant-settlements.jpg"); }
+    body[data-page="vault"], body[data-page="treasury"] { background-image: var(--page-overlay), url("./vault.jpg"); }
+    body[data-page="zones"], body[data-page="areas"] { background-image: var(--page-overlay), url("./regions.jpg"); }
+    body[data-page="profits"] { background-image: var(--page-overlay), url("./profits.jpg"); }
+    body[data-page="expenses"] { background-image: var(--page-overlay), url("./expenses.jpg"); }
+    body[data-page="audit"], body[data-page="activity-log"] { background-image: var(--page-overlay), url("./activity-log.jpg"); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi {
@@ -222,9 +189,7 @@
     .sheet-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 
     #print-waybill-area { display: none; }
-    .waybill-box {
-      border: 2px solid #0f172a; border-radius: 14px; padding: 18px; background: #fff; max-width: 720px; margin: 0 auto;
-    }
+    .waybill-box { border: 2px solid #0f172a; border-radius: 14px; padding: 18px; background: #fff; max-width: 720px; margin: 0 auto; }
     .waybill-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #0f172a; padding-bottom: 12px; margin-bottom: 14px; }
     .waybill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; margin-bottom: 14px; }
     .waybill-grid div { border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 8px; }
@@ -262,8 +227,8 @@
 
     <form id="form-admin-login" onsubmit="handleAdminLogin(event)">
       <div class="form-group">
-        <label for="admin-user-input">البريد الإلكتروني للإدارة</label>
-        <input type="email" id="admin-user-input" required placeholder="admin@example.com">
+        <label for="admin-user-input">البريد أو الهاتف أو اسم المستخدم</label>
+        <input type="text" id="admin-user-input" required placeholder="admin@example.com أو 010xxxxxxxx">
       </div>
       <div class="form-group">
         <label for="admin-pass-input">كلمة المرور</label>
@@ -317,6 +282,7 @@
     <button type="button" class="tab-btn" data-page="partners" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
     <button type="button" class="tab-btn" data-page="courier-settlements" onclick="switchTab('courier-settlements', this)">🛵 تسوية المناديب</button>
     <button type="button" class="tab-btn" data-page="merchant-settlements" onclick="switchTab('merchant-settlements', this)">🏪 تسوية التجار</button>
+    <button type="button" class="tab-btn" data-page="returns" onclick="switchTab('returns', this)">↩️ المرتجعات</button>
     <button type="button" class="tab-btn" data-page="vault" onclick="switchTab('vault', this)">🏦 الخزنة</button>
     <button type="button" class="tab-btn" data-page="zones" onclick="switchTab('zones', this)">🗺️ المناطق</button>
     <button type="button" id="nav-profits-btn" class="tab-btn" data-page="profits" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
@@ -332,6 +298,7 @@
         <div class="kpi"><div class="lbl">إجمالي الشحنات</div><div class="val" id="k-total">0</div></div>
         <div class="kpi"><div class="lbl">مع المندوب / مؤجل</div><div class="val" id="k-active" style="color:var(--warning);">0</div></div>
         <div class="kpi"><div class="lbl">تم التسليم</div><div class="val" id="k-dlv" style="color:var(--success);">0</div></div>
+        <div class="kpi"><div class="lbl">المرتجعات / الرفض</div><div class="val" id="k-returns" style="color:var(--danger);">0</div></div>
         <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="k-vault" style="color:var(--accent-2);">0 ج</div></div>
         <div class="kpi"><div class="lbl">مستحقات التجار (غير مسواة)</div><div class="val" id="k-merch-due" style="color:var(--primary);">0 ج</div></div>
       </div>
@@ -404,7 +371,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>رسوم الشحن</th><th>صافي التاجر</th><th>الحالة</th></tr>
+              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>رسوم الشحن / خصم المرتجع</th><th>صافي التاجر</th><th>الحالة</th></tr>
             </thead>
             <tbody id="m-acc-shipments-tbody"></tbody>
           </table>
@@ -495,7 +462,7 @@
           <h2>🏪 تسوية مستحقات وسلف التجار</h2>
           <button type="button" class="btn btn-outline" onclick="switchTab('merchants', document.querySelectorAll('.tab-btn')[2])">فتح كشف الحساب التفصيلي</button>
         </div>
-        <p style="font-size:13px;color:var(--muted);">هذه الصفحة تعمل فقط عندما يكون التاجر جاهزاً للتسوية النهائية: تسليم كامل المستحقات الناتجة عن الشحنات المسواة (STL) واستلام شحناته الملغاة (CNL) والمرتجعة (RTO/REJ) دون وجود شحنات نشطة أو غير مسواة.</p>
+        <p style="font-size:13px;color:var(--muted);">تُخصم المرتجعات غير المسواة من مستحقات التاجر تلقائياً، وتُسلّم شحنات الملغاة والمرتجعة عند إتمام التسوية النهائية.</p>
         <div id="m-stl-gate-banner" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f8fafc;font-size:13px;"></div>
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="m-stl-confirm-btn" class="btn btn-dark" onclick="executeMerchantFinalSettlement()" disabled>✅ إتمام تسوية التاجر (صرف المستحقات + استلام المرتجع والملغى)</button>
@@ -521,7 +488,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>الحالة</th><th>ملاحظة</th></tr>
+              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>الحالة</th><th>الخصم</th><th>ملاحظة</th></tr>
             </thead>
             <tbody id="m-stl-returns-tbody"></tbody>
           </table>
@@ -535,6 +502,47 @@
               <tr><th>رقم السلفة</th><th>التاريخ</th><th>قيمة السلفة</th><th>المسدد/المخصوم</th><th>المتبقي</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th></tr>
             </thead>
             <tbody id="m-acc-advances-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-returns" class="tab-pane">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">عدد المرتجعات / الرفض</div><div class="val" id="ret-count" style="color:var(--danger);">0</div></div>
+        <div class="kpi"><div class="lbl">إجمالي الخصم على التجار</div><div class="val" id="ret-deduction-total" style="color:var(--danger);">0 ج</div></div>
+        <div class="kpi"><div class="lbl">بانتظار تسليمها للتاجر</div><div class="val" id="ret-pending-handover" style="color:var(--warning);">0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head-row">
+          <h2>↩️ خانة المرتجعات ورفض الاستلام</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="ret-merchant-filter" style="width:auto;min-width:200px;" onchange="renderReturnsTab()">
+              <option value="">كل التجار</option>
+            </select>
+            <select id="ret-handover-filter" style="width:auto;" onchange="renderReturnsTab()">
+              <option value="">الكل</option>
+              <option value="PENDING">غير مسلّمة للتاجر</option>
+              <option value="RETURNED">تم تسليمها للتاجر</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>البوليصة</th>
+                <th>التاجر</th>
+                <th>المندوب</th>
+                <th>العميل</th>
+                <th>المنطقة</th>
+                <th>الحالة</th>
+                <th>الخصم على التاجر</th>
+                <th>تسليم للتاجر</th>
+                <th>ملاحظة / سبب</th>
+              </tr>
+            </thead>
+            <tbody id="returns-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -712,7 +720,9 @@
     <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;">
       <h3>إدارة المستخدمين والصلاحيات (SUPER_ADMIN فقط)</h3>
       <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
-       new-user-emai
+        <input type="text" id="new-user-phone" placeholder="رقم التليفون (مثال: 010xxxxxxxx)">
+        <input type="email" id="new-user-email" placeholder="البريد الإلكتروني (اختياري)">
+        <input type="password" id="new-user-password" placeholder="كلمة المرور" required>
         <input type="text" id="new-user-username" placeholder="اسم المستخدم">
         <select id="new-user-role">
           <option value="ADMIN">ADMIN (صلاحيات محدودة بدون حذف/أرباح/سجل/مستخدمين)</option>
@@ -857,7 +867,7 @@ function loadDB() {
       return raw;
     }
   } catch (e) {}
-  return { merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], seq: 0 };
+  return { merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { 'Zone A': [], 'Zone B': [], 'Zone C': [] }, customZones: {}, seq: 0 };
 }
 function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
 
@@ -1014,6 +1024,78 @@ function switchTab(name, btn) {
   if (targetBtn) targetBtn.classList.add('active');
   setPageBackground(name);
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
+  if (name === 'returns') renderReturnsTab();
+}
+
+function getMerchantNameByShipment(s) {
+  if (s.merchantName) return s.merchantName;
+  return (DB.merchants || []).find(m => m.id === s.merchantId)?.name || s.merchantId || 'غير محدد';
+}
+function getReturnDeduction(s) {
+  if (!['RTO', 'REJ'].includes(s.status)) return 0;
+  if (s.status === 'REJ' && s.shippingPaid) return 0;
+  const zones = getZonesMap();
+  const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
+  return Number(s.returnFee ?? z.rto ?? z.fee ?? 0);
+}
+function toggleReturnHandover(id) {
+  const s = (DB.shipments || []).find(x => x.id === id);
+  if (!s) return;
+  s.merchantReturned = !s.merchantReturned;
+  s.merchantReturnedAt = s.merchantReturned ? new Date().toISOString().slice(0, 10) : '';
+  recordAdminAudit(s.merchantReturned ? 'تأكيد استلام مرتجع للتاجر' : 'إلغاء تأكيد مرتجع', `${id} — ${getMerchantNameByShipment(s)}`);
+  saveDB();
+  renderAll();
+  toast(s.merchantReturned ? 'تم تأكيد تسليم المرتجع للتاجر' : 'تم إلغاء تأكيد التسليم');
+}
+function renderReturnsTab() {
+  const tbody = document.getElementById('returns-tbody');
+  const mFilterEl = document.getElementById('ret-merchant-filter');
+  if (mFilterEl) {
+    const prev = mFilterEl.value;
+    mFilterEl.innerHTML = '<option value="">كل التجار</option>' + (DB.merchants || []).map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    if ((DB.merchants || []).some(m => m.id === prev)) mFilterEl.value = prev;
+  }
+  const midFilter = mFilterEl?.value || '';
+  const hFilter = document.getElementById('ret-handover-filter')?.value || '';
+
+  const allReturns = (DB.shipments || []).filter(s => ['RTO', 'REJ'].includes(s.status));
+  const filtered = allReturns.filter(s => {
+    if (midFilter && s.merchantId !== midFilter) return false;
+    if (hFilter === 'PENDING' && s.merchantReturned) return false;
+    if (hFilter === 'RETURNED' && !s.merchantReturned) return false;
+    return true;
+  });
+
+  const totalDeduction = filtered.reduce((sum, s) => sum + (s.merchantReturned ? 0 : getReturnDeduction(s)), 0);
+  const pendingCount = allReturns.filter(s => !s.merchantReturned).length;
+
+  const cEl = document.getElementById('ret-count');
+  const dEl = document.getElementById('ret-deduction-total');
+  const pEl = document.getElementById('ret-pending-handover');
+  if (cEl) cEl.textContent = filtered.length;
+  if (dEl) dEl.textContent = totalDeduction.toLocaleString() + ' ج';
+  if (pEl) pEl.textContent = pendingCount;
+
+  if (!tbody) return;
+  tbody.innerHTML = filtered.length ? filtered.map(s => {
+    const merchant = getMerchantNameByShipment(s);
+    const courier = (DB.couriers || []).find(c => c.id === s.courierId)?.name || s.courierId || '-';
+    const deduction = getReturnDeduction(s);
+    return `
+      <tr>
+        <td>${s.id}</td>
+        <td><strong>${merchant}</strong></td>
+        <td>${courier}</td>
+        <td>${s.customerName || '-'}</td>
+        <td>${s.zone}${s.area ? ' — ' + s.area : ''}</td>
+        <td><span class="badge st-${s.status}">${STATUS_LABELS[s.status] || s.status}</span></td>
+        <td style="color:${s.merchantReturned ? 'var(--muted)' : 'var(--danger)'};font-weight:700;">${s.merchantReturned ? '0 ج (مُسوّى)' : '-' + deduction.toLocaleString() + ' ج'}</td>
+        <td><button type="button" class="btn ${s.merchantReturned ? 'btn-outline' : 'btn-success'}" onclick="toggleReturnHandover('${s.id}')">${s.merchantReturned ? 'مُسلّم ✓' : 'تأكيد التسليم'}</button></td>
+        <td>${s.rtoReason || s.note || '-'}</td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">لا توجد مرتجعات مطابقة للفلتر</td></tr>';
 }
 
 function getCapitalInjectedTotal() { return (DB.capitalInjections || []).reduce((s, c) => s + (Number(c.amount) || 0), 0); }
@@ -1038,13 +1120,15 @@ function getMerchantAdvancesInfo(merchantId) {
   return { advs, totalAdv, settledAdv, openAdv: Math.max(0, totalAdv - settledAdv) };
 }
 function getMerchantNetDue(merchantId) {
+  const zones = getZonesMap();
   const mShipments = DB.shipments.filter(s => s.merchantId === merchantId);
   const activeShipments = mShipments.filter(s => !['CNL', 'RTO', 'REJ'].includes(s.status));
   const grossShipments = activeShipments.reduce((sum, s) => sum + (Number(s.cod) || 0), 0);
-  const earned = mShipments.filter(s => s.status === 'DLV' || s.status === 'STL').reduce((sum, s) => sum + Math.max(0, (Number(s.cod) || 0) - (ZONES[s.zone]?.fee || 55)), 0);
+  const earned = mShipments.filter(s => s.status === 'DLV' || s.status === 'STL').reduce((sum, s) => sum + Math.max(0, (Number(s.cod) || 0) - (zones[s.zone]?.fee || 55)), 0);
+  const returnsDeduction = mShipments.filter(s => ['RTO', 'REJ'].includes(s.status) && !s.merchantReturned).reduce((sum, s) => sum + getReturnDeduction(s), 0);
   const paid = (DB.merchantPayouts || []).filter(p => p.merchantId === merchantId).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const adv = getMerchantAdvancesInfo(merchantId);
-  return { earned, paid, openAdv: adv.openAdv, due: earned - paid - adv.openAdv, grossShipments, activeCount: activeShipments.length, totalCount: mShipments.length };
+  return { earned, returnsDeduction, paid, openAdv: adv.openAdv, due: earned - returnsDeduction - paid - adv.openAdv, grossShipments, activeCount: activeShipments.length, totalCount: mShipments.length };
 }
 
 function addPartner(type, e) {
@@ -1089,11 +1173,25 @@ function deletePartner(type, id) {
 function addShipment(e) {
   e.preventDefault();
   const merchantId = document.getElementById('sh-merchant').value; if (!merchantId) { toast('أضف تاجراً أولاً'); return; }
+  const merchantName = DB.merchants.find(m => m.id === merchantId)?.name || '';
   const courierId = document.getElementById('sh-courier').value;
   DB.seq = (DB.seq || 0) + 1; const id = 'SBQ-' + String(1000 + DB.seq);
   const cod = Number(document.getElementById('sh-cod').value) || 0;
   const customerName = document.getElementById('sh-customer').value.trim();
-  DB.shipments.unshift({ id, merchantId, courierId, zone: document.getElementById('sh-zone').value, shipmentType: document.getElementById('sh-type').value, customerName, phone: document.getElementById('sh-phone').value.trim(), address: document.getElementById('sh-address').value.trim(), cod, area: document.getElementById('sh-area').value.trim(), createdAt: new Date().toISOString().slice(0, 10), bagCode: document.getElementById('sh-bag').value.trim(), status: courierId ? 'OUT' : 'NEW', note: '' });
+  DB.shipments.unshift({
+    id, merchantId, merchantName, courierId,
+    zone: document.getElementById('sh-zone').value,
+    shipmentType: document.getElementById('sh-type').value,
+    customerName,
+    phone: document.getElementById('sh-phone').value.trim(),
+    address: document.getElementById('sh-address').value.trim(),
+    cod,
+    area: document.getElementById('sh-area').value.trim(),
+    createdAt: new Date().toISOString().slice(0, 10),
+    bagCode: document.getElementById('sh-bag').value.trim(),
+    status: courierId ? 'OUT' : 'NEW',
+    note: ''
+  });
   recordAdminAudit('إضافة شحنة', `${id} — ${customerName}`); saveDB(); e.target.reset(); renderAll(); toast('تمت إضافة الشحنة ' + id);
 }
 function openShipmentEditModal(id) {
@@ -1107,7 +1205,9 @@ function openShipmentEditModal(id) {
 function closeShipmentEditModal() { editingShipmentId = null; document.getElementById('shipment-edit-modal').style.display = 'none'; }
 function saveShipmentEdit(e) {
   e.preventDefault(); const s = DB.shipments.find(x => x.id === editingShipmentId); if (!s) return;
-  s.merchantId = document.getElementById('edit-sh-merchant').value; s.courierId = document.getElementById('edit-sh-courier').value; s.zone = document.getElementById('edit-sh-zone').value; s.customerName = document.getElementById('edit-sh-customer').value.trim(); s.phone = document.getElementById('edit-sh-phone').value.trim(); s.address = document.getElementById('edit-sh-address').value.trim(); s.cod = Number(document.getElementById('edit-sh-cod').value) || 0; s.bagCode = document.getElementById('edit-sh-bag').value.trim(); s.note = document.getElementById('edit-sh-note').value.trim();
+  s.merchantId = document.getElementById('edit-sh-merchant').value;
+  s.merchantName = DB.merchants.find(m => m.id === s.merchantId)?.name || s.merchantName || '';
+  s.courierId = document.getElementById('edit-sh-courier').value; s.zone = document.getElementById('edit-sh-zone').value; s.customerName = document.getElementById('edit-sh-customer').value.trim(); s.phone = document.getElementById('edit-sh-phone').value.trim(); s.address = document.getElementById('edit-sh-address').value.trim(); s.cod = Number(document.getElementById('edit-sh-cod').value) || 0; s.bagCode = document.getElementById('edit-sh-bag').value.trim(); s.note = document.getElementById('edit-sh-note').value.trim();
   if (s.courierId && s.status === 'NEW') s.status = 'OUT';
   recordAdminAudit('تعديل شحنة', `${s.id}`); saveDB(); closeShipmentEditModal(); renderAll(); toast('تم حفظ التعديلات');
 }
@@ -1123,7 +1223,7 @@ function deleteShipment(id) {
 function printWaybill(id) {
   const s = DB.shipments.find(x => x.id === id); if (!s) return;
   const m = DB.merchants.find(x => x.id === s.merchantId); const c = DB.couriers.find(x => x.id === s.courierId);
-  const html = `<div class="waybill-box"><div class="waybill-head"><div><strong>سبق إكسبريس — بوليصة شحن</strong><div style="font-size:12px;color:#64748b;">رقم البوليصة: ${s.id}</div></div><div style="text-align:left;font-size:12px;">المنطقة: <strong>${s.zone}</strong><br>النوع: ${s.shipmentType === 'SWAP' ? 'استبدال' : 'عادي'}</div></div><div class="waybill-grid"><div><strong>التاجر:</strong> ${m ? m.name : '-'} (${m ? m.phone : '-'})</div><div><strong>المندوب:</strong> ${c ? c.name : 'غير مسند'}</div><div><strong>العميل:</strong> ${s.customerName}</div><div><strong>هاتف العميل:</strong> ${s.phone}</div><div style="grid-column:1 / -1;"><strong>العنوان:</strong> ${s.address}</div><div><strong>كود الكيس:</strong> ${s.bagCode || '-'}</div><div><strong>الحالة:</strong> ${STATUS_LABELS[s.status] || s.status}</div></div><div class="waybill-cod">المطلوب تحصيله (COD): ${Number(s.cod).toLocaleString()} جنيه</div></div>`;
+  const html = `<div class="waybill-box"><div class="waybill-head"><div><strong>سبق إكسبريس — بوليصة شحن</strong><div style="font-size:12px;color:#64748b;">رقم البوليصة: ${s.id}</div></div><div style="text-align:left;font-size:12px;">المنطقة: <strong>${s.zone}</strong><br>النوع: ${s.shipmentType === 'SWAP' ? 'استبدال' : 'عادي'}</div></div><div class="waybill-grid"><div><strong>التاجر:</strong> ${m ? m.name : getMerchantNameByShipment(s)} (${m ? m.phone : '-'})</div><div><strong>المندوب:</strong> ${c ? c.name : 'غير مسند'}</div><div><strong>العميل:</strong> ${s.customerName}</div><div><strong>هاتف العميل:</strong> ${s.phone}</div><div style="grid-column:1 / -1;"><strong>العنوان:</strong> ${s.address}</div><div><strong>كود الكيس:</strong> ${s.bagCode || '-'}</div><div><strong>الحالة:</strong> ${STATUS_LABELS[s.status] || s.status}</div></div><div class="waybill-cod">المطلوب تحصيله (COD): ${Number(s.cod).toLocaleString()} جنيه</div></div>`;
   document.getElementById('print-waybill-area').innerHTML = html; document.getElementById('wb-preview-body').innerHTML = html;
   document.getElementById('wb-title').textContent = `بوليصة شحن — ${s.id}`; document.getElementById('waybill-modal').style.display = 'flex';
 }
@@ -1170,11 +1270,12 @@ function setProfitToday() { document.getElementById('profit-date-filter').value 
 function clearProfitDate() { document.getElementById('profit-date-filter').value = ''; renderProfits(); updateMerchantPayoutButton(); }
 function renderProfits() {
   if (!isSuperRole(getActiveAdminRole())) return;
+  const zones = getZonesMap();
   const dateVal = document.getElementById('profit-date-filter')?.value || '';
   const rows = DB.shipments.filter(s => ['DLV','RTO','REJ','STL'].includes(s.status) && (!dateVal || (s.createdAt || '') === dateVal));
   let totalFees = 0, totalComm = 0, totalNet = 0;
   const html = rows.map(s => {
-    const z = ZONES[s.zone] || { fee: 55, rto: 30, cDlv: 35, cRto: 15 };
+    const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
     const isDlv = s.status === 'DLV' || s.status === 'STL';
     const fee = isDlv ? z.fee : (s.status === 'REJ' && s.shippingPaid ? z.fee : (Number(z.rto) || 0) + (Number(z.cRto) || 0));
     const comm = isDlv ? z.cDlv : z.cRto; const net = isDlv ? (fee - comm) : (Number(z.rto) || 0);
@@ -1218,6 +1319,7 @@ function renderAll() {
   document.getElementById('k-total').textContent = sh.length;
   document.getElementById('k-active').textContent = sh.filter(s => s.status === 'OUT' || s.status === 'HOLD').length;
   document.getElementById('k-dlv').textContent = sh.filter(s => s.status === 'DLV').length;
+  const kRet = document.getElementById('k-returns'); if (kRet) kRet.textContent = sh.filter(s => ['RTO','REJ'].includes(s.status)).length;
   document.getElementById('k-vault').textContent = getVaultBalance().toLocaleString() + ' ج';
   document.getElementById('k-merch-due').textContent = DB.merchants.reduce((sum, m) => sum + Math.max(0, getMerchantNetDue(m.id).due), 0).toLocaleString() + ' ج';
   document.getElementById('sh-merchant').innerHTML = '<option value="">اختر التاجر</option>' + DB.merchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
@@ -1232,12 +1334,12 @@ function renderAll() {
   document.getElementById('merchants-tbody').innerHTML = DB.merchants.map(m => `<tr><td>${m.id}</td><td>${m.name}</td><td>${m.phone}</td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openPartnerEditModal('merchants','${m.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deletePartner('merchants','${m.id}')">حذف</button>` : ''}</td></tr>`).join('');
   const plainMap = loadCourierPlain();
   document.getElementById('couriers-tbody').innerHTML = DB.couriers.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.phone}</td><td><code>${plainMap[c.id] || 'غير معيّنة'}</code></td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openPartnerEditModal('couriers','${c.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deletePartner('couriers','${c.id}')">حذف</button>` : ''}</td></tr>`).join('');
-  document.getElementById('overview-tbody').innerHTML = sh.slice(0, 20).map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${DB.merchants.find(x => x.id === s.merchantId)?.name || '-'}</td><td>${DB.couriers.find(x => x.id === s.courierId)?.name || '-'}</td><td>${s.cod} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ بوليصة</button></td></tr>`).join('');
+  document.getElementById('overview-tbody').innerHTML = sh.slice(0, 20).map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${getMerchantNameByShipment(s)}</td><td>${DB.couriers.find(x => x.id === s.courierId)?.name || '-'}</td><td>${s.cod} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ بوليصة</button></td></tr>`).join('');
   document.getElementById('shipments-tbody').innerHTML = sh.map(s => {
     const opts = '<option value="">غير مسند</option>' + DB.couriers.map(c => `<option value="${c.id}" ${c.id===s.courierId?'selected':''}>${c.name}</option>`).join('');
     return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td><select onchange="assignCourier('${s.id}', this.value)">${opts}</select></td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="printWaybill('${s.id}')">🖨️ طباعة</button><button type="button" class="btn btn-outline" onclick="openShipmentEditModal('${s.id}')">تعديل</button>${canDeletePartners ? `<button type="button" class="btn btn-danger" onclick="deleteShipment('${s.id}')">حذف</button>` : ''}</td></tr>`;
   }).join('');
-  renderSettlements(); renderMerchantAccount(); renderZones(); populateAreaOptions('sh-zone','sh-area'); renderProfits(); renderAuditLog(); applyRolePermissionsToUI();
+  renderSettlements(); renderMerchantAccount(); renderReturnsTab(); renderZones(); populateAreaOptions('sh-zone','sh-area'); renderProfits(); renderAuditLog(); applyRolePermissionsToUI();
 }
 
 function addCapitalInjection(e) {
@@ -1250,41 +1352,49 @@ function settleMerchantAdvance(advId) { const adv = (DB.merchantAdvances || []).
 function refundMerchantAdvanceCash(advId) { const adv = (DB.merchantAdvances || []).find(a => a.id === advId); if (!adv) return; const rem = Math.max(0, (Number(adv.amount) || 0) - (Number(adv.settledAmount) || 0)); adv.settledAmount = Number(adv.amount) || 0; adv.status = 'REFUNDED'; addVaultEntry('IN', `استرداد سلفة (${adv.id})`, rem); saveDB(); renderAll(); }
 function syncMerchantSelects(sourceEl) { const selects = Array.from(document.querySelectorAll('.m-acc-select')); const val = sourceEl ? sourceEl.value : (selects[0]?.value || ''); selects.forEach(s => { if (s !== sourceEl) s.value = val; }); }
 function getMerchantSettlementReadiness(merchantId) {
+  const zones = getZonesMap();
   const mShipments = DB.shipments.filter(s => s.merchantId === merchantId);
   const pendingActive = mShipments.filter(s => ['NEW', 'OUT', 'HOLD'].includes(s.status));
   const unsettledDelivered = mShipments.filter(s => s.status === 'DLV');
   const settledDeliveries = mShipments.filter(s => s.status === 'STL');
   const returnOrCancelled = mShipments.filter(s => ['RTO', 'CNL', 'REJ'].includes(s.status) && !s.merchantReturned);
-  const settledNet = settledDeliveries.reduce((sum, s) => sum + Math.max(0, (Number(s.cod) || 0) - (ZONES[s.zone]?.fee || 55)), 0);
+  const settledNet = settledDeliveries.reduce((sum, s) => sum + Math.max(0, (Number(s.cod) || 0) - (zones[s.zone]?.fee || 55)), 0);
+  const returnsDeduction = returnOrCancelled.reduce((sum, s) => sum + getReturnDeduction(s), 0);
   const paid = (DB.merchantPayouts || []).filter(p => p.merchantId === merchantId).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const adv = getMerchantAdvancesInfo(merchantId);
-  const netPayoutDue = Math.max(0, settledNet - paid - adv.openAdv);
-  return { ready: Boolean(merchantId) && !pendingActive.length && !unsettledDelivered.length && (netPayoutDue > 0 || returnOrCancelled.length > 0), pendingActive, unsettledDelivered, settledDeliveries, returnOrCancelled, settledNet, paid, openAdv: adv.openAdv, netPayoutDue };
+  const netPayoutDue = Math.max(0, settledNet - returnsDeduction - paid - adv.openAdv);
+  return { ready: Boolean(merchantId) && !pendingActive.length && !unsettledDelivered.length && (netPayoutDue > 0 || returnOrCancelled.length > 0), pendingActive, unsettledDelivered, settledDeliveries, returnOrCancelled, settledNet, returnsDeduction, paid, openAdv: adv.openAdv, netPayoutDue };
 }
 function renderMerchantSettlementGate() {
   const banner = document.getElementById('m-stl-gate-banner'); const btn = document.getElementById('m-stl-confirm-btn'); const retTbody = document.getElementById('m-stl-returns-tbody'); if (!banner || !btn || !retTbody) return;
   const mid = (Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value) || {}).value || '';
   if (!mid) { banner.textContent = 'اختر تاجراً للتحقق من جاهزية التسوية النهائية.'; btn.disabled = true; retTbody.innerHTML = ''; return; }
   const g = getMerchantSettlementReadiness(mid);
-  retTbody.innerHTML = g.returnOrCancelled.length ? g.returnOrCancelled.map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${Number(s.cod||0).toLocaleString()} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td>${s.note || '-'}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد شحنات ملغاة أو مرتجعة</td></tr>';
-  banner.innerHTML = g.ready ? `<strong style="color:var(--success);">✅ جاهز للتسوية:</strong> ${g.netPayoutDue.toLocaleString()} ج` : `<strong style="color:var(--danger);">⛔ غير جاهز للتسوية النهائية حالياً.</strong>`;
+  retTbody.innerHTML = g.returnOrCancelled.length ? g.returnOrCancelled.map(s => `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${Number(s.cod||0).toLocaleString()} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td style="color:var(--danger);font-weight:700;">-${getReturnDeduction(s).toLocaleString()} ج</td><td>${s.note || '-'}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد شحنات ملغاة أو مرتجعة</td></tr>';
+  banner.innerHTML = g.ready ? `<strong style="color:var(--success);">✅ جاهز للتسوية:</strong> ${g.netPayoutDue.toLocaleString()} ج (بعد خصم مرتجعات ${g.returnsDeduction.toLocaleString()} ج)` : `<strong style="color:var(--danger);">⛔ غير جاهز للتسوية النهائية حالياً.</strong>`;
   btn.disabled = !g.ready;
 }
 function executeMerchantFinalSettlement() {
   const mid = (Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value) || {}).value || ''; const g = getMerchantSettlementReadiness(mid);
   if (!g.ready || g.netPayoutDue > getVaultBalance()) return;
   const merchantName = DB.merchants.find(m => m.id === mid)?.name || mid;
-  if (g.netPayoutDue > 0) { DB.merchantPayouts = DB.merchantPayouts || []; const pid = 'STL-M-' + Date.now().toString().slice(-6); DB.merchantPayouts.unshift({ id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount: g.netPayoutDue, note: 'تسوية نهائية' }); addVaultEntry('OUT', `تسوية نهائية للتاجر ${merchantName}`, g.netPayoutDue); }
+  if (g.netPayoutDue > 0) { DB.merchantPayouts = DB.merchantPayouts || []; const pid = 'STL-M-' + Date.now().toString().slice(-6); DB.merchantPayouts.unshift({ id: pid, date: new Date().toLocaleString('ar-EG'), merchantId: mid, merchantName, amount: g.netPayoutDue, note: 'تسوية نهائية (بعد خصم المرتجعات)' }); addVaultEntry('OUT', `تسوية نهائية للتاجر ${merchantName}`, g.netPayoutDue); }
   g.returnOrCancelled.forEach(s => { s.merchantReturned = true; s.merchantReturnedAt = new Date().toISOString().slice(0, 10); });
   saveDB(); renderAll(); toast('تمت التسوية النهائية');
 }
 function renderMerchantAccount() {
+  const zones = getZonesMap();
   const selects = Array.from(document.querySelectorAll('.m-acc-select')); const mid = (selects.find(s => s.value) || selects[0] || {}).value || ''; selects.forEach(s => { s.value = mid; });
   const sumEls = Array.from(document.querySelectorAll('.m-acc-summary'));
   if (!mid) { sumEls.forEach(el => { el.textContent = 'اختر تاجراً.'; }); return; }
   const info = getMerchantNetDue(mid);
-  sumEls.forEach(el => { el.innerHTML = `صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | المتبقي: <strong>${info.due.toLocaleString()} ج</strong>`; });
-  document.getElementById('m-acc-shipments-tbody').innerHTML = DB.shipments.filter(s => s.merchantId === mid).map(s => { const fee = ZONES[s.zone]?.fee || 55; const net = (s.status === 'DLV' || s.status === 'STL') ? Math.max(0, (Number(s.cod) || 0) - fee) : 0; return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${fee} ج</td><td>${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`; }).join('');
+  sumEls.forEach(el => { el.innerHTML = `صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | خصم المرتجعات: <strong style="color:var(--danger);">-${info.returnsDeduction.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | المتبقي: <strong>${info.due.toLocaleString()} ج</strong>`; });
+  document.getElementById('m-acc-shipments-tbody').innerHTML = DB.shipments.filter(s => s.merchantId === mid).map(s => {
+    const isRet = ['RTO','REJ'].includes(s.status);
+    const fee = isRet ? (s.merchantReturned ? 0 : getReturnDeduction(s)) : (zones[s.zone]?.fee || 55);
+    const net = (s.status === 'DLV' || s.status === 'STL') ? Math.max(0, (Number(s.cod) || 0) - fee) : (isRet ? -fee : 0);
+    return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${isRet ? '-' + fee + ' ج (مرتجع)' : fee + ' ج'}</td><td style="color:${net < 0 ? 'var(--danger)' : 'inherit'};font-weight:700;">${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`;
+  }).join('');
   document.getElementById('m-acc-payouts-tbody').innerHTML = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td></tr>`).join('');
   renderMerchantSettlementGate();
 }
@@ -1302,6 +1412,7 @@ function settleMerchantPayout(e) {
 }
 
 function renderSettlements() {
+  const zones = getZonesMap();
   const vault = DB.vaultLedger || []; const bal = getVaultBalance();
   const totalOut = (DB.merchantPayouts || []).reduce((s, p) => s + (Number(p.amount) || 0), 0) + (DB.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
   document.getElementById('vault-capital').textContent = getCapitalBalance().toLocaleString() + ' ج';
@@ -1311,8 +1422,8 @@ function renderSettlements() {
   if (!cid) { box.textContent = 'اختر مندوباً لعرض ملخص التسوية الجاهزة.'; }
   else {
     const rows = DB.shipments.filter(s => s.courierId === cid && ['DLV','RTO','CNL','REJ'].includes(s.status));
-    const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? ZONES[s.zone].fee : 0)), 0);
-    const comm = rows.reduce((a, s) => a + (s.status === 'DLV' ? ZONES[s.zone].cDlv : ZONES[s.zone].cRto), 0);
+    const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? (zones[s.zone]?.fee || 55) : 0)), 0);
+    const comm = rows.reduce((a, s) => { const z = zones[s.zone] || DEFAULT_ZONES['Zone A']; return a + (s.status === 'DLV' ? z.cDlv : z.cRto); }, 0);
     box.innerHTML = `عدد الشحنات: <strong>${rows.length}</strong> | الصافي: <strong style="color:var(--success);">${Math.max(0, grossCash - comm).toLocaleString()} ج</strong>`;
   }
   document.getElementById('settlements-history-tbody').innerHTML = (DB.settlements || []).filter(h => !cid || h.courierId === cid).map(h => `<tr><td>${h.id}</td><td>${h.date}</td><td>${h.courierName}</td><td>${h.count}</td><td>${Number(h.cash).toLocaleString()} ج</td><td>${Number(h.comm).toLocaleString()} ج</td><td><button type="button" class="btn btn-outline" onclick="openSettlementModal('${h.id}')">تفاصيل</button></td></tr>`).join('');
@@ -1320,11 +1431,12 @@ function renderSettlements() {
 }
 
 function settleCourier() {
+  const zones = getZonesMap();
   const cid = document.getElementById('stl-courier').value; if (!cid) return;
   const rows = DB.shipments.filter(s => s.courierId === cid && ['DLV','RTO','CNL','REJ'].includes(s.status)); if (!rows.length) return;
   const courierName = DB.couriers.find(c => c.id === cid)?.name || cid;
-  const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? ZONES[s.zone].fee : 0)), 0);
-  const comm = rows.reduce((a, s) => a + (s.status === 'DLV' ? ZONES[s.zone].cDlv : ZONES[s.zone].cRto), 0);
+  const grossCash = rows.reduce((a, s) => a + (s.status === 'DLV' ? Number(s.cod)||0 : (s.status === 'REJ' && s.shippingPaid ? (zones[s.zone]?.fee || 55) : 0)), 0);
+  const comm = rows.reduce((a, s) => { const z = zones[s.zone] || DEFAULT_ZONES['Zone A']; return a + (s.status === 'DLV' ? z.cDlv : z.cRto); }, 0);
   const netCash = Math.max(0, grossCash - comm);
   DB.settlements = DB.settlements || []; const sid = 'STL-' + Date.now().toString().slice(-6);
   DB.settlements.unshift({ id: sid, date: new Date().toLocaleString('ar-EG'), courierId: cid, courierName, count: rows.length, grossCash, cash: netCash, comm, shipmentIds: rows.map(r => r.id) });
@@ -1360,20 +1472,14 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
     if (d.startsWith("0")) return "2" + d;
     return d;
   }
-
   function fallbackInternalEmail(identifier) {
     const raw = String(identifier || "").trim().toLowerCase();
     if (raw.includes("@")) return raw;
     const digits = normalizePhoneDigits(raw);
     if (digits.length >= 10) return `${digits}@sabq.local`;
-    const slug = raw
-      .normalize("NFKD")
-      .replace(/[^\w\s-]/g, "")
-      .trim()
-      .replace(/[\s_-]+/g, ".") || "user";
+    const slug = raw.normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, ".") || "user";
     return `${slug}@sabq.local`;
   }
-
   async function resolveLoginEmail(identifier) {
     const raw = String(identifier || "").trim();
     if (!raw) return "";
@@ -1455,19 +1561,28 @@ async function loadUsersTable() {
 }
 document.getElementById("create-user-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const emailVal = document.getElementById("new-user-email")?.value?.trim() || "";
-  const phoneVal = document.getElementById("new-user-phone")?.value?.trim() || "";
-  const usernameVal = document.getElementById("new-user-username")?.value?.trim() || "";
-  await callAdminManageUser({
-    action: "create",
-    email: emailVal || undefined,
-    phone: phoneVal || undefined,
-    password: document.getElementById("new-user-password").value,
-    username: usernameVal,
-    role: document.getElementById("new-user-role").value,
-    courier_id: document.getElementById("new-user-courier-id")?.value?.trim() || ""
-  });
-  e.target.reset(); await loadUsersTable();
+  try {
+    const form = e.currentTarget;
+    const emailVal = document.getElementById("new-user-email")?.value?.trim() || "";
+    const phoneVal = document.getElementById("new-user-phone")?.value?.trim() || "";
+    const passwordVal = document.getElementById("new-user-password")?.value || "";
+    const usernameVal = document.getElementById("new-user-username")?.value?.trim() || "";
+    if (!passwordVal) { toast("من فضلك أدخل كلمة المرور"); return; }
+    await callAdminManageUser({
+      action: "create",
+      email: emailVal || undefined,
+      phone: phoneVal || undefined,
+      password: passwordVal,
+      username: usernameVal,
+      role: document.getElementById("new-user-role").value,
+      courier_id: document.getElementById("new-user-courier-id")?.value?.trim() || ""
+    });
+    form.reset();
+    await loadUsersTable();
+    toast("تم إنشاء المستخدم بنجاح");
+  } catch (err) {
+    toast(err?.message || "فشل إنشاء المستخدم");
+  }
 });
 function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
 function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); }
@@ -1485,6 +1600,7 @@ function setPageBackground(pageKey) {
     "التجار والمناديب": "partners", "partners": "partners",
     "تسوية المناديب": "courier-settlements", "courier-settlements": "courier-settlements",
     "تسوية التجار": "merchant-settlements", "merchant-settlements": "merchant-settlements",
+    "المرتجعات": "returns", "returns": "returns",
     "الخزنة": "vault", "vault": "vault",
     "المناطق": "zones", "zones": "zones",
     "أرباح الشركة": "profits", "profits": "profits",
