@@ -1537,19 +1537,71 @@ function executeMerchantFinalSettlement() {
 }
 function renderMerchantAccount() {
   const zones = getZonesMap();
-  const selects = Array.from(document.querySelectorAll('.m-acc-select')); const mid = (selects.find(s => s.value) || selects[0] || {}).value || ''; selects.forEach(s => { s.value = mid; });
+  const selects = Array.from(document.querySelectorAll('.m-acc-select'));
+  const mid = (selects.find(s => s.value) || selects[0] || {}).value || '';
+  selects.forEach(s => { s.value = mid; });
+
   const sumEls = Array.from(document.querySelectorAll('.m-acc-summary'));
-  if (!mid) { sumEls.forEach(el => { el.textContent = 'اختر تاجراً.'; }); return; }
+  const fullAmtInput = document.getElementById('m-stl-full-amount');
+  const fullBtn = document.getElementById('m-stl-full-btn');
+
+  if (!mid) {
+    sumEls.forEach(el => { el.textContent = 'اختر تاجراً.'; });
+    if (fullAmtInput) fullAmtInput.value = '0 ج';
+    if (fullBtn) fullBtn.disabled = true;
+    renderMerchantSettlementGate();
+    return;
+  }
+
   const info = getMerchantNetDue(mid);
-  sumEls.forEach(el => { el.innerHTML = `صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | خصم المرتجعات: <strong style="color:var(--danger);">-${info.returnsDeduction.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | المتبقي: <strong>${info.due.toLocaleString()} ج</strong>`; });
+  const fullDue = Math.max(0, Number(info.due) || 0);
+
+  sumEls.forEach(el => {
+    el.innerHTML = `صافي المبيعات: <strong>${info.earned.toLocaleString()} ج</strong> | خصم المرتجعات: <strong style="color:var(--danger);">-${info.returnsDeduction.toLocaleString()} ج</strong> | المصروف: <strong>${info.paid.toLocaleString()} ج</strong> | المتبقي للتصفية: <strong>${fullDue.toLocaleString()} ج</strong>`;
+  });
+
+  if (fullAmtInput) fullAmtInput.value = fullDue.toLocaleString() + ' ج';
+  if (fullBtn) fullBtn.disabled = fullDue <= 0;
+
   document.getElementById('m-acc-shipments-tbody').innerHTML = DB.shipments.filter(s => s.merchantId === mid).map(s => {
     const isRet = ['RTO','REJ'].includes(s.status);
     const fee = isRet ? (s.merchantReturned ? 0 : getReturnDeduction(s)) : (zones[s.zone]?.fee || 55);
     const net = (s.status === 'DLV' || s.status === 'STL') ? Math.max(0, (Number(s.cod) || 0) - fee) : (isRet ? -fee : 0);
     return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${isRet ? '-' + fee + ' ج (مرتجع)' : fee + ' ج'}</td><td style="color:${net < 0 ? 'var(--danger)' : 'inherit'};font-weight:700;">${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`;
   }).join('');
+
   document.getElementById('m-acc-payouts-tbody').innerHTML = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td></tr>`).join('');
+
   renderMerchantSettlementGate();
+}
+
+function settleMerchantFullPayout(e) {
+  e.preventDefault();
+  const mid = (document.querySelector('#pane-merchant-settlements .m-acc-select')?.value) || Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value)?.value || '';
+  if (!mid) { toast('اختر تاجراً أولاً'); return; }
+
+  const info = getMerchantNetDue(mid);
+  const fullDue = Math.max(0, Number(info.due) || 0);
+  if (fullDue <= 0) { toast('لا يوجد رصيد متبقٍ للتصفية'); return; }
+  if (fullDue > getVaultBalance()) { toast('رصيد الخزنة غير كافٍ لصرف المبلغ بالكامل'); return; }
+
+  const merchantName = DB.merchants.find(m => m.id === mid)?.name || mid;
+  DB.merchantPayouts = DB.merchantPayouts || [];
+  const pid = 'STL-M-' + Date.now().toString().slice(-6);
+  DB.merchantPayouts.unshift({
+    id: pid,
+    date: new Date().toLocaleString('ar-EG'),
+    merchantId: mid,
+    merchantName,
+    amount: fullDue,
+    note: 'تصفية حساب التاجر بالكامل'
+  });
+
+  addVaultEntry('OUT', `تصفية حساب التاجر ${merchantName} بالكامل (${pid})`, fullDue);
+  recordAdminAudit('تصفية حساب تاجر', `${merchantName} — ${fullDue.toLocaleString()} ج`);
+  saveDB();
+  renderAll();
+  toast(`تمت تصفية حساب ${merchantName} بمبلغ ${fullDue.toLocaleString()} ج`);
 }
 function updateMerchantPayoutButton() {
   const type = (document.querySelector('.tab-pane.active') || document).querySelector('.m-payout-type')?.value || 'PARTIAL';
