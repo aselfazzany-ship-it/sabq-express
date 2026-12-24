@@ -1,4 +1,4 @@
-index.html
+index-v2.html
 100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -962,6 +962,75 @@ index.html
   </div>
 </div>
 
+<div id="zone-edit-modal" class="modal-backdrop" onclick="if(event.target===this) closeZoneEditModal()">
+  <div class="sheet" style="max-width:560px;">
+    <div class="sheet-head">
+      <h3 id="zone-edit-title">✏️ تعديل تسعيرة Zone</h3>
+      <button type="button" class="btn btn-outline" onclick="closeZoneEditModal()">✕</button>
+    </div>
+    <form class="sheet-body" onsubmit="saveZoneEditModal(event)">
+      <input type="hidden" id="edit-zone-key">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label for="edit-zone-fee">رسوم الشحن الأساسية (ج)</label>
+          <input type="number" id="edit-zone-fee" min="0" step="1" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-zone-rto">رسوم المرتجع الأساسية (ج)</label>
+          <input type="number" id="edit-zone-rto" min="0" step="1" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-zone-cdlv">عمولة تسليم المندوب الأساسية (ج)</label>
+          <input type="number" id="edit-zone-cdlv" min="0" step="1" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-zone-crto">عمولة مرتجع المندوب الأساسية (ج)</label>
+          <input type="number" id="edit-zone-crto" min="0" step="1" required>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:var(--primary);">تسعيرة كل حالة على حدة (رسوم الشركة / عمولة المندوب)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label for="edit-st-dlv-fee">✅ تسليم — رسوم الشركة (ج)</label>
+            <input type="number" id="edit-st-dlv-fee" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-dlv-comm">✅ تسليم — عمولة المندوب (ج)</label>
+            <input type="number" id="edit-st-dlv-comm" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-cnl-fee">🚫 إلغاء — رسوم الشركة (ج)</label>
+            <input type="number" id="edit-st-cnl-fee" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-cnl-comm">🚫 إلغاء — عمولة المندوب (ج)</label>
+            <input type="number" id="edit-st-cnl-comm" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-rto-fee">↩️ مرتجع — رسوم الشركة (ج)</label>
+            <input type="number" id="edit-st-rto-fee" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-rto-comm">↩️ مرتجع — عمولة المندوب (ج)</label>
+            <input type="number" id="edit-st-rto-comm" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-hold-fee">⏸️ مؤجل — رسوم الشركة (ج)</label>
+            <input type="number" id="edit-st-hold-fee" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-st-hold-comm">⏸️ مؤجل — عمولة المندوب (ج)</label>
+            <input type="number" id="edit-st-hold-comm" min="0" step="1" required>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+    </form>
+  </div>
+</div>
+
 <div id="action-confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeActionConfirmModal()">
   <div class="sheet" style="max-width:440px;">
     <div class="sheet-head">
@@ -993,14 +1062,64 @@ const COURIER_PLAIN_KEY = 'sabq_courier_plain_v1';
 const COURIER_APP_URL = './sabq-express-courier-app.html';
 
 const DEFAULT_ZONES = {
-  'Zone A': { fee: 55, rto: 30, cDlv: 35, cRto: 15 },
-  'Zone B': { fee: 65, rto: 35, cDlv: 40, cRto: 20 },
-  'Zone C': { fee: 85, rto: 45, cDlv: 55, cRto: 25 }
+  'Zone A': {
+    fee: 0, rto: 0, cDlv: 0, cRto: 0,
+    statuses: {
+      DLV:  { fee: 0, comm: 0 },
+      CNL:  { fee: 0, comm: 0 },
+      RTO:  { fee: 0, comm: 0 },
+      HOLD: { fee: 0, comm: 0 }
+    }
+  },
+  'Zone B': {
+    fee: 0, rto: 0, cDlv: 0, cRto: 0,
+    statuses: {
+      DLV:  { fee: 0, comm: 0 },
+      CNL:  { fee: 0, comm: 0 },
+      RTO:  { fee: 0, comm: 0 },
+      HOLD: { fee: 0, comm: 0 }
+    }
+  },
+  'Zone C': {
+    fee: 0, rto: 0, cDlv: 0, cRto: 0,
+    statuses: {
+      DLV:  { fee: 0, comm: 0 },
+      CNL:  { fee: 0, comm: 0 },
+      RTO:  { fee: 0, comm: 0 },
+      HOLD: { fee: 0, comm: 0 }
+    }
+  }
 };
+function normalizeZoneCfg(rawCfg) {
+  const base = DEFAULT_ZONES['Zone A'];
+  const cfg = rawCfg || {};
+  const s = cfg.statuses || {};
+  const fee = Number(cfg.fee) || 0;
+  const rto = Number(cfg.rto) || 0;
+  const cDlv = Number(cfg.cDlv) || 0;
+  const cRto = Number(cfg.cRto) || 0;
+  return {
+    fee, rto, cDlv, cRto,
+    statuses: {
+      DLV:  { fee: Number(s.DLV?.fee ?? fee) || 0, comm: Number(s.DLV?.comm ?? cDlv) || 0 },
+      CNL:  { fee: Number(s.CNL?.fee ?? 0) || 0,   comm: Number(s.CNL?.comm ?? 0) || 0 },
+      RTO:  { fee: Number(s.RTO?.fee ?? rto) || 0, comm: Number(s.RTO?.comm ?? cRto) || 0 },
+      HOLD: { fee: Number(s.HOLD?.fee ?? 0) || 0,  comm: Number(s.HOLD?.comm ?? 0) || 0 }
+    }
+  };
+}
 let ZONES = { ...DEFAULT_ZONES };
 function getZonesMap() {
+  const overrides = (DB && DB.zoneOverrides && typeof DB.zoneOverrides === 'object') ? DB.zoneOverrides : {};
   const custom = (DB && DB.customZones && typeof DB.customZones === 'object') ? DB.customZones : {};
-  ZONES = { ...DEFAULT_ZONES, ...custom };
+  const merged = {};
+  Object.keys(DEFAULT_ZONES).forEach(k => {
+    merged[k] = normalizeZoneCfg({ ...DEFAULT_ZONES[k], ...(overrides[k] || {}) });
+  });
+  Object.keys(custom).forEach(k => {
+    merged[k] = normalizeZoneCfg(custom[k] || {});
+  });
+  ZONES = merged;
   return ZONES;
 }
 const STATUS_LABELS = {
@@ -1069,13 +1188,14 @@ function loadDB() {
       raw.vaultLedger = Array.isArray(raw.vaultLedger) ? raw.vaultLedger : [];
       raw.zoneAreas = raw.zoneAreas && typeof raw.zoneAreas === 'object' ? raw.zoneAreas : { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
       raw.customZones = raw.customZones && typeof raw.customZones === 'object' ? raw.customZones : {};
+      raw.zoneOverrides = raw.zoneOverrides && typeof raw.zoneOverrides === 'object' ? raw.zoneOverrides : {};
       raw.expenses = Array.isArray(raw.expenses) ? raw.expenses : [];
       raw.merchantAdvances = Array.isArray(raw.merchantAdvances) ? raw.merchantAdvances : [];
       raw.capitalInjections = Array.isArray(raw.capitalInjections) ? raw.capitalInjections : [];
       return raw;
     }
   } catch (e) {}
-  return { merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { 'Zone A': [], 'Zone B': [], 'Zone C': [] }, customZones: {}, seq: 0 };
+  return { merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { 'Zone A': [], 'Zone B': [], 'Zone C': [] }, customZones: {}, zoneOverrides: {}, seq: 0 };
 }
 function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
 
@@ -1259,8 +1379,8 @@ function getReturnDeduction(s) {
   if (!['RTO', 'REJ'].includes(s.status)) return 0;
   if (s.status === 'REJ' && s.shippingPaid) return 0;
   const zones = getZonesMap();
-  const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
-  return Number(s.returnFee ?? z.rto ?? z.fee ?? 0);
+  const z = normalizeZoneCfg(zones[s.zone]);
+  return Number(s.returnFee ?? z.statuses?.RTO?.fee ?? z.rto ?? z.fee ?? 0);
 }
 function toggleReturnHandover(id) {
   const s = (DB.shipments || []).find(x => x.id === id);
@@ -1521,13 +1641,68 @@ function removeZoneArea(z, idx) {
     DB.zoneAreas[z].splice(idx, 1); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
   });
 }
+function closeZoneEditModal() {
+  const modal = document.getElementById('zone-edit-modal');
+  if (modal) modal.style.display = 'none';
+}
+function openZoneEditModal(zKey) {
+  const zones = getZonesMap();
+  const cfg = normalizeZoneCfg(zones[zKey]);
+  const st = cfg.statuses;
+  document.getElementById('edit-zone-key').value = zKey;
+  document.getElementById('zone-edit-title').textContent = `✏️ تعديل تسعيرة ${zKey}`;
+  document.getElementById('edit-zone-fee').value = cfg.fee;
+  document.getElementById('edit-zone-rto').value = cfg.rto;
+  document.getElementById('edit-zone-cdlv').value = cfg.cDlv;
+  document.getElementById('edit-zone-crto').value = cfg.cRto;
+  document.getElementById('edit-st-dlv-fee').value = st.DLV.fee;
+  document.getElementById('edit-st-dlv-comm').value = st.DLV.comm;
+  document.getElementById('edit-st-cnl-fee').value = st.CNL.fee;
+  document.getElementById('edit-st-cnl-comm').value = st.CNL.comm;
+  document.getElementById('edit-st-rto-fee').value = st.RTO.fee;
+  document.getElementById('edit-st-rto-comm').value = st.RTO.comm;
+  document.getElementById('edit-st-hold-fee').value = st.HOLD.fee;
+  document.getElementById('edit-st-hold-comm').value = st.HOLD.comm;
+  document.getElementById('zone-edit-modal').style.display = 'flex';
+}
+function saveZoneEditModal(e) {
+  e.preventDefault();
+  const zKey = document.getElementById('edit-zone-key').value;
+  if (!zKey) return;
+  const updated = normalizeZoneCfg({
+    fee: Math.max(0, Number(document.getElementById('edit-zone-fee').value) || 0),
+    rto: Math.max(0, Number(document.getElementById('edit-zone-rto').value) || 0),
+    cDlv: Math.max(0, Number(document.getElementById('edit-zone-cdlv').value) || 0),
+    cRto: Math.max(0, Number(document.getElementById('edit-zone-crto').value) || 0),
+    statuses: {
+      DLV:  { fee: Math.max(0, Number(document.getElementById('edit-st-dlv-fee').value) || 0),  comm: Math.max(0, Number(document.getElementById('edit-st-dlv-comm').value) || 0) },
+      CNL:  { fee: Math.max(0, Number(document.getElementById('edit-st-cnl-fee').value) || 0),  comm: Math.max(0, Number(document.getElementById('edit-st-cnl-comm').value) || 0) },
+      RTO:  { fee: Math.max(0, Number(document.getElementById('edit-st-rto-fee').value) || 0),  comm: Math.max(0, Number(document.getElementById('edit-st-rto-comm').value) || 0) },
+      HOLD: { fee: Math.max(0, Number(document.getElementById('edit-st-hold-fee').value) || 0), comm: Math.max(0, Number(document.getElementById('edit-st-hold-comm').value) || 0) }
+    }
+  });
+  if (DB.customZones && Object.prototype.hasOwnProperty.call(DB.customZones, zKey)) {
+    DB.customZones[zKey] = updated;
+  } else {
+    DB.zoneOverrides = DB.zoneOverrides || {};
+    DB.zoneOverrides[zKey] = updated;
+  }
+  recordAdminAudit('تعديل تسعيرة Zone', `${zKey}: رسوم ${updated.fee} ج وتسعيرة الحالات`);
+  saveDB();
+  closeZoneEditModal();
+  renderZones();
+  populateAreaOptions('sh-zone', 'sh-area');
+  renderProfits();
+  toast(`تم تحديث تسعيرة ${zKey}`);
+}
 function renderZones() {
   const zones = getZonesMap(); syncZoneSelects(); DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
   const grid = document.getElementById('zones-cards-grid'); if (!grid) return; const canDelete = isSuperRole(getActiveAdminRole());
   grid.innerHTML = Object.keys(zones).map(zKey => {
-    const cfg = zones[zKey]; const arr = DB.zoneAreas[zKey] || [];
+    const cfg = normalizeZoneCfg(zones[zKey]); const st = cfg.statuses; const arr = DB.zoneAreas[zKey] || [];
     const listHtml = arr.length ? arr.map((area, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:13px;"><span>${area}</span>${canDelete ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="removeZoneArea('${zKey}', ${i})">حذف</button>` : ''}</div>`).join('') : '<p style="color:var(--muted);font-size:12px;">لا توجد مناطق مضافة بعد</p>';
-    return `<div class="card"><div class="card-head-row"><h2>${zKey} (${cfg.fee} ج)</h2>${DB.customZones?.[zKey] && canDelete ? `<button type="button" class="btn btn-outline" style="padding:4px 8px;color:var(--danger);border-color:#fecaca;" onclick="deleteCustomZone('${zKey}')">حذف Zone</button>` : ''}</div><div style="font-size:11px;color:var(--muted);margin-bottom:10px;">رسوم مرتجع الشركة: ${cfg.rto} ج | عمولة تسليم المندوب: ${cfg.cDlv} ج | عمولة مرتجع المندوب: ${cfg.cRto} ج</div><div style="display:flex;flex-direction:column;gap:8px;">${listHtml}</div></div>`;
+    const actionsHtml = `<div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="openZoneEditModal('${zKey}')">✏️ تعديل</button>${DB.customZones?.[zKey] && canDelete ? `<button type="button" class="btn btn-outline" style="padding:4px 8px;color:var(--danger);border-color:#fecaca;" onclick="deleteCustomZone('${zKey}')">حذف Zone</button>` : ''}</div>`;
+    return `<div class="card"><div class="card-head-row"><h2>${zKey} (${cfg.fee} ج)</h2>${actionsHtml}</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.7;">تسليم: ${st.DLV.fee} ج (مندوب ${st.DLV.comm} ج) | إلغاء: ${st.CNL.fee} ج (مندوب ${st.CNL.comm} ج)<br>مرتجع: ${st.RTO.fee} ج (مندوب ${st.RTO.comm} ج) | مؤجل: ${st.HOLD.fee} ج (مندوب ${st.HOLD.comm} ج)</div><div style="display:flex;flex-direction:column;gap:8px;">${listHtml}</div></div>`;
   }).join('');
 }
 
@@ -1537,13 +1712,15 @@ function renderProfits() {
   if (!isSuperRole(getActiveAdminRole())) return;
   const zones = getZonesMap();
   const dateVal = document.getElementById('profit-date-filter')?.value || '';
-  const rows = DB.shipments.filter(s => ['DLV','RTO','REJ','STL'].includes(s.status) && (!dateVal || (s.createdAt || '') === dateVal));
+  const rows = DB.shipments.filter(s => ['DLV','RTO','REJ','CNL','HOLD','STL'].includes(s.status) && (!dateVal || (s.createdAt || '') === dateVal));
   let totalFees = 0, totalComm = 0, totalNet = 0;
   const html = rows.map(s => {
-    const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
-    const isDlv = s.status === 'DLV' || s.status === 'STL';
-    const fee = isDlv ? z.fee : (s.status === 'REJ' && s.shippingPaid ? z.fee : (Number(z.rto) || 0) + (Number(z.cRto) || 0));
-    const comm = isDlv ? z.cDlv : z.cRto; const net = isDlv ? (fee - comm) : (Number(z.rto) || 0);
+    const z = normalizeZoneCfg(zones[s.zone]);
+    const stKey = (s.status === 'STL') ? 'DLV' : (s.status === 'REJ' ? 'RTO' : s.status);
+    const stCfg = z.statuses[stKey] || { fee: 0, comm: 0 };
+    const fee = (s.status === 'REJ' && s.shippingPaid) ? z.statuses.DLV.fee : stCfg.fee;
+    const comm = stCfg.comm;
+    const net = fee - comm;
     totalFees += fee; totalComm += comm; totalNet += net;
     return `<tr><td>${s.id}</td><td>${s.createdAt || '-'}</td><td>${s.zone}${s.area ? ' — ' + s.area : ''}</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td><td>${fee} ج</td><td>${comm} ج</td><td><strong style="color:${net>=0?'var(--success)':'var(--danger)'};">${net} ج</strong></td></tr>`;
   }).join('');
@@ -1851,7 +2028,7 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
   async function pullCloudState() {
     const { data, error } = await sb.from("app_state").select("data").eq("id", "1").maybeSingle();
     if (!error && data?.data) {
-      window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, seq: 0 }, data.data);
+      window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, zoneOverrides: {}, seq: 0 }, data.data);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
       renderAll(); renderExpenses();
     }
