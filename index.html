@@ -1,3 +1,5 @@
+index.html
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -166,13 +168,8 @@
       flex-direction: column;
       gap: 5px;
     }
-    .sidebar-logout-btn {
-      color: #fca5a5 !important;
-    }
-    .sidebar-logout-btn:hover {
-      background: rgba(220, 38, 38, 0.16) !important;
-      color: #fee2e2 !important;
-    }
+    .sidebar-logout-btn { color: #fca5a5 !important; }
+    .sidebar-logout-btn:hover { background: rgba(220, 38, 38, 0.16) !important; color: #fee2e2 !important; }
     .sidebar-backdrop {
       display: none;
       position: fixed;
@@ -207,28 +204,15 @@
     }
 
     body.sidebar-collapsed nav.sidebar {
-      width: 0;
-      min-width: 0;
-      padding: 0;
-      border-left-width: 0;
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
+      width: 0; min-width: 0; padding: 0; border-left-width: 0; opacity: 0; pointer-events: none; overflow: hidden;
     }
 
     @media (max-width: 900px) {
       nav.sidebar {
-        position: fixed;
-        right: 0;
-        top: 68px;
-        height: calc(100vh - 68px);
-        transform: translateX(0);
+        position: fixed; right: 0; top: 68px; height: calc(100vh - 68px); transform: translateX(0);
       }
       body.sidebar-collapsed nav.sidebar {
-        width: var(--sidebar-w);
-        padding: 14px 10px;
-        opacity: 1;
-        transform: translateX(100%);
+        width: var(--sidebar-w); padding: 14px 10px; opacity: 1; transform: translateX(100%);
       }
     }
 
@@ -236,9 +220,7 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    body[data-page] {
-      background-position: center; background-size: cover; background-repeat: no-repeat; background-attachment: fixed;
-    }
+    body[data-page] { background-position: center; background-size: cover; background-repeat: no-repeat; background-attachment: fixed; }
     body[data-page="overview"] { background-image: var(--page-overlay), url("./hero-banner.jpg"); }
     body[data-page="shipments"], body[data-page="entry"] { background-image: var(--page-overlay), url("./shipments.jpg"); }
     body[data-page="merchants"] { background-image: var(--page-overlay), url("./merchant-settlements.jpg"); }
@@ -253,17 +235,11 @@
     body[data-page="audit"], body[data-page="activity-log"] { background-image: var(--page-overlay), url("./activity-log.jpg"); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi {
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 15px;
-    }
+    .kpi { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
     .kpi .val { font-size: 22px; font-weight: 800; margin-top: 6px; }
 
-    .card {
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px;
-    }
+    .card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
     .card h2 { font-size: 15px; margin-bottom: 12px; }
     .card-head-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .card-head-row h2 { margin-bottom: 0; }
@@ -274,17 +250,10 @@
     .field-box label { font-size: 12px; font-weight: 700; color: var(--primary-2); }
     .card, .card * { min-width: 0; }
     .form-submit-btn { padding: 10px 14px; white-space: nowrap; }
-    input, select {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      font-size: 13px; background: #fff; color: var(--text); width: 100%;
-    }
+    input, select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: #fff; color: var(--text); width: 100%; }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-    .btn {
-      border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      text-decoration: none;
-    }
+    .btn { border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-dark { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -307,15 +276,9 @@
     .st-REJ { background: #ffe4e6; color: #9f1239; }
     .st-STL { background: #0f172a; color: #fff; }
 
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 500;
-      align-items: center; justify-content: center; padding: 14px;
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 500; align-items: center; justify-content: center; padding: 14px; }
     .sheet { background: #fff; width: 100%; max-width: 520px; border-radius: 18px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; }
-    .sheet-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; border-bottom: 1px solid var(--border); background: #f8fafc;
-    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); background: #f8fafc; }
     .sheet-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 
     #print-waybill-area { display: none; }
@@ -331,11 +294,7 @@
       #print-waybill-area { display: block; position: fixed; inset: 0; padding: 20px; background: #fff; }
     }
 
-    #toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 10px;
-      font-size: 12px; display: none; z-index: 999;
-    }
+    #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 12px; display: none; z-index: 999; }
   </style>
 </head>
 <body data-page="overview">
@@ -958,6 +917,51 @@
   </div>
 </div>
 
+<div id="user-edit-modal" class="modal-backdrop" onclick="if(event.target===this) closeUserEditModal()">
+  <div class="sheet" style="max-width:460px;">
+    <div class="sheet-head">
+      <h3>✏️ تعديل بيانات المستخدم</h3>
+      <button type="button" class="btn btn-outline" onclick="closeUserEditModal()">✕</button>
+    </div>
+    <form class="sheet-body" onsubmit="saveUserEditModal(event)">
+      <input type="hidden" id="edit-user-uid">
+      <div class="form-group">
+        <label for="edit-user-username">اسم المستخدم</label>
+        <input type="text" id="edit-user-username" required>
+      </div>
+      <div class="form-group">
+        <label for="edit-user-phone">رقم الهاتف</label>
+        <input type="text" id="edit-user-phone" placeholder="010xxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label for="edit-user-role">الدور</label>
+        <select id="edit-user-role">
+          <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="OPERATOR">OPERATOR</option>
+          <option value="COURIER">COURIER</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-user-active">الحالة</label>
+        <select id="edit-user-active">
+          <option value="true">نشط</option>
+          <option value="false">موقوف</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-user-courier-id">رقم المندوب</label>
+        <input type="text" id="edit-user-courier-id" placeholder="اختياري">
+      </div>
+      <div class="form-group">
+        <label for="edit-user-password">كلمة مرور جديدة (اختياري)</label>
+        <input type="password" id="edit-user-password" placeholder="اتركه فارغاً لعدم التغيير">
+      </div>
+      <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+    </form>
+  </div>
+</div>
+
 <div id="action-confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeActionConfirmModal()">
   <div class="sheet" style="max-width:440px;">
     <div class="sheet-head">
@@ -1339,9 +1343,7 @@ function deleteVaultEntry(id) {
   openActionConfirmModal(`حركة خزنة (${entry.id}) — ${entry.label} (${Number(entry.amount || 0).toLocaleString()} ج)`, () => {
     DB.vaultLedger = (DB.vaultLedger || []).filter(v => v.id !== id);
     recordAdminAudit('حذف حركة خزنة', `${entry.id} — ${entry.label}`);
-    saveDB();
-    renderAll();
-    toast('تم حذف حركة الخزنة');
+    saveDB(); renderAll(); toast('تم حذف حركة الخزنة');
   });
 }
 function deleteMerchantPayoutEntry(id) {
@@ -1351,9 +1353,7 @@ function deleteMerchantPayoutEntry(id) {
     DB.merchantPayouts = (DB.merchantPayouts || []).filter(p => p.id !== id);
     addVaultEntry('IN', `استرداد دفعة تاجر محذوفة (${pay.id})`, Number(pay.amount) || 0);
     recordAdminAudit('حذف دفعة تاجر', `${pay.id} — ${pay.merchantName}`);
-    saveDB();
-    renderAll();
-    toast('تم حذف الدفعة واسترداد أثرها');
+    saveDB(); renderAll(); toast('تم حذف الدفعة واسترداد أثرها');
   });
 }
 function deleteSettlementEntry(id) {
@@ -1362,9 +1362,7 @@ function deleteSettlementEntry(id) {
   openActionConfirmModal(`تسوية مندوب (${stl.id}) — ${stl.courierName} (${Number(stl.cash || 0).toLocaleString()} ج)`, () => {
     DB.settlements = (DB.settlements || []).filter(h => h.id !== id);
     recordAdminAudit('حذف تسوية مندوب', `${stl.id} — ${stl.courierName}`);
-    saveDB();
-    renderAll();
-    toast('تم حذف حركة التسوية');
+    saveDB(); renderAll(); toast('تم حذف حركة التسوية');
   });
 }
 function getMerchantAdvancesInfo(merchantId) {
@@ -1895,22 +1893,155 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
 })();
 
 const EDGE_FN_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co/functions/v1/admin-manage-user";
+let USERS_CACHE = [];
+
 function getSabqSupabaseClient() { return window.SB_CLIENT || window.sabqSupabase || null; }
+
 async function callAdminManageUser(payload) {
-  const client = getSabqSupabaseClient(); const { data: sessionData } = await client.auth.getSession(); const token = sessionData?.session?.access_token;
-  const res = await fetch(EDGE_FN_URL, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "apikey": "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK" }, body: JSON.stringify(payload) });
-  const json = await res.json(); if (!res.ok) throw new Error(json?.error || "فشل تنفيذ العملية."); return json;
+  const client = getSabqSupabaseClient();
+  const { data: sessionData } = await client.auth.getSession();
+  const token = sessionData?.session?.access_token;
+  if (!token) throw new Error("انتهت الجلسة، سجل دخولك من جديد.");
+  const res = await fetch(EDGE_FN_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+      "apikey": "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK"
+    },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json?.error || "فشل تنفيذ العملية.");
+  return json;
 }
-async function loadUsersTable() {
-  const container = document.getElementById("users-list"); const client = getSabqSupabaseClient(); if (!container || !client) return;
-  const { data } = await client.from("profiles").select("user_id, username, phone, role, active, courier_id, created_at").order("created_at", { ascending: false });
-  container.innerHTML = `<table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;"><thead><tr><th>المستخدم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>رقم المندوب</th><th>حفظ</th></tr></thead><tbody>${(data || []).map(u => `<tr data-uid="${u.user_id}"><td>${u.username || u.user_id}</td><td>${u.phone || "-"}</td><td><select class="role-select"><option value="SUPER_ADMIN" ${u.role==="SUPER_ADMIN"?"selected":""}>SUPER_ADMIN</option><option value="ADMIN" ${u.role==="ADMIN"?"selected":""}>ADMIN</option><option value="OPERATOR" ${u.role==="OPERATOR"?"selected":""}>OPERATOR</option><option value="COURIER" ${u.role==="COURIER"?"selected":""}>COURIER</option></select></td><td><select class="active-select"><option value="true" ${u.active?"selected":""}>نشط</option><option value="false" ${!u.active?"selected":""}>موقوف</option></select></td><td>${u.courier_id || "-"}</td><td><button type="button" class="save-user-btn btn btn-primary">تحديث</button></td></tr>`).join("")}</tbody></table>`;
-  container.querySelectorAll(".save-user-btn").forEach(btn => btn.addEventListener("click", async () => {
-    const tr = btn.closest("tr");
-    await callAdminManageUser({ action: "update", user_id: tr.dataset.uid, role: tr.querySelector(".role-select").value, active: tr.querySelector(".active-select").value === "true" });
+
+function closeUserEditModal() {
+  const modal = document.getElementById("user-edit-modal");
+  if (modal) modal.style.display = "none";
+}
+
+function openUserEditModal(uid) {
+  const u = USERS_CACHE.find(x => x.user_id === uid);
+  if (!u) return;
+  document.getElementById("edit-user-uid").value = u.user_id;
+  document.getElementById("edit-user-username").value = u.username || "";
+  document.getElementById("edit-user-phone").value = u.phone || "";
+  document.getElementById("edit-user-role").value = u.role || "ADMIN";
+  document.getElementById("edit-user-active").value = String(u.active !== false);
+  document.getElementById("edit-user-courier-id").value = u.courier_id || "";
+  document.getElementById("edit-user-password").value = "";
+  document.getElementById("user-edit-modal").style.display = "flex";
+}
+
+async function saveUserEditModal(e) {
+  e.preventDefault();
+  try {
+    const uid = document.getElementById("edit-user-uid").value;
+    const payload = {
+      action: "update",
+      user_id: uid,
+      username: document.getElementById("edit-user-username").value.trim(),
+      phone: document.getElementById("edit-user-phone").value.trim(),
+      role: document.getElementById("edit-user-role").value,
+      active: document.getElementById("edit-user-active").value === "true",
+      courier_id: document.getElementById("edit-user-courier-id").value.trim()
+    };
+    const newPass = document.getElementById("edit-user-password").value;
+    if (newPass) payload.password = newPass;
+
+    await callAdminManageUser(payload);
+    closeUserEditModal();
     await loadUsersTable();
-  }));
+    toast("تم تعديل بيانات المستخدم");
+  } catch (err) {
+    toast(err?.message || "فشل تعديل المستخدم");
+  }
 }
+
+async function deleteUserAccount(uid) {
+  const u = USERS_CACHE.find(x => x.user_id === uid);
+  const label = u ? `${u.username || u.user_id} (${u.phone || "-"})` : uid;
+  openActionConfirmModal(`حذف حساب المستخدم: ${label}`, async () => {
+    try {
+      await callAdminManageUser({ action: "delete", user_id: uid });
+      await loadUsersTable();
+      toast("تم حذف المستخدم");
+    } catch (err) {
+      toast(err?.message || "فشل حذف المستخدم");
+    }
+  });
+}
+
+async function loadUsersTable() {
+  const container = document.getElementById("users-list");
+  const client = getSabqSupabaseClient();
+  if (!container || !client) return;
+  const { data, error } = await client
+    .from("profiles")
+    .select("user_id, username, phone, role, active, courier_id, created_at")
+    .order("created_at", { ascending: false });
+  if (error) {
+    container.innerHTML = `<div style="color:var(--danger);font-size:13px;">تعذر تحميل المستخدمين: ${error.message}</div>`;
+    return;
+  }
+  USERS_CACHE = data || [];
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>المستخدم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>رقم المندوب</th><th>إجراءات</th></tr>
+        </thead>
+        <tbody>
+          ${USERS_CACHE.map(u => `
+            <tr data-uid="${u.user_id}">
+              <td>${u.username || u.user_id}</td>
+              <td>${u.phone || "-"}</td>
+              <td>
+                <select class="role-select">
+                  <option value="SUPER_ADMIN" ${u.role==="SUPER_ADMIN"?"selected":""}>SUPER_ADMIN</option>
+                  <option value="ADMIN" ${u.role==="ADMIN"?"selected":""}>ADMIN</option>
+                  <option value="OPERATOR" ${u.role==="OPERATOR"?"selected":""}>OPERATOR</option>
+                  <option value="COURIER" ${u.role==="COURIER"?"selected":""}>COURIER</option>
+                </select>
+              </td>
+              <td>
+                <select class="active-select">
+                  <option value="true" ${u.active?"selected":""}>نشط</option>
+                  <option value="false" ${!u.active?"selected":""}>موقوف</option>
+                </select>
+              </td>
+              <td>${u.courier_id || "-"}</td>
+              <td class="actions-cell">
+                <button type="button" class="save-user-btn btn btn-primary">تحديث</button>
+                <button type="button" class="btn btn-outline" onclick="openUserEditModal('${u.user_id}')">تعديل</button>
+                <button type="button" class="btn btn-danger" onclick="deleteUserAccount('${u.user_id}')">حذف</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  container.querySelectorAll(".save-user-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      try {
+        const tr = btn.closest("tr");
+        await callAdminManageUser({
+          action: "update",
+          user_id: tr.dataset.uid,
+          role: tr.querySelector(".role-select").value,
+          active: tr.querySelector(".active-select").value === "true"
+        });
+        await loadUsersTable();
+        toast("تم التحديث");
+      } catch (err) {
+        toast(err?.message || "فشل التحديث");
+      }
+    });
+  });
+}
+
 document.getElementById("create-user-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
@@ -1936,6 +2067,7 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
     toast(err?.message || "فشل إنشاء المستخدم");
   }
 });
+
 function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
 function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); if (window.innerWidth <= 900) setSidebarCollapsed(true); }
 async function initSuperAdminUsersTab() { const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient(); if (!tabBtn || !client) return; const { data: userData } = await client.auth.getUser(); const uid = userData?.user?.id; if (!uid) return; const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle(); tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "flex" : "none"; }
