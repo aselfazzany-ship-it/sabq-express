@@ -3,7 +3,7 @@
   "short_name": "مندوب سبق",
   "id": "/sabq-express/sabq-express-courier-app.html",
   "start_url": "/sabq-express/sabq-express-courier-app.html",
-  "scope": "/sabq-express/",
+  "scope": "/sabq-express/sabq-express-courier-app.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#111827",
