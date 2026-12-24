@@ -1,4 +1,4 @@
-index-v2.html
+sabq-express-admin-v2.html
 100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -2051,7 +2051,7 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error || !data.user) { toast("بيانات الدخول غير صحيحة أو الحساب موقوف"); return; }
     const prof = await fetchProfile(data.user.id); if (!prof) { await sb.auth.signOut(); return; }
-    if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
+    if (prof.role === "COURIER") { toast("هذا الحساب خاص بتطبيق المندوب"); return; }
     cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username); document.getElementById("admin-pass-input").value = "";
     enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
   };
@@ -2062,7 +2062,7 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
   sb.auth.getSession().then(async ({ data }) => {
     if (data?.session?.user) {
       const prof = await fetchProfile(data.session.user.id); if (!prof) return;
-      if (prof.role === "COURIER") { window.location.replace(COURIER_APP_URL); return; }
+      if (prof.role === "COURIER") { toast("هذا الحساب خاص بتطبيق المندوب"); return; }
       cloudProfile = prof; sessionStorage.setItem(ADMIN_SESSION_KEY, prof.username);
       enterAdminShell(prof.username); await pullCloudState(); subscribeRealtime(); if (typeof initSuperAdminUsersTab === "function") await initSuperAdminUsersTab();
     }
@@ -2272,7 +2272,6 @@ function setPageBackground(pageKey) {
 }
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.body.dataset.page) setPageBackground("overview");
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sabq-express/sw.js").catch(() => {});
 });
 </script>
 </body>
