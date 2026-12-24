@@ -2275,6 +2275,14 @@ function setPageBackground(pageKey) {
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.body.dataset.page) setPageBackground("overview");
 });
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sabq-express/sw.js', {
+        scope: '/sabq-express/'
+      });
+    });
+  }
 </script>
 </body>
 </html>
