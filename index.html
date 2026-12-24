@@ -27,6 +27,7 @@
       --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
+      --sidebar-w: 268px;
       --page-overlay: linear-gradient(rgba(15, 23, 42, 0.36), rgba(15, 23, 42, 0.52));
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
@@ -85,24 +86,138 @@
     .admin-auth-wrap.hidden { display: none; }
 
     header {
-      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); color: #fff; padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(8px); color: #fff; padding: 12px 18px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      position: sticky; top: 0; z-index: 100;
+      position: sticky; top: 0; z-index: 220; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
+    .header-left { display: flex; align-items: center; gap: 10px; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    nav {
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border); padding: 0 20px;
-      display: flex; gap: 6px; overflow-x: auto;
-    }
-    .tab-btn {
-      border: none; background: transparent; padding: 13px 16px; font-size: 13px;
-      font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
-      white-space: nowrap;
-    }
-    .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); }
 
-    main { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
+    .smart-tap-btn {
+      background: rgba(249, 115, 22, 0.16);
+      color: #ffedd5;
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .smart-tap-btn:hover { background: var(--accent); color: #fff; }
+    .smart-tap-btn:active { transform: scale(0.97); }
+
+    .refresh-corner-btn {
+      background: #fff7ed;
+      color: var(--accent-2);
+      border: 1px solid #fdba74;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .workspace-layout {
+      display: flex;
+      min-height: calc(100vh - 68px);
+      position: relative;
+    }
+
+    nav.sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: sticky;
+      top: 68px;
+      height: calc(100vh - 68px);
+      overflow-y: auto;
+      z-index: 200;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 4px;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 68px 0 0 0;
+      background: rgba(2, 6, 23, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 190;
+    }
+    .sidebar-backdrop.active { display: block; }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      border-radius: 11px;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(249, 115, 22, 0.28), rgba(234, 88, 12, 0.12));
+      border-color: rgba(251, 146, 60, 0.45);
+    }
+
+    body.sidebar-collapsed nav.sidebar {
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      border-left-width: 0;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      nav.sidebar {
+        position: fixed;
+        right: 0;
+        top: 68px;
+        height: calc(100vh - 68px);
+        transform: translateX(0);
+      }
+      body.sidebar-collapsed nav.sidebar {
+        width: var(--sidebar-w);
+        padding: 14px 10px;
+        opacity: 1;
+        transform: translateX(100%);
+      }
+    }
+
+    main { flex: 1; min-width: 0; max-width: 1280px; margin: 20px auto; padding: 0 18px 40px; width: 100%; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
@@ -115,9 +230,7 @@
     body[data-page="partners"], body[data-page="couriers"] { background-image: var(--page-overlay), url("./merchants-couriers.jpg"); }
     body[data-page="courier-settlements"], body[data-page="courier-settlement"] { background-image: var(--page-overlay), url("./courier-settlements.jpg"); }
     body[data-page="merchant-settlements"], body[data-page="merchant-settlement"] { background-image: var(--page-overlay), url("./merchant-settlements.jpg"); }
-    body[data-page="returns"] {
-  background-image: var(--page-overlay), url("./returns.jpg");
-}
+    body[data-page="returns"] { background-image: var(--page-overlay), url("./returns.jpg"); }
     body[data-page="vault"], body[data-page="treasury"] { background-image: var(--page-overlay), url("./vault.jpg"); }
     body[data-page="zones"], body[data-page="areas"] { background-image: var(--page-overlay), url("./regions.jpg"); }
     body[data-page="profits"] { background-image: var(--page-overlay), url("./profits.jpg"); }
@@ -126,14 +239,14 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi {
-      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
       border: 1px solid var(--border); border-radius: 14px; padding: 15px;
     }
     .kpi .lbl { font-size: 12px; color: var(--muted); }
     .kpi .val { font-size: 22px; font-weight: 800; margin-top: 6px; }
 
     .card {
-      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
       border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px;
     }
     .card h2 { font-size: 15px; margin-bottom: 12px; }
@@ -259,7 +372,11 @@
 
 <div id="admin-shell" class="admin-shell">
   <header>
-    <div style="display:flex;align-items:center;gap:10px;">
+    <div class="header-left">
+      <button type="button" id="smart-tap-toggle" class="smart-tap-btn" title="Smart Tap لإظهار أو إخفاء القائمة (Alt + M)" onclick="toggleSidebarSmartTap()">
+        <span>☰</span>
+        <span id="smart-tap-lbl">القائمة</span>
+      </button>
       <div class="logo"><img src="./logo.png?v=5" alt="سبق إكسبريس" onerror="this.remove();this.parentElement.textContent='س';"></div>
       <div>
         <div style="font-size:15px;font-weight:800;">لوحة الإدارة والإدخال</div>
@@ -267,6 +384,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="refresh-corner-btn" id="nav-refresh-btn" title="تنشيط الصفحة وإعادة تحميل البيانات" onclick="refreshAdminPortal(this)">🔄 تنشيط</button>
       <a class="btn btn-primary" href="sabq-express-courier-app.html" target="_blank" rel="noopener">🛵 فتح تطبيق المندوب</a>
       <button type="button" class="btn btn-outline" onclick="exportJSON()">📤 تصدير JSON</button>
       <label class="btn btn-outline" style="cursor:pointer;">
@@ -277,467 +395,474 @@
     </div>
   </header>
 
-  <nav>
-    <button type="button" class="tab-btn active" data-page="overview" onclick="switchTab('overview', this)">📊 النظرة العامة</button>
-    <button type="button" class="tab-btn" data-page="shipments" onclick="switchTab('shipments', this)">📦 الشحنات والإدخال</button>
-    <button type="button" class="tab-btn" data-page="merchants" onclick="switchTab('merchants', this)">🏪 حسابات التجار</button>
-    <button type="button" class="tab-btn" data-page="partners" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
-    <button type="button" class="tab-btn" data-page="courier-settlements" onclick="switchTab('courier-settlements', this)">🛵 تسوية المناديب</button>
-    <button type="button" class="tab-btn" data-page="merchant-settlements" onclick="switchTab('merchant-settlements', this)">🏪 تسوية التجار</button>
-    <button type="button" class="tab-btn" data-page="returns" onclick="switchTab('returns', this)">↩️ المرتجعات</button>
-    <button type="button" class="tab-btn" data-page="vault" onclick="switchTab('vault', this)">🏦 الخزنة</button>
-    <button type="button" class="tab-btn" data-page="zones" onclick="switchTab('zones', this)">🗺️ المناطق</button>
-    <button type="button" id="nav-profits-btn" class="tab-btn" data-page="profits" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
-    <button type="button" class="tab-btn" data-page="expenses" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
-    <button type="button" id="nav-audit-btn" class="tab-btn" data-page="audit" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
-    <button type="button" class="tab-btn" id="nav-refresh-btn" title="تنشيط الصفحة وإعادة تحميل البيانات" onclick="refreshAdminPortal(this)" style="margin-right:auto;color:var(--accent-2);">🔄 تنشيط</button>
-    <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
-  </nav>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="setSidebarCollapsed(true)"></div>
 
-  <main>
-    <section id="pane-overview" class="tab-pane active">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">إجمالي الشحنات</div><div class="val" id="k-total">0</div></div>
-        <div class="kpi"><div class="lbl">مع المندوب / مؤجل</div><div class="val" id="k-active" style="color:var(--warning);">0</div></div>
-        <div class="kpi"><div class="lbl">تم التسليم</div><div class="val" id="k-dlv" style="color:var(--success);">0</div></div>
-        <div class="kpi"><div class="lbl">المرتجعات / الرفض</div><div class="val" id="k-returns" style="color:var(--danger);">0</div></div>
-        <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="k-vault" style="color:var(--accent-2);">0 ج</div></div>
-        <div class="kpi"><div class="lbl">مستحقات التجار (غير مسواة)</div><div class="val" id="k-merch-due" style="color:var(--primary);">0 ج</div></div>
+  <div class="workspace-layout">
+    <nav class="sidebar" id="admin-sidebar" aria-label="قائمة لوحة الإدارة">
+      <div class="sidebar-head">
+        <span>أقسام النظام</span>
+        <span style="color:#fb923c;">Alt+M</span>
       </div>
-      <div class="card">
-        <h2>آخر الشحنات</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>التاجر</th><th>المندوب</th><th>COD</th><th>الحالة</th><th>طباعة</th></tr>
-            </thead>
-            <tbody id="overview-tbody"></tbody>
-          </table>
+      <button type="button" class="tab-btn active" data-page="overview" onclick="switchTab('overview', this)">📊 النظرة العامة</button>
+      <button type="button" class="tab-btn" data-page="partners" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
+      <button type="button" class="tab-btn" data-page="shipments" onclick="switchTab('shipments', this)">📦 الشحنات والإدخال</button>
+      <button type="button" class="tab-btn" data-page="merchants" onclick="switchTab('merchants', this)">🏪 حسابات التجار</button>
+      <button type="button" class="tab-btn" data-page="returns" onclick="switchTab('returns', this)">↩️ المرتجعات</button>
+      <button type="button" class="tab-btn" data-page="courier-settlements" onclick="switchTab('courier-settlements', this)">🛵 تسوية المناديب</button>
+      <button type="button" class="tab-btn" data-page="merchant-settlements" onclick="switchTab('merchant-settlements', this)">🏪 تسوية التجار</button>
+      <button type="button" class="tab-btn" data-page="vault" onclick="switchTab('vault', this)">🏦 الخزنة</button>
+      <button type="button" class="tab-btn" data-page="zones" onclick="switchTab('zones', this)">🗺️ المناطق</button>
+      <button type="button" class="tab-btn" data-page="expenses" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
+      <button type="button" id="nav-audit-btn" class="tab-btn" data-page="audit" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
+      <button type="button" id="nav-profits-btn" class="tab-btn" data-page="profits" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
+      <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
+    </nav>
+
+    <main>
+      <section id="pane-overview" class="tab-pane active">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">إجمالي الشحنات</div><div class="val" id="k-total">0</div></div>
+          <div class="kpi"><div class="lbl">مع المندوب / مؤجل</div><div class="val" id="k-active" style="color:var(--warning);">0</div></div>
+          <div class="kpi"><div class="lbl">تم التسليم</div><div class="val" id="k-dlv" style="color:var(--success);">0</div></div>
+          <div class="kpi"><div class="lbl">المرتجعات / الرفض</div><div class="val" id="k-returns" style="color:var(--danger);">0</div></div>
+          <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="k-vault" style="color:var(--accent-2);">0 ج</div></div>
+          <div class="kpi"><div class="lbl">مستحقات التجار (غير مسواة)</div><div class="val" id="k-merch-due" style="color:var(--primary);">0 ج</div></div>
         </div>
-      </div>
-    </section>
-
-    <section id="pane-shipments" class="tab-pane">
-      <div class="card">
-        <h2>إضافة شحنة جديدة</h2>
-        <form class="grid-form" onsubmit="addShipment(event)">
-          <select id="sh-merchant" required></select>
-          <select id="sh-courier"><option value="">غير مسند (NEW)</option></select>
-          <select id="sh-zone" onchange="populateAreaOptions('sh-zone','sh-area')"></select>
-          <select id="sh-area"><option value="">اختر المنطقة الفرعية (اختياري)</option></select>
-          <select id="sh-type">
-            <option value="NORMAL">عادي</option>
-            <option value="SWAP">استبدال</option>
-          </select>
-          <input type="text" id="sh-customer" placeholder="اسم العميل" required>
-          <input type="text" id="sh-phone" placeholder="هاتف العميل" required>
-          <input type="text" id="sh-address" placeholder="العنوان التفصيلي" required>
-          <input type="number" id="sh-cod" placeholder="قيمة COD" min="0" required>
-          <input type="text" id="sh-bag" placeholder="كود الكيس (اختياري)">
-          <button type="submit" class="btn btn-primary">+ إضافة شحنة</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>إدارة الشحنات</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>المندوب</th><th>الحالة</th><th>إجراء</th></tr>
-            </thead>
-            <tbody id="shipments-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="pane-merchants" class="tab-pane">
-      <div class="card">
-        <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
-          <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
-        </div>
-        <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
-          <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
-          <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
-            <option value="PARTIAL">دفعة جزئية</option>
-            <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
-          </select>
-          <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>شحنات التاجر المحدد</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>رسوم الشحن / خصم المرتجع</th><th>صافي التاجر</th><th>الحالة</th></tr>
-            </thead>
-            <tbody id="m-acc-shipments-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>سجل الدفعات والسلف للتاجر</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>رقم العملية</th><th>التاريخ</th><th>التاجر</th><th>المبلغ المصروف</th><th>ملاحظة</th></tr>
-            </thead>
-            <tbody id="m-acc-payouts-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="pane-partners" class="tab-pane">
-      <div class="grid-form partners-grid">
         <div class="card">
-          <h2>إضافة تاجر</h2>
-          <form class="grid-form" style="grid-template-columns: repeat(2, minmax(140px, 1fr)) auto;" onsubmit="addPartner('merchants', event)">
-            <div class="field-box">
-              <label for="m-name">اسم التاجر / البراند</label>
-              <input type="text" id="m-name" placeholder="اسم التاجر / البراند" required>
-            </div>
-            <div class="field-box">
-              <label for="m-phone">رقم الهاتف</label>
-              <input type="text" id="m-phone" placeholder="رقم الهاتف" required>
-            </div>
-            <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة تاجر</button>
+          <h2>آخر الشحنات</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>التاجر</th><th>المندوب</th><th>COD</th><th>الحالة</th><th>طباعة</th></tr>
+              </thead>
+              <tbody id="overview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-shipments" class="tab-pane">
+        <div class="card">
+          <h2>إضافة شحنة جديدة</h2>
+          <form class="grid-form" onsubmit="addShipment(event)">
+            <select id="sh-merchant" required></select>
+            <select id="sh-courier"><option value="">غير مسند (NEW)</option></select>
+            <select id="sh-zone" onchange="populateAreaOptions('sh-zone','sh-area')"></select>
+            <select id="sh-area"><option value="">اختر المنطقة الفرعية (اختياري)</option></select>
+            <select id="sh-type">
+              <option value="NORMAL">عادي</option>
+              <option value="SWAP">استبدال</option>
+            </select>
+            <input type="text" id="sh-customer" placeholder="اسم العميل" required>
+            <input type="text" id="sh-phone" placeholder="هاتف العميل" required>
+            <input type="text" id="sh-address" placeholder="العنوان التفصيلي" required>
+            <input type="number" id="sh-cod" placeholder="قيمة COD" min="0" required>
+            <input type="text" id="sh-bag" placeholder="كود الكيس (اختياري)">
+            <button type="submit" class="btn btn-primary">+ إضافة شحنة</button>
           </form>
-          <div class="table-wrap" style="margin-top:12px;">
-            <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف</th><th>إجراء</th></tr></thead><tbody id="merchants-tbody"></tbody></table>
+        </div>
+
+        <div class="card">
+          <h2>إدارة الشحنات</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>المندوب</th><th>الحالة</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="shipments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-merchants" class="tab-pane">
+        <div class="card">
+          <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+            <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+          </div>
+          <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
+            <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
+            <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
+              <option value="PARTIAL">دفعة جزئية</option>
+              <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
+            </select>
+            <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>شحنات التاجر المحدد</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>رسوم الشحن / خصم المرتجع</th><th>صافي التاجر</th><th>الحالة</th></tr>
+              </thead>
+              <tbody id="m-acc-shipments-tbody"></tbody>
+            </table>
           </div>
         </div>
 
         <div class="card">
-          <h2>إضافة مندوب</h2>
-          <form class="grid-form" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));" onsubmit="addPartner('couriers', event)">
-            <div class="field-box">
-              <label for="c-name">اسم المندوب</label>
-              <input type="text" id="c-name" placeholder="اسم المندوب" required>
+          <h2>سجل الدفعات والسلف للتاجر</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>رقم العملية</th><th>التاريخ</th><th>التاجر</th><th>المبلغ المصروف</th><th>ملاحظة</th></tr>
+              </thead>
+              <tbody id="m-acc-payouts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-partners" class="tab-pane">
+        <div class="grid-form partners-grid">
+          <div class="card">
+            <h2>إضافة تاجر</h2>
+            <form class="grid-form" style="grid-template-columns: repeat(2, minmax(140px, 1fr)) auto;" onsubmit="addPartner('merchants', event)">
+              <div class="field-box">
+                <label for="m-name">اسم التاجر / البراند</label>
+                <input type="text" id="m-name" placeholder="اسم التاجر / البراند" required>
+              </div>
+              <div class="field-box">
+                <label for="m-phone">رقم الهاتف</label>
+                <input type="text" id="m-phone" placeholder="رقم الهاتف" required>
+              </div>
+              <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة تاجر</button>
+            </form>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف</th><th>إجراء</th></tr></thead><tbody id="merchants-tbody"></tbody></table>
             </div>
-            <div class="field-box">
-              <label for="c-phone">رقم الهاتف (اليوزر)</label>
-              <input type="text" id="c-phone" placeholder="رقم الهاتف" required>
+          </div>
+
+          <div class="card">
+            <h2>إضافة مندوب</h2>
+            <form class="grid-form" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));" onsubmit="addPartner('couriers', event)">
+              <div class="field-box">
+                <label for="c-name">اسم المندوب</label>
+                <input type="text" id="c-name" placeholder="اسم المندوب" required>
+              </div>
+              <div class="field-box">
+                <label for="c-phone">رقم الهاتف (اليوزر)</label>
+                <input type="text" id="c-phone" placeholder="رقم الهاتف" required>
+              </div>
+              <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة مندوب</button>
+            </form>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف (اليوزر)</th><th>كلمة المرور</th><th>إجراء</th></tr></thead><tbody id="couriers-tbody"></tbody></table>
             </div>
-            <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة مندوب</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-courier-settlements" class="tab-pane">
+        <div class="card">
+          <h2>تسوية عهدة مندوب (ترحيل الكاش إلى الخزنة)</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select id="stl-courier" style="max-width:260px;" onchange="renderSettlements()"></select>
+            <button type="button" class="btn btn-success" onclick="settleCourier()">✅ تسوية الشحنات وإدخال الكاش للخزنة</button>
+          </div>
+          <div id="stl-summary" style="margin-top:14px;font-size:13px;color:var(--muted);"></div>
+        </div>
+        <div class="card">
+          <div class="card-head-row">
+            <h2>سجل التسويات السابقة (الأرشيف)</h2>
+            <button type="button" class="btn btn-outline" onclick="exportSettlementsCSV()">📄 تصدير سجل التسويات CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>رقم التسوية</th><th>التاريخ</th><th>المندوب</th><th>عدد الشحنات</th><th>الكاش الداخل للخزنة</th><th>عمولة المندوب</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="settlements-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-merchant-settlements" class="tab-pane">
+        <div class="card">
+          <div class="card-head-row">
+            <h2>🏪 تسوية مستحقات وسلف التجار</h2>
+            <button type="button" class="btn btn-outline" onclick="switchTab('merchants')">فتح كشف الحساب التفصيلي</button>
+          </div>
+          <p style="font-size:13px;color:var(--muted);">تُخصم المرتجعات غير المسواة من مستحقات التاجر تلقائياً، وتُسلّم شحنات الملغاة والمرتجعة عند إتمام التسوية النهائية.</p>
+          <div id="m-stl-gate-banner" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f8fafc;font-size:13px;"></div>
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="m-stl-confirm-btn" class="btn btn-dark" onclick="executeMerchantFinalSettlement()" disabled>✅ إتمام تسوية التاجر (صرف المستحقات + استلام المرتجع والملغى)</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+            <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+          </div>
+          <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
+            <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
+            <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
+              <option value="PARTIAL">دفعة جزئية</option>
+              <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
+            </select>
+            <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
           </form>
-          <div class="table-wrap" style="margin-top:12px;">
-            <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهاتف (اليوزر)</th><th>كلمة المرور</th><th>إجراء</th></tr></thead><tbody id="couriers-tbody"></tbody></table>
+        </div>
+        <div class="card">
+          <h2>📦 شحنات الملغاة والمرتجعة للتسليم للتاجر</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>الحالة</th><th>الخصم</th><th>ملاحظة</th></tr>
+              </thead>
+              <tbody id="m-stl-returns-tbody"></tbody>
+            </table>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="card">
+          <h2>سجل السلف المفتوحة والمسواة للتجار</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>رقم السلفة</th><th>التاريخ</th><th>قيمة السلفة</th><th>المسدد/المخصوم</th><th>المتبقي</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="m-acc-advances-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-    <section id="pane-courier-settlements" class="tab-pane">
-      <div class="card">
-        <h2>تسوية عهدة مندوب (ترحيل الكاش إلى الخزنة)</h2>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select id="stl-courier" style="max-width:260px;" onchange="renderSettlements()"></select>
-          <button type="button" class="btn btn-success" onclick="settleCourier()">✅ تسوية الشحنات وإدخال الكاش للخزنة</button>
+      <section id="pane-returns" class="tab-pane">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">عدد المرتجعات / الرفض</div><div class="val" id="ret-count" style="color:var(--danger);">0</div></div>
+          <div class="kpi"><div class="lbl">إجمالي الخصم على التجار</div><div class="val" id="ret-deduction-total" style="color:var(--danger);">0 ج</div></div>
+          <div class="kpi"><div class="lbl">بانتظار تسليمها للتاجر</div><div class="val" id="ret-pending-handover" style="color:var(--warning);">0</div></div>
         </div>
-        <div id="stl-summary" style="margin-top:14px;font-size:13px;color:var(--muted);"></div>
-      </div>
-      <div class="card">
-        <div class="card-head-row">
-          <h2>سجل التسويات السابقة (الأرشيف)</h2>
-          <button type="button" class="btn btn-outline" onclick="exportSettlementsCSV()">📄 تصدير سجل التسويات CSV</button>
+        <div class="card">
+          <div class="card-head-row">
+            <h2>↩️ خانة المرتجعات ورفض الاستلام</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="ret-merchant-filter" style="width:auto;min-width:200px;" onchange="renderReturnsTab()">
+                <option value="">كل التجار</option>
+              </select>
+              <select id="ret-handover-filter" style="width:auto;" onchange="renderReturnsTab()">
+                <option value="">الكل</option>
+                <option value="PENDING">غير مسلّمة للتاجر</option>
+                <option value="RETURNED">تم تسليمها للتاجر</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>البوليصة</th>
+                  <th>التاجر</th>
+                  <th>المندوب</th>
+                  <th>العميل</th>
+                  <th>المنطقة</th>
+                  <th>الحالة</th>
+                  <th>الخصم على التاجر</th>
+                  <th>تسليم للتاجر</th>
+                  <th>ملاحظة / سبب</th>
+                </tr>
+              </thead>
+              <tbody id="returns-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>رقم التسوية</th><th>التاريخ</th><th>المندوب</th><th>عدد الشحنات</th><th>الكاش الداخل للخزنة</th><th>عمولة المندوب</th><th>إجراء</th></tr>
-            </thead>
-            <tbody id="settlements-history-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="pane-merchant-settlements" class="tab-pane">
-      <div class="card">
-        <div class="card-head-row">
-          <h2>🏪 تسوية مستحقات وسلف التجار</h2>
-          <button type="button" class="btn btn-outline" onclick="switchTab('merchants', document.querySelectorAll('.tab-btn')[2])">فتح كشف الحساب التفصيلي</button>
+      <section id="pane-vault" class="tab-pane">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="vault-balance" style="color:var(--success);">0 ج</div></div>
+          <div class="kpi"><div class="lbl">رأس المال المودع</div><div class="val" id="vault-capital" style="color:var(--primary);">0 ج</div></div>
+          <div class="kpi"><div class="lbl">إجمالي منصرف للتجار / سلف / مصروفات</div><div class="val" id="vault-out" style="color:var(--danger);">0 ج</div></div>
         </div>
-        <p style="font-size:13px;color:var(--muted);">تُخصم المرتجعات غير المسواة من مستحقات التاجر تلقائياً، وتُسلّم شحنات الملغاة والمرتجعة عند إتمام التسوية النهائية.</p>
-        <div id="m-stl-gate-banner" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:#f8fafc;font-size:13px;"></div>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <button type="button" id="m-stl-confirm-btn" class="btn btn-dark" onclick="executeMerchantFinalSettlement()" disabled>✅ إتمام تسوية التاجر (صرف المستحقات + استلام المرتجع والملغى)</button>
+        <div class="card">
+          <h2>💼 إيداع رأس مال / رصيد افتتاحي في الخزنة</h2>
+          <form class="grid-form" onsubmit="addCapitalInjection(event)">
+            <input type="number" id="cap-amount" min="1" step="0.01" placeholder="قيمة رأس المال (مثال: 500000)" required>
+            <input type="text" id="cap-note" placeholder="ملاحظة (مثال: رأس مال تشغيلي للشركة)">
+            <button type="submit" class="btn btn-dark">+ إيداع رأس المال في الخزنة</button>
+          </form>
         </div>
-      </div>
-      <div class="card">
-        <h2>كشف حساب التاجر وتسوية مستحقاته</h2>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
-          <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+        <div class="card">
+          <h2>دفتر حركة الخزنة</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr>
+              </thead>
+              <tbody id="vault-ledger-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <form class="grid-form" style="margin-top:14px;" onsubmit="settleMerchantPayout(event)">
-          <input type="number" class="m-payout-amount" min="1" step="0.01" placeholder="المبلغ المراد صرفه للتاجر (ج)" required>
-          <select class="m-payout-type" required onchange="updateMerchantPayoutButton()">
-            <option value="PARTIAL">دفعة جزئية</option>
-            <option value="ADVANCE">سلف / دفعات مقدمة للتاجر (على ذمة شحناته)</option>
-          </select>
-          <button type="submit" class="btn btn-success m-payout-submit-btn">💸 صرف من حساب التاجر من الخزنة</button>
-        </form>
-      </div>
-      <div class="card">
-        <h2>📦 شحنات الملغاة والمرتجعة للتسليم للتاجر</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>البوليصة</th><th>العميل</th><th>المنطقة</th><th>COD</th><th>الحالة</th><th>الخصم</th><th>ملاحظة</th></tr>
-            </thead>
-            <tbody id="m-stl-returns-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <h2>سجل السلف المفتوحة والمسواة للتجار</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>رقم السلفة</th><th>التاريخ</th><th>قيمة السلفة</th><th>المسدد/المخصوم</th><th>المتبقي</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th></tr>
-            </thead>
-            <tbody id="m-acc-advances-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="pane-returns" class="tab-pane">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">عدد المرتجعات / الرفض</div><div class="val" id="ret-count" style="color:var(--danger);">0</div></div>
-        <div class="kpi"><div class="lbl">إجمالي الخصم على التجار</div><div class="val" id="ret-deduction-total" style="color:var(--danger);">0 ج</div></div>
-        <div class="kpi"><div class="lbl">بانتظار تسليمها للتاجر</div><div class="val" id="ret-pending-handover" style="color:var(--warning);">0</div></div>
-      </div>
-      <div class="card">
-        <div class="card-head-row">
-          <h2>↩️ خانة المرتجعات ورفض الاستلام</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="ret-merchant-filter" style="width:auto;min-width:200px;" onchange="renderReturnsTab()">
-              <option value="">كل التجار</option>
+      <section id="pane-zones" class="tab-pane">
+        <div class="card">
+          <h2>➕ إضافة Zone جديدة بتسعيرة مختلفة</h2>
+          <form class="grid-form" onsubmit="addCustomZone(event)">
+            <div class="field-box">
+              <label for="nz-name">اسم Zone</label>
+              <input type="text" id="nz-name" placeholder="مثال: Zone D أو أقاليم" required>
+            </div>
+            <div class="field-box">
+              <label for="nz-fee">رسوم الشحن</label>
+              <input type="number" id="nz-fee" min="0" step="1" placeholder="مثال: 100" required>
+            </div>
+            <div class="field-box">
+              <label for="nz-rto">رسوم المرتجع للشركة</label>
+              <input type="number" id="nz-rto" min="0" step="1" value="15" required>
+            </div>
+            <div class="field-box">
+              <label for="nz-cdlv">عمولة تسليم المندوب</label>
+              <input type="number" id="nz-cdlv" min="0" step="1" value="40" required>
+            </div>
+            <div class="field-box">
+              <label for="nz-crto">عمولة مرتجع المندوب</label>
+              <input type="number" id="nz-crto" min="0" step="1" value="20" required>
+            </div>
+            <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة Zone</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>إضافة منطقة فرعية وتعيينها لـ Zone</h2>
+          <form class="grid-form" style="grid-template-columns: minmax(180px, 240px) minmax(240px, 1fr) auto;" onsubmit="addZoneArea(event)">
+            <div class="field-box">
+              <label for="za-zone">Zone</label>
+              <select id="za-zone" required></select>
+            </div>
+            <div class="field-box">
+              <label for="za-name">اسم المنطقة الفرعية</label>
+              <input type="text" id="za-name" placeholder="مثال: مدينة نصر، المعادي، الشيخ زايد" required>
+            </div>
+            <button type="submit" class="btn btn-primary form-submit-btn">+ إضافة المنطقة</button>
+          </form>
+        </div>
+
+        <div id="zones-cards-grid" class="grid-form zones-grid"></div>
+      </section>
+
+      <section id="pane-profits" class="tab-pane">
+        <div class="card">
+          <div class="card-head-row">
+            <h2>فلترة أرباح الشركة باليوم</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="date" id="profit-date-filter" style="width:auto;" onchange="renderProfits()">
+              <button type="button" class="btn btn-outline" onclick="setProfitToday()">اليوم</button>
+              <button type="button" class="btn btn-outline" onclick="clearProfitDate()">كل الأيام</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi"><div class="lbl">إجمالي رسوم الشحن (الفترة)</div><div class="val" id="p-fees">0 ج</div></div>
+            <div class="kpi"><div class="lbl">إجمالي عمولات المناديب</div><div class="val" id="p-comm" style="color:var(--danger);">0 ج</div></div>
+            <div class="kpi"><div class="lbl">صافي ربح الشركة</div><div class="val" id="p-net" style="color:var(--success);">0 ج</div></div>
+            <div class="kpi"><div class="lbl">عدد الشحنات المحسوبة</div><div class="val" id="p-count">0</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>تفاصيل أرباح الشحنات</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>البوليصة</th><th>التاريخ</th><th>المنطقة</th><th>الحالة</th><th>رسوم الشحن</th><th>عمولة المندوب</th><th>صافي ربح الشركة</th></tr>
+              </thead>
+              <tbody id="profits-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-expenses" class="tab-pane">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الفترة)</div><div class="val" id="exp-total-period" style="color:var(--danger);">0 ج</div></div>
+          <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الكل)</div><div class="val" id="exp-total-all">0 ج</div></div>
+          <div class="kpi"><div class="lbl">عدد الحركات</div><div class="val" id="exp-count">0</div></div>
+        </div>
+
+        <div class="card">
+          <h2>إضافة مصروف نثري (يُخصم من الخزنة)</h2>
+          <form class="grid-form" onsubmit="addExpense(event)">
+            <input type="text" id="exp-title" placeholder="بند المصروف (مثال: أكواب، كهرباء، بنزين)" required>
+            <select id="exp-category">
+              <option value="نثريات">نثريات</option>
+              <option value="مرافق وفواتير">مرافق وفواتير</option>
+              <option value="تشغيل ومندوبين">تشغيل ومندوبين</option>
+              <option value="أدوات ومطبوعات">أدوات ومطبوعات</option>
+              <option value="أخرى">أخرى</option>
             </select>
-            <select id="ret-handover-filter" style="width:auto;" onchange="renderReturnsTab()">
-              <option value="">الكل</option>
-              <option value="PENDING">غير مسلّمة للتاجر</option>
-              <option value="RETURNED">تم تسليمها للتاجر</option>
-            </select>
+            <input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="المبلغ (ج)" required>
+            <input type="date" id="exp-date">
+            <input type="text" id="exp-note" placeholder="ملاحظة (اختياري)">
+            <button type="submit" class="btn btn-danger">+ تسجيل مصروف</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h2>سجل المصروفات النثرية</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="date" id="exp-date-filter" style="width:auto;" onchange="renderExpenses()">
+              <button type="button" class="btn btn-outline" onclick="setExpenseToday()">اليوم</button>
+              <button type="button" class="btn btn-outline" onclick="clearExpenseDate()">كل الأيام</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>الرقم</th><th>التاريخ</th><th>البند</th><th>التصنيف</th><th>المبلغ</th><th>المُدخل</th><th>ملاحظة</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>البوليصة</th>
-                <th>التاجر</th>
-                <th>المندوب</th>
-                <th>العميل</th>
-                <th>المنطقة</th>
-                <th>الحالة</th>
-                <th>الخصم على التاجر</th>
-                <th>تسليم للتاجر</th>
-                <th>ملاحظة / سبب</th>
-              </tr>
-            </thead>
-            <tbody id="returns-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="pane-vault" class="tab-pane">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">رصيد الخزنة الحالي</div><div class="val" id="vault-balance" style="color:var(--success);">0 ج</div></div>
-        <div class="kpi"><div class="lbl">رأس المال المودع</div><div class="val" id="vault-capital" style="color:var(--primary);">0 ج</div></div>
-        <div class="kpi"><div class="lbl">إجمالي منصرف للتجار / سلف / مصروفات</div><div class="val" id="vault-out" style="color:var(--danger);">0 ج</div></div>
-      </div>
-      <div class="card">
-        <h2>💼 إيداع رأس مال / رصيد افتتاحي في الخزنة</h2>
-        <form class="grid-form" onsubmit="addCapitalInjection(event)">
-          <input type="number" id="cap-amount" min="1" step="0.01" placeholder="قيمة رأس المال (مثال: 500000)" required>
-          <input type="text" id="cap-note" placeholder="ملاحظة (مثال: رأس مال تشغيلي للشركة)">
-          <button type="submit" class="btn btn-dark">+ إيداع رأس المال في الخزنة</button>
-        </form>
-      </div>
-      <div class="card">
-        <h2>دفتر حركة الخزنة</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr>
-            </thead>
-            <tbody id="vault-ledger-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="pane-zones" class="tab-pane">
-      <div class="card">
-        <h2>➕ إضافة Zone جديدة بتسعيرة مختلفة</h2>
-        <form class="grid-form" onsubmit="addCustomZone(event)">
-          <div class="field-box">
-            <label for="nz-name">اسم Zone</label>
-            <input type="text" id="nz-name" placeholder="مثال: Zone D أو أقاليم" required>
+      <section id="pane-audit" class="tab-pane">
+        <div class="card">
+          <div class="card-head-row">
+            <h2>🕵️ سجل مراقبة حركات الإدارة (لأصحاب الصلاحيات الكاملة)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="text" id="audit-search" placeholder="بحث بالمستخدم أو الأكشن أو التفاصيل..." style="width:240px;" oninput="renderAuditLog()">
+              <button type="button" class="btn btn-outline" onclick="clearAuditLog()">🗑️ مسح السجل</button>
+            </div>
           </div>
-          <div class="field-box">
-            <label for="nz-fee">رسوم الشحن</label>
-            <input type="number" id="nz-fee" min="0" step="1" placeholder="مثال: 100" required>
-          </div>
-          <div class="field-box">
-            <label for="nz-rto">رسوم المرتجع للشركة</label>
-            <input type="number" id="nz-rto" min="0" step="1" value="15" required>
-          </div>
-          <div class="field-box">
-            <label for="nz-cdlv">عمولة تسليم المندوب</label>
-            <input type="number" id="nz-cdlv" min="0" step="1" value="40" required>
-          </div>
-          <div class="field-box">
-            <label for="nz-crto">عمولة مرتجع المندوب</label>
-            <input type="number" id="nz-crto" min="0" step="1" value="20" required>
-          </div>
-          <button type="submit" class="btn btn-dark form-submit-btn">+ إضافة Zone</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>إضافة منطقة فرعية وتعيينها لـ Zone</h2>
-        <form class="grid-form" style="grid-template-columns: minmax(180px, 240px) minmax(240px, 1fr) auto;" onsubmit="addZoneArea(event)">
-          <div class="field-box">
-            <label for="za-zone">Zone</label>
-            <select id="za-zone" required></select>
-          </div>
-          <div class="field-box">
-            <label for="za-name">اسم المنطقة الفرعية</label>
-            <input type="text" id="za-name" placeholder="مثال: مدينة نصر، المعادي، الشيخ زايد" required>
-          </div>
-          <button type="submit" class="btn btn-primary form-submit-btn">+ إضافة المنطقة</button>
-        </form>
-      </div>
-
-      <div id="zones-cards-grid" class="grid-form zones-grid"></div>
-    </section>
-
-    <section id="pane-profits" class="tab-pane">
-      <div class="card">
-        <div class="card-head-row">
-          <h2>فلترة أرباح الشركة باليوم</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="date" id="profit-date-filter" style="width:auto;" onchange="renderProfits()">
-            <button type="button" class="btn btn-outline" onclick="setProfitToday()">اليوم</button>
-            <button type="button" class="btn btn-outline" onclick="clearProfitDate()">كل الأيام</button>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>الرقم</th><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>النوع</th><th>التفاصيل</th></tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="kpi-grid" style="margin-bottom:0;">
-          <div class="kpi"><div class="lbl">إجمالي رسوم الشحن (الفترة)</div><div class="val" id="p-fees">0 ج</div></div>
-          <div class="kpi"><div class="lbl">إجمالي عمولات المناديب</div><div class="val" id="p-comm" style="color:var(--danger);">0 ج</div></div>
-          <div class="kpi"><div class="lbl">صافي ربح الشركة</div><div class="val" id="p-net" style="color:var(--success);">0 ج</div></div>
-          <div class="kpi"><div class="lbl">عدد الشحنات المحسوبة</div><div class="val" id="p-count">0</div></div>
-        </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2>تفاصيل أرباح الشحنات</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>البوليصة</th><th>التاريخ</th><th>المنطقة</th><th>الحالة</th><th>رسوم الشحن</th><th>عمولة المندوب</th><th>صافي ربح الشركة</th></tr>
-            </thead>
-            <tbody id="profits-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="pane-expenses" class="tab-pane">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الفترة)</div><div class="val" id="exp-total-period" style="color:var(--danger);">0 ج</div></div>
-        <div class="kpi"><div class="lbl">إجمالي المصروفات النثرية (الكل)</div><div class="val" id="exp-total-all">0 ج</div></div>
-        <div class="kpi"><div class="lbl">عدد الحركات</div><div class="val" id="exp-count">0</div></div>
-      </div>
-
-      <div class="card">
-        <h2>إضافة مصروف نثري (يُخصم من الخزنة)</h2>
-        <form class="grid-form" onsubmit="addExpense(event)">
-          <input type="text" id="exp-title" placeholder="بند المصروف (مثال: أكواب، كهرباء، بنزين)" required>
-          <select id="exp-category">
-            <option value="نثريات">نثريات</option>
-            <option value="مرافق وفواتير">مرافق وفواتير</option>
-            <option value="تشغيل ومندوبين">تشغيل ومندوبين</option>
-            <option value="أدوات ومطبوعات">أدوات ومطبوعات</option>
-            <option value="أخرى">أخرى</option>
+      <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;">
+        <h3>إدارة المستخدمين والصلاحيات (SUPER_ADMIN فقط)</h3>
+        <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
+          <input type="text" id="new-user-phone" placeholder="رقم التليفون (مثال: 010xxxxxxxx)">
+          <input type="email" id="new-user-email" placeholder="البريد الإلكتروني (اختياري)">
+          <input type="password" id="new-user-password" placeholder="كلمة المرور" required>
+          <input type="text" id="new-user-username" placeholder="اسم المستخدم">
+          <select id="new-user-role">
+            <option value="ADMIN">ADMIN (صلاحيات محدودة بدون حذف/أرباح/سجل/مستخدمين)</option>
+            <option value="COURIER">COURIER (مندوب)</option>
+            <option value="SUPER_ADMIN">SUPER_ADMIN (صلاحيات كاملة)</option>
           </select>
-          <input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="المبلغ (ج)" required>
-          <input type="date" id="exp-date">
-          <input type="text" id="exp-note" placeholder="ملاحظة (اختياري)">
-          <button type="submit" class="btn btn-danger">+ تسجيل مصروف</button>
+          <input type="text" id="new-user-courier-id" placeholder="رقم المندوب (اختياري لـ COURIER)">
+          <button type="submit" class="btn btn-dark">إنشاء مستخدم</button>
         </form>
-      </div>
-
-      <div class="card">
-        <div class="card-head-row">
-          <h2>سجل المصروفات النثرية</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="date" id="exp-date-filter" style="width:auto;" onchange="renderExpenses()">
-            <button type="button" class="btn btn-outline" onclick="setExpenseToday()">اليوم</button>
-            <button type="button" class="btn btn-outline" onclick="clearExpenseDate()">كل الأيام</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الرقم</th><th>التاريخ</th><th>البند</th><th>التصنيف</th><th>المبلغ</th><th>المُدخل</th><th>ملاحظة</th><th>إجراء</th></tr>
-            </thead>
-            <tbody id="expenses-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="pane-audit" class="tab-pane">
-      <div class="card">
-        <div class="card-head-row">
-          <h2>🕵️ سجل مراقبة حركات الإدارة (لأصحاب الصلاحيات الكاملة)</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="text" id="audit-search" placeholder="بحث بالمستخدم أو الأكشن أو التفاصيل..." style="width:240px;" oninput="renderAuditLog()">
-            <button type="button" class="btn btn-outline" onclick="clearAuditLog()">🗑️ مسح السجل</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الرقم</th><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>النوع</th><th>التفاصيل</th></tr>
-            </thead>
-            <tbody id="audit-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="admin-users-panel" class="card" style="display:none;margin:24px auto;max-width:1100px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;">
-      <h3>إدارة المستخدمين والصلاحيات (SUPER_ADMIN فقط)</h3>
-      <form id="create-user-form" style="display:grid;gap:10px;max-width:480px;margin-bottom:18px;">
-        <input type="text" id="new-user-phone" placeholder="رقم التليفون (مثال: 010xxxxxxxx)">
-        <input type="email" id="new-user-email" placeholder="البريد الإلكتروني (اختياري)">
-        <input type="password" id="new-user-password" placeholder="كلمة المرور" required>
-        <input type="text" id="new-user-username" placeholder="اسم المستخدم">
-        <select id="new-user-role">
-          <option value="ADMIN">ADMIN (صلاحيات محدودة بدون حذف/أرباح/سجل/مستخدمين)</option>
-          <option value="COURIER">COURIER (مندوب)</option>
-          <option value="SUPER_ADMIN">SUPER_ADMIN (صلاحيات كاملة)</option>
-        </select>
-        <input type="text" id="new-user-courier-id" placeholder="رقم المندوب (اختياري لـ COURIER)">
-        <button type="submit" class="btn btn-dark">إنشاء مستخدم</button>
-      </form>
-      <div id="users-status" style="margin-bottom:12px;font-size:14px;"></div>
-      <div id="users-list"></div>
-    </section>
-  </main>
+        <div id="users-status" style="margin-bottom:12px;font-size:14px;"></div>
+        <div id="users-list"></div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <div id="print-waybill-area"></div>
@@ -818,11 +943,12 @@
 <div id="toast"></div>
 
 <script>
-  window.setPageBackground = window.setPageBackground || function(mode) { document.body.dataset.pageBg = mode || 'admin'; };
+window.setPageBackground = window.setPageBackground || function(mode) { document.body.dataset.pageBg = mode || 'admin'; };
 const STORAGE_KEY = 'sabq_db_v9';
 const ADMIN_AUTH_KEY = 'sabq_admin_auth_v3';
 const ADMIN_SESSION_KEY = 'sabq_admin_session_v3';
 const ADMIN_USERS_KEY = 'sabq_admin_users_v1';
+const SIDEBAR_STATE_KEY = 'sabq_sidebar_collapsed_v1';
 const DEFAULT_ADMIN = { username: 'Alaa Elfazzany', pass: '1112345652@' };
 const COURIER_PASS_KEY = 'sabq_courier_passwords_v1';
 const COURIER_PLAIN_KEY = 'sabq_courier_plain_v1';
@@ -850,6 +976,29 @@ let editingPartner = null;
 let editingShipmentId = null;
 let beforePartnerEdit = null;
 let beforeShipmentEdit = null;
+
+function setSidebarCollapsed(collapsed) {
+  const isCollapsed = Boolean(collapsed);
+  document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+  try { sessionStorage.setItem(SIDEBAR_STATE_KEY, isCollapsed ? '1' : '0'); } catch (_) {}
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const lbl = document.getElementById('smart-tap-lbl');
+  if (backdrop) backdrop.classList.toggle('active', !isCollapsed && window.innerWidth <= 900);
+  if (lbl) lbl.textContent = isCollapsed ? 'إظهار القائمة' : 'إخفاء القائمة';
+}
+function toggleSidebarSmartTap() {
+  setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+}
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && (e.key === 'm' || e.key === 'M')) {
+    e.preventDefault();
+    toggleSidebarSmartTap();
+  }
+});
+window.addEventListener('resize', () => {
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (backdrop) backdrop.classList.toggle('active', !document.body.classList.contains('sidebar-collapsed') && window.innerWidth <= 900);
+});
 
 function isSuperRole(role) { return role === 'SUPER_ADMIN'; }
 function isRestrictedAdminRole(role) { return ['ADMIN', 'OPERATOR', 'STAFF_ADMIN'].includes(role); }
@@ -919,13 +1068,13 @@ function applyRolePermissionsToUI() {
   if (staffCard) staffCard.style.display = isSuper ? 'block' : 'none';
   const usersTab = document.getElementById('nav-users-tab');
   const usersPanel = document.getElementById('admin-users-panel');
-  if (usersTab) usersTab.style.display = isSuper ? 'inline-flex' : 'none';
+  if (usersTab) usersTab.style.display = isSuper ? 'flex' : 'none';
   if (!isSuper && usersPanel) usersPanel.style.display = 'none';
   const cPassInput = document.getElementById('c-pass');
   if (cPassInput) { cPassInput.style.display = isSuper ? '' : 'none'; cPassInput.required = isSuper; }
   const editPassGroup = document.getElementById('edit-partner-pass-group');
   if (editPassGroup && !isSuper) editPassGroup.style.display = 'none';
-  ['nav-profits-btn', 'nav-audit-btn'].forEach(id => { const btn = document.getElementById(id); if (btn) btn.style.display = isSuper ? '' : 'none'; });
+  ['nav-profits-btn', 'nav-audit-btn'].forEach(id => { const btn = document.getElementById(id); if (btn) btn.style.display = isSuper ? 'flex' : 'none'; });
   const profitsPane = document.getElementById('pane-profits');
   const auditPane = document.getElementById('pane-audit');
   if (!isSuper && ((profitsPane && profitsPane.classList.contains('active')) || (auditPane && auditPane.classList.contains('active')))) {
@@ -998,6 +1147,8 @@ function enterAdminShell(username) {
   document.getElementById('admin-auth-wrap').classList.add('hidden');
   document.getElementById('admin-shell').classList.add('active');
   document.getElementById('admin-session-lbl').textContent = `المستخدم: ${username}`;
+  const savedCollapsed = sessionStorage.getItem(SIDEBAR_STATE_KEY) === '1' || (window.innerWidth <= 900);
+  setSidebarCollapsed(savedCollapsed);
   setPageBackground('overview');
   renderAll(); applyRolePermissionsToUI();
 }
@@ -1022,11 +1173,12 @@ function switchTab(name, btn) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const pane = document.getElementById('pane-' + name); if (pane) pane.classList.add('active');
-  const targetBtn = btn || Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
+  const targetBtn = btn || document.querySelector(`.tab-btn[data-page="${name}"]`) || Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
   if (targetBtn) targetBtn.classList.add('active');
   setPageBackground(name);
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
   if (name === 'returns') renderReturnsTab();
+  if (window.innerWidth <= 900) setSidebarCollapsed(true);
 }
 
 function getMerchantNameByShipment(s) {
@@ -1587,8 +1739,8 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
   }
 });
 function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
-function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); }
-async function initSuperAdminUsersTab() { const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient(); if (!tabBtn || !client) return; const { data: userData } = await client.auth.getUser(); const uid = userData?.user?.id; if (!uid) return; const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle(); tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "inline-flex" : "none"; }
+function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); if (window.innerWidth <= 900) setSidebarCollapsed(true); }
+async function initSuperAdminUsersTab() { const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient(); if (!tabBtn || !client) return; const { data: userData } = await client.auth.getUser(); const uid = userData?.user?.id; if (!uid) return; const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle(); tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "flex" : "none"; }
 document.addEventListener("click", (e) => { const btn = e.target.closest("nav .tab-btn"); if (!btn || btn.id === "nav-users-tab") return; setUsersPanelVisible(false); });
 window.addEventListener("DOMContentLoaded", () => { setTimeout(initSuperAdminUsersTab, 800); getSabqSupabaseClient()?.auth?.onAuthStateChange(() => setTimeout(initSuperAdminUsersTab, 300)); });
 </script>
