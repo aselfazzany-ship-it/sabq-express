@@ -158,6 +158,21 @@
       font-size: 11px;
       font-weight: 800;
     }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sidebar-logout-btn {
+      color: #fca5a5 !important;
+    }
+    .sidebar-logout-btn:hover {
+      background: rgba(220, 38, 38, 0.16) !important;
+      color: #fee2e2 !important;
+    }
     .sidebar-backdrop {
       display: none;
       position: fixed;
@@ -373,7 +388,7 @@
 <div id="admin-shell" class="admin-shell">
   <header>
     <div class="header-left">
-      <button type="button" id="smart-tap-toggle" class="smart-tap-btn" title="Smart Tap لإظهار أو إخفاء القائمة (Alt + M)" onclick="toggleSidebarSmartTap()">
+      <button type="button" id="smart-tap-toggle" class="smart-tap-btn" title="إظهار أو إخفاء القائمة" onclick="toggleSidebarSmartTap()">
         <span>☰</span>
         <span id="smart-tap-lbl">القائمة</span>
       </button>
@@ -391,7 +406,6 @@
         📥 استيراد JSON
         <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
       </label>
-      <button type="button" class="btn btn-outline" onclick="logoutAdmin()">خروج</button>
     </div>
   </header>
 
@@ -401,7 +415,6 @@
     <nav class="sidebar" id="admin-sidebar" aria-label="قائمة لوحة الإدارة">
       <div class="sidebar-head">
         <span>أقسام النظام</span>
-        <span style="color:#fb923c;">Alt+M</span>
       </div>
       <button type="button" class="tab-btn active" data-page="overview" onclick="switchTab('overview', this)">📊 النظرة العامة</button>
       <button type="button" class="tab-btn" data-page="partners" onclick="switchTab('partners', this)">👥 التجار والمناديب</button>
@@ -415,7 +428,11 @@
       <button type="button" class="tab-btn" data-page="expenses" onclick="switchTab('expenses', this)">🧾 المصروفات</button>
       <button type="button" id="nav-audit-btn" class="tab-btn" data-page="audit" onclick="switchTab('audit', this)">🕵️ سجل الحركات</button>
       <button type="button" id="nav-profits-btn" class="tab-btn" data-page="profits" onclick="switchTab('profits', this)">📈 أرباح الشركة</button>
-      <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
+
+      <div class="sidebar-footer">
+        <button type="button" id="nav-users-tab" class="tab-btn" style="display:none;" onclick="openUsersTab(this)">👥 إدارة المستخدمين</button>
+        <button type="button" class="tab-btn sidebar-logout-btn" onclick="logoutAdmin()">🚪 تسجيل الخروج</button>
+      </div>
     </nav>
 
     <main>
@@ -509,7 +526,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>رقم العملية</th><th>التاريخ</th><th>التاجر</th><th>المبلغ المصروف</th><th>ملاحظة</th></tr>
+                <tr><th>رقم العملية</th><th>التاريخ</th><th>التاجر</th><th>المبلغ المصروف</th><th>ملاحظة</th><th>إجراء</th></tr>
               </thead>
               <tbody id="m-acc-payouts-tbody"></tbody>
             </table>
@@ -585,7 +602,7 @@
       <section id="pane-merchant-settlements" class="tab-pane">
         <div class="card">
           <div class="card-head-row">
-            <h2>🏪 تسوية مستحقات وسلف التجار</h2>
+            <h2>🏪 تسوية مستحقات التجار (تصفية بالكامل)</h2>
             <button type="button" class="btn btn-outline" onclick="switchTab('merchants')">فتح كشف الحساب التفصيلي</button>
           </div>
           <p style="font-size:13px;color:var(--muted);">تُخصم المرتجعات غير المسواة من مستحقات التاجر تلقائياً، وتُسلّم شحنات الملغاة والمرتجعة عند إتمام التسوية النهائية.</p>
@@ -594,20 +611,22 @@
             <button type="button" id="m-stl-confirm-btn" class="btn btn-dark" onclick="executeMerchantFinalSettlement()" disabled>✅ إتمام تسوية التاجر (صرف المستحقات + استلام المرتجع والملغى)</button>
           </div>
         </div>
+
         <div class="card">
-  <h2>كشف حساب التاجر وتصفية مستحقاته بالكامل</h2>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-    <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
-    <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
-  </div>
-  <form class="grid-form" style="margin-top:14px;grid-template-columns: minmax(220px, 1fr) auto;" onsubmit="settleMerchantFullPayout(event)">
-    <div class="field-box">
-      <label>المبلغ المتبقي للتاجر (تصفية بالكامل)</label>
-      <input type="text" id="m-stl-full-amount" readonly value="0 ج" style="background:#f1f5f9;font-weight:900;color:var(--primary);cursor:not-allowed;">
-    </div>
-    <button type="submit" id="m-stl-full-btn" class="btn btn-success" style="padding:11px 18px;" disabled>✅ تسوية حساب التاجر بالمبلغ كامل</button>
-  </form>
-</div>
+          <h2>كشف حساب التاجر وتصفية مستحقاته بالكامل</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="m-acc-select" style="max-width:280px;" onchange="syncMerchantSelects(this);renderMerchantAccount()"></select>
+            <span class="m-acc-summary" style="font-size:13px;color:var(--muted);"></span>
+          </div>
+          <form class="grid-form" style="margin-top:14px;grid-template-columns: minmax(220px, 1fr) auto;" onsubmit="settleMerchantFullPayout(event)">
+            <div class="field-box">
+              <label>المبلغ المتبقي للتاجر (تصفية بالكامل)</label>
+              <input type="text" id="m-stl-full-amount" readonly value="0 ج" style="background:#f1f5f9;font-weight:900;color:var(--primary);cursor:not-allowed;">
+            </div>
+            <button type="submit" id="m-stl-full-btn" class="btn btn-success" style="padding:11px 18px;" disabled>✅ تسوية حساب التاجر بالمبلغ كامل</button>
+          </form>
+        </div>
+
         <div class="card">
           <h2>📦 شحنات الملغاة والمرتجعة للتسليم للتاجر</h2>
           <div class="table-wrap">
@@ -692,7 +711,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr>
+                <tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th><th>إجراء</th></tr>
               </thead>
               <tbody id="vault-ledger-tbody"></tbody>
             </table>
@@ -834,7 +853,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>الرقم</th><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>النوع</th><th>التفاصيل</th></tr>
+                <tr><th>الرقم</th><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>النوع</th><th>التفاصيل</th><th>إجراء</th></tr>
               </thead>
               <tbody id="audit-tbody"></tbody>
             </table>
@@ -939,6 +958,22 @@
   </div>
 </div>
 
+<div id="action-confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeActionConfirmModal()">
+  <div class="sheet" style="max-width:440px;">
+    <div class="sheet-head">
+      <h3>⚠️ تأكيد حذف الحركة</h3>
+      <button type="button" class="btn btn-outline" onclick="closeActionConfirmModal()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p id="action-confirm-text" style="font-size:13px;line-height:1.7;color:var(--text);white-space:pre-line;"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn btn-outline" onclick="closeActionConfirmModal()">إلغاء</button>
+        <button type="button" id="action-confirm-ok-btn" class="btn btn-danger">تأكيد الحذف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -975,6 +1010,7 @@ let editingPartner = null;
 let editingShipmentId = null;
 let beforePartnerEdit = null;
 let beforeShipmentEdit = null;
+let pendingConfirmCallback = null;
 
 function setSidebarCollapsed(collapsed) {
   const isCollapsed = Boolean(collapsed);
@@ -988,12 +1024,6 @@ function setSidebarCollapsed(collapsed) {
 function toggleSidebarSmartTap() {
   setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
 }
-document.addEventListener('keydown', (e) => {
-  if (e.altKey && (e.key === 'm' || e.key === 'M')) {
-    e.preventDefault();
-    toggleSidebarSmartTap();
-  }
-});
 window.addEventListener('resize', () => {
   const backdrop = document.getElementById('sidebar-backdrop');
   if (backdrop) backdrop.classList.toggle('active', !document.body.classList.contains('sidebar-collapsed') && window.innerWidth <= 900);
@@ -1001,6 +1031,30 @@ window.addEventListener('resize', () => {
 
 function isSuperRole(role) { return role === 'SUPER_ADMIN'; }
 function isRestrictedAdminRole(role) { return ['ADMIN', 'OPERATOR', 'STAFF_ADMIN'].includes(role); }
+
+function openActionConfirmModal(actionLabel, onConfirm) {
+  if (!isSuperRole(getActiveAdminRole())) {
+    toast('الحذف متاح لـ SUPER_ADMIN فقط');
+    return;
+  }
+  pendingConfirmCallback = onConfirm;
+  const txt = document.getElementById('action-confirm-text');
+  const okBtn = document.getElementById('action-confirm-ok-btn');
+  if (txt) txt.textContent = `هل أنت متأكد من حذف الحركة التالية؟\n${actionLabel}`;
+  if (okBtn) {
+    okBtn.onclick = () => {
+      const fn = pendingConfirmCallback;
+      closeActionConfirmModal();
+      if (typeof fn === 'function') fn();
+    };
+  }
+  document.getElementById('action-confirm-modal').style.display = 'flex';
+}
+function closeActionConfirmModal() {
+  pendingConfirmCallback = null;
+  const modal = document.getElementById('action-confirm-modal');
+  if (modal) modal.style.display = 'none';
+}
 
 function loadDB() {
   try {
@@ -1034,18 +1088,31 @@ function recordAdminAudit(actionType, details) {
   logs.unshift({ id: 'AUD-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10), date: new Date().toLocaleString('ar-EG'), actor, role: roleLabel, actionType, details });
   saveAuditLog(logs); renderAuditLog();
 }
+function deleteAuditEntry(id) {
+  const logs = loadAuditLog();
+  const target = logs.find(x => x.id === id);
+  if (!target) return;
+  openActionConfirmModal(`حركة سجل (${target.id}) — ${target.actionType}: ${target.details}`, () => {
+    saveAuditLog(logs.filter(x => x.id !== id));
+    renderAuditLog();
+    toast('تم حذف الحركة من السجل');
+  });
+}
 function renderAuditLog() {
   const tbody = document.getElementById('audit-tbody'); if (!tbody) return;
-  if (!isSuperRole(getActiveAdminRole())) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة (SUPER_ADMIN)</td></tr>'; return;
+  const isSuper = isSuperRole(getActiveAdminRole());
+  if (!isSuper) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">متاح فقط لصاحب الصلاحيات الكاملة (SUPER_ADMIN)</td></tr>'; return;
   }
   const q = (document.getElementById('audit-search')?.value || '').trim().toLowerCase();
   const logs = loadAuditLog().filter(x => !q || [x.actor, x.role, x.actionType, x.details, x.id].some(v => String(v || '').toLowerCase().includes(q)));
-  tbody.innerHTML = logs.length ? logs.map(x => `<tr><td>${x.id}</td><td>${x.date}</td><td><strong>${x.actor}</strong></td><td>${x.role}</td><td><span class="badge st-NEW">${x.actionType}</span></td><td style="white-space:normal;max-width:460px;">${x.details}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
+  tbody.innerHTML = logs.length ? logs.map(x => `<tr><td>${x.id}</td><td>${x.date}</td><td><strong>${x.actor}</strong></td><td>${x.role}</td><td><span class="badge st-NEW">${x.actionType}</span></td><td style="white-space:normal;max-width:420px;">${x.details}</td><td class="actions-cell"><button type="button" class="btn btn-danger" onclick="deleteAuditEntry('${x.id}')">حذف</button></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد حركات مسجلة بعد</td></tr>';
 }
 function clearAuditLog() {
-  if (!isSuperRole(getActiveAdminRole()) || !confirm('هل أنت متأكد من مسح سجل الحركات بالكامل؟')) return;
-  saveAuditLog([]); renderAuditLog(); toast('تم مسح سجل الحركات');
+  if (!isSuperRole(getActiveAdminRole())) return;
+  openActionConfirmModal('مسح جميع حركات سجل الإدارة بالكامل', () => {
+    saveAuditLog([]); renderAuditLog(); toast('تم مسح سجل الحركات');
+  });
 }
 
 function isSuperAdminUser(username) { return String(username || '').trim().toLowerCase() === DEFAULT_ADMIN.username.toLowerCase(); }
@@ -1266,6 +1333,40 @@ function addVaultEntry(type, label, amount) {
   DB.vaultLedger = DB.vaultLedger || [];
   DB.vaultLedger.unshift({ id: 'VLT-' + Date.now().toString().slice(-6), date: new Date().toLocaleString('ar-EG'), type, label, amount: amt, balanceAfter: getVaultBalance() + (type === 'IN' ? amt : -amt) });
 }
+function deleteVaultEntry(id) {
+  const entry = (DB.vaultLedger || []).find(v => v.id === id);
+  if (!entry) return;
+  openActionConfirmModal(`حركة خزنة (${entry.id}) — ${entry.label} (${Number(entry.amount || 0).toLocaleString()} ج)`, () => {
+    DB.vaultLedger = (DB.vaultLedger || []).filter(v => v.id !== id);
+    recordAdminAudit('حذف حركة خزنة', `${entry.id} — ${entry.label}`);
+    saveDB();
+    renderAll();
+    toast('تم حذف حركة الخزنة');
+  });
+}
+function deleteMerchantPayoutEntry(id) {
+  const pay = (DB.merchantPayouts || []).find(p => p.id === id);
+  if (!pay) return;
+  openActionConfirmModal(`دفعة تاجر (${pay.id}) — ${pay.merchantName} (${Number(pay.amount || 0).toLocaleString()} ج)`, () => {
+    DB.merchantPayouts = (DB.merchantPayouts || []).filter(p => p.id !== id);
+    addVaultEntry('IN', `استرداد دفعة تاجر محذوفة (${pay.id})`, Number(pay.amount) || 0);
+    recordAdminAudit('حذف دفعة تاجر', `${pay.id} — ${pay.merchantName}`);
+    saveDB();
+    renderAll();
+    toast('تم حذف الدفعة واسترداد أثرها');
+  });
+}
+function deleteSettlementEntry(id) {
+  const stl = (DB.settlements || []).find(h => h.id === id);
+  if (!stl) return;
+  openActionConfirmModal(`تسوية مندوب (${stl.id}) — ${stl.courierName} (${Number(stl.cash || 0).toLocaleString()} ج)`, () => {
+    DB.settlements = (DB.settlements || []).filter(h => h.id !== id);
+    recordAdminAudit('حذف تسوية مندوب', `${stl.id} — ${stl.courierName}`);
+    saveDB();
+    renderAll();
+    toast('تم حذف حركة التسوية');
+  });
+}
 function getMerchantAdvancesInfo(merchantId) {
   const advs = (DB.merchantAdvances || []).filter(a => a.merchantId === merchantId);
   const totalAdv = advs.reduce((s, a) => s + (Number(a.amount) || 0), 0);
@@ -1317,10 +1418,11 @@ function deletePartner(type, id) {
   if (!isSuperRole(getActiveAdminRole())) { toast('غير مسموح'); return; }
   const isCourier = type === 'couriers'; const item = (DB[type] || []).find(x => x.id === id); if (!item) return;
   if (DB.shipments.some(s => s[isCourier ? 'courierId' : 'merchantId'] === id && ['NEW', 'OUT', 'HOLD'].includes(s.status))) { toast('عليه شحنات نشطة'); return; }
-  if (!confirm(`حذف ${item.name}؟`)) return;
-  DB[type] = DB[type].filter(x => x.id !== id);
-  if (isCourier) { DB.shipments.forEach(s => { if (s.courierId === id) s.courierId = ''; }); removeCourierPassword(id); }
-  recordAdminAudit('حذف ' + (isCourier ? 'مندوب' : 'تاجر'), `${item.id}`); saveDB(); renderAll(); toast('تم الحذف');
+  openActionConfirmModal(`${isCourier ? 'مندوب' : 'تاجر'} (${item.id}) — ${item.name}`, () => {
+    DB[type] = DB[type].filter(x => x.id !== id);
+    if (isCourier) { DB.shipments.forEach(s => { if (s.courierId === id) s.courierId = ''; }); removeCourierPassword(id); }
+    recordAdminAudit('حذف ' + (isCourier ? 'مندوب' : 'تاجر'), `${item.id}`); saveDB(); renderAll(); toast('تم الحذف');
+  });
 }
 
 function addShipment(e) {
@@ -1370,8 +1472,12 @@ function assignCourier(id, courierId) {
   recordAdminAudit('إسناد شحنة', `${id}`); saveDB(); renderAll(); toast('تم الإسناد');
 }
 function deleteShipment(id) {
-  if (!isSuperRole(getActiveAdminRole()) || !confirm(`حذف الشحنة ${id}؟`)) return;
-  recordAdminAudit('حذف شحنة', id); DB.shipments = DB.shipments.filter(x => x.id !== id); saveDB(); renderAll(); toast('تم الحذف');
+  if (!isSuperRole(getActiveAdminRole())) return;
+  openActionConfirmModal(`حذف الشحنة ${id}`, () => {
+    recordAdminAudit('حذف شحنة', id);
+    DB.shipments = DB.shipments.filter(x => x.id !== id);
+    saveDB(); renderAll(); toast('تم الحذف');
+  });
 }
 function printWaybill(id) {
   const s = DB.shipments.find(x => x.id === id); if (!s) return;
@@ -1395,8 +1501,10 @@ function addCustomZone(e) {
   e.target.reset(); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); toast(`تمت إضافة ${name}`);
 }
 function deleteCustomZone(name) {
-  if (!isSuperRole(getActiveAdminRole()) || !DB.customZones?.[name] || DB.shipments.some(s => s.zone === name) || !confirm(`حذف ${name}؟`)) return;
-  delete DB.customZones[name]; if (DB.zoneAreas) delete DB.zoneAreas[name]; saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
+  if (!isSuperRole(getActiveAdminRole()) || !DB.customZones?.[name] || DB.shipments.some(s => s.zone === name)) return;
+  openActionConfirmModal(`حذف المنطقة (${name})`, () => {
+    delete DB.customZones[name]; if (DB.zoneAreas) delete DB.zoneAreas[name]; saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
+  });
 }
 function populateAreaOptions(zoneSelId, areaSelId) {
   const z = document.getElementById(zoneSelId)?.value || 'Zone A'; const sel = document.getElementById(areaSelId); if (!sel) return;
@@ -1408,7 +1516,13 @@ function addZoneArea(e) {
   if (DB.zoneAreas[z].includes(name)) return;
   DB.zoneAreas[z].push(name); document.getElementById('za-name').value = ''; saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
 }
-function removeZoneArea(z, idx) { if (!isSuperRole(getActiveAdminRole())) return; DB.zoneAreas[z].splice(idx, 1); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area'); }
+function removeZoneArea(z, idx) {
+  if (!isSuperRole(getActiveAdminRole())) return;
+  const areaName = DB.zoneAreas[z]?.[idx] || '';
+  openActionConfirmModal(`حذف المنطقة الفرعية (${areaName}) من ${z}`, () => {
+    DB.zoneAreas[z].splice(idx, 1); saveDB(); renderZones(); populateAreaOptions('sh-zone','sh-area');
+  });
+}
 function renderZones() {
   const zones = getZonesMap(); syncZoneSelects(); DB.zoneAreas = DB.zoneAreas || { 'Zone A': [], 'Zone B': [], 'Zone C': [] };
   const grid = document.getElementById('zones-cards-grid'); if (!grid) return; const canDelete = isSuperRole(getActiveAdminRole());
@@ -1454,8 +1568,13 @@ function addExpense(e) {
 }
 function deleteExpense(id) {
   if (!isSuperRole(getActiveAdminRole())) return;
-  const exp = (DB.expenses || []).find(x => x.id === id); if (!exp || !confirm(`حذف المصروف (${exp.title})؟`)) return;
-  DB.expenses = DB.expenses.filter(x => x.id !== id); addVaultEntry('IN', `استرداد مصروف (${exp.id})`, Number(exp.amount) || 0); saveDB(); renderAll();
+  const exp = (DB.expenses || []).find(x => x.id === id); if (!exp) return;
+  openActionConfirmModal(`حذف المصروف (${exp.title}) — ${Number(exp.amount || 0).toLocaleString()} ج`, () => {
+    DB.expenses = DB.expenses.filter(x => x.id !== id);
+    addVaultEntry('IN', `استرداد مصروف (${exp.id})`, Number(exp.amount) || 0);
+    recordAdminAudit('حذف مصروف', `${exp.id} — ${exp.title}`);
+    saveDB(); renderAll(); toast('تم حذف المصروف');
+  });
 }
 function renderExpenses() {
   const tbody = document.getElementById('expenses-tbody'); if (!tbody) return; DB.expenses = DB.expenses || [];
@@ -1544,6 +1663,7 @@ function renderMerchantAccount() {
   const sumEls = Array.from(document.querySelectorAll('.m-acc-summary'));
   const fullAmtInput = document.getElementById('m-stl-full-amount');
   const fullBtn = document.getElementById('m-stl-full-btn');
+  const canDelete = isSuperRole(getActiveAdminRole());
 
   if (!mid) {
     sumEls.forEach(el => { el.textContent = 'اختر تاجراً.'; });
@@ -1570,11 +1690,10 @@ function renderMerchantAccount() {
     return `<tr><td>${s.id}</td><td>${s.customerName}</td><td>${s.zone}</td><td>${s.cod} ج</td><td>${isRet ? '-' + fee + ' ج (مرتجع)' : fee + ' ج'}</td><td style="color:${net < 0 ? 'var(--danger)' : 'inherit'};font-weight:700;">${net} ج</td><td><span class="badge st-${s.status}">${STATUS_LABELS[s.status]||s.status}</span></td></tr>`;
   }).join('');
 
-  document.getElementById('m-acc-payouts-tbody').innerHTML = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td></tr>`).join('');
+  document.getElementById('m-acc-payouts-tbody').innerHTML = (DB.merchantPayouts || []).filter(p => p.merchantId === mid).map(p => `<tr><td>${p.id}</td><td>${p.date}</td><td>${p.merchantName}</td><td>${Number(p.amount).toLocaleString()} ج</td><td>${p.note || '-'}</td><td class="actions-cell">${canDelete ? `<button type="button" class="btn btn-danger" onclick="deleteMerchantPayoutEntry('${p.id}')">حذف</button>` : 'محمي'}</td></tr>`).join('');
 
   renderMerchantSettlementGate();
 }
-
 function settleMerchantFullPayout(e) {
   e.preventDefault();
   const mid = (document.querySelector('#pane-merchant-settlements .m-acc-select')?.value) || Array.from(document.querySelectorAll('.m-acc-select')).find(s => s.value)?.value || '';
@@ -1619,6 +1738,7 @@ function settleMerchantPayout(e) {
 function renderSettlements() {
   const zones = getZonesMap();
   const vault = DB.vaultLedger || []; const bal = getVaultBalance();
+  const canDelete = isSuperRole(getActiveAdminRole());
   const totalOut = (DB.merchantPayouts || []).reduce((s, p) => s + (Number(p.amount) || 0), 0) + (DB.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
   document.getElementById('vault-capital').textContent = getCapitalBalance().toLocaleString() + ' ج';
   document.getElementById('vault-balance').textContent = bal.toLocaleString() + ' ج';
@@ -1631,8 +1751,8 @@ function renderSettlements() {
     const comm = rows.reduce((a, s) => { const z = zones[s.zone] || DEFAULT_ZONES['Zone A']; return a + (s.status === 'DLV' ? z.cDlv : z.cRto); }, 0);
     box.innerHTML = `عدد الشحنات: <strong>${rows.length}</strong> | الصافي: <strong style="color:var(--success);">${Math.max(0, grossCash - comm).toLocaleString()} ج</strong>`;
   }
-  document.getElementById('settlements-history-tbody').innerHTML = (DB.settlements || []).filter(h => !cid || h.courierId === cid).map(h => `<tr><td>${h.id}</td><td>${h.date}</td><td>${h.courierName}</td><td>${h.count}</td><td>${Number(h.cash).toLocaleString()} ج</td><td>${Number(h.comm).toLocaleString()} ج</td><td><button type="button" class="btn btn-outline" onclick="openSettlementModal('${h.id}')">تفاصيل</button></td></tr>`).join('');
-  document.getElementById('vault-ledger-tbody').innerHTML = vault.slice(0, 40).map(v => `<tr><td>${v.id}</td><td>${v.date}</td><td><span class="badge ${v.type === 'IN' ? 'st-DLV' : 'st-RTO'}">${v.type === 'IN' ? 'دخول' : 'خروج'}</span></td><td>${v.label}</td><td>${Number(v.amount).toLocaleString()} ج</td><td><strong>${Number(v.balanceAfter).toLocaleString()} ج</strong></td></tr>`).join('');
+  document.getElementById('settlements-history-tbody').innerHTML = (DB.settlements || []).filter(h => !cid || h.courierId === cid).map(h => `<tr><td>${h.id}</td><td>${h.date}</td><td>${h.courierName}</td><td>${h.count}</td><td>${Number(h.cash).toLocaleString()} ج</td><td>${Number(h.comm).toLocaleString()} ج</td><td class="actions-cell"><button type="button" class="btn btn-outline" onclick="openSettlementModal('${h.id}')">تفاصيل</button>${canDelete ? `<button type="button" class="btn btn-danger" onclick="deleteSettlementEntry('${h.id}')">حذف</button>` : ''}</td></tr>`).join('');
+  document.getElementById('vault-ledger-tbody').innerHTML = vault.slice(0, 40).map(v => `<tr><td>${v.id}</td><td>${v.date}</td><td><span class="badge ${v.type === 'IN' ? 'st-DLV' : 'st-RTO'}">${v.type === 'IN' ? 'دخول' : 'خروج'}</span></td><td>${v.label}</td><td>${Number(v.amount).toLocaleString()} ج</td><td><strong>${Number(v.balanceAfter).toLocaleString()} ج</strong></td><td class="actions-cell">${canDelete ? `<button type="button" class="btn btn-danger" onclick="deleteVaultEntry('${v.id}')">حذف</button>` : 'محمي'}</td></tr>`).join('');
 }
 
 function settleCourier() {
@@ -1654,6 +1774,32 @@ function exportSettlementsCSV() { const hist = DB.settlements || []; if (!hist.l
 function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'sabq-db-backup.json'; a.click(); }
 function importJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.shipments)) { DB = parsed; saveDB(); renderAll(); toast('تم الاستيراد'); } } catch { toast('ملف غير صالح'); } }; reader.readAsText(file); e.target.value = ''; }
 function refreshAdminPortal(btn) { if (btn) { btn.disabled = true; btn.textContent = '🔄 جاري التنشيط...'; } DB = loadDB(); renderAll(); renderExpenses(); applyRolePermissionsToUI(); setTimeout(() => { window.location.reload(); }, 180); }
+
+(function initIdleAutoRefresh() {
+  const IDLE_LIMIT_MS = 5 * 60 * 1000;
+  let lastActivityAt = Date.now();
+  const markActive = () => { lastActivityAt = Date.now(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'input'].forEach(ev => {
+    window.addEventListener(ev, markActive, { passive: true });
+  });
+  setInterval(() => {
+    const shellActive = document.getElementById('admin-shell')?.classList.contains('active');
+    if (!shellActive || document.hidden) return;
+    const activeTag = document.activeElement?.tagName || '';
+    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+    const hasOpenModal = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => getComputedStyle(m).display !== 'none');
+    if (isTyping || hasOpenModal) return;
+    if (Date.now() - lastActivityAt >= IDLE_LIMIT_MS) {
+      lastActivityAt = Date.now();
+      DB = loadDB();
+      renderAll();
+      renderExpenses();
+      applyRolePermissionsToUI();
+      if (typeof window.sabqPullCloudState === 'function') window.sabqPullCloudState();
+      toast('تم التنشيط التلقائي (وضع السكون)');
+    }
+  }, 30000);
+})();
 
 const expDateInput = document.getElementById('exp-date'); if (expDateInput && !expDateInput.value) expDateInput.value = new Date().toISOString().slice(0, 10);
 const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) enterAdminShell(activeAdmin);
@@ -1712,6 +1858,7 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
       renderAll(); renderExpenses();
     }
   }
+  window.sabqPullCloudState = pullCloudState;
   async function pushCloudState() {
     if (cloudProfile) await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", "1");
   }
