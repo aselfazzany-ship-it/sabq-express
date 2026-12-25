@@ -738,7 +738,7 @@ async function fetchOrdersForCourier() {
 
   const { data, error } = await sb
     .from('orders')
-    .select('id, tracking_code, merchant_id, customer_name, customer_phone, address, zone_name, cod_amount, status, courier_id, courier_name, created_at, updated_at')
+    .select('id, tracking_code, merchant_id, customer_name, customer_phone, address, zone_code, cod_amount, status, courier_id, courier_name, created_at, updated_at')
     .order('created_at', { ascending: false });
 
   if (error || !Array.isArray(data)) return [];
@@ -761,7 +761,7 @@ async function fetchOrdersForCourier() {
       customerName: o.customer_name || '-',
       phone: o.customer_phone || '',
       address: o.address || '',
-      zone: o.zone_name || 'Zone A',
+      zone: o.zone_code || 'Zone A',
       cod: Number(o.cod_amount || 0),
       status: o.status || 'OUT',
       courierId: o.courier_id || '',
