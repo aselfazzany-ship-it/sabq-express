@@ -2535,15 +2535,6 @@ window.assignOrderCourier = async function(orderId, courierId, courierName) {
       })
       .eq("id", orderId)
       .select("id, courier_id, courier_name, status");
-const { data, error } = await client
-      .from("orders")
-      .update({
-        courier_id: courierId || null,
-        courier_name: courierId ? resolvedName : null,
-        status: courierId ? "OUT" : "waybill_issued"
-      })
-      .eq("id", orderId)
-      .select("id, courier_id, courier_name, status");
 
     if (error) {
       console.error("assignOrderCourier error:", error);
