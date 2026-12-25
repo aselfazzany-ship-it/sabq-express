@@ -1379,6 +1379,8 @@ function switchTab(name, btn) {
     const client = window.SB_CLIENT || window.sabqSupabase || window.supabaseClient || window.sb || (typeof getSabqSupabaseClient === "function" ? getSabqSupabaseClient() : null);
     renderMerchantIntegrationRequests(client);
   }
+  try { localStorage.setItem('sabq_active_tab', name); } catch (_) {}
+}
 }
 
 function getMerchantNameByShipment(s) {
@@ -1958,8 +1960,29 @@ function closeSettlementModal() { document.getElementById('settlement-detail-mod
 function exportSettlementsCSV() { const hist = DB.settlements || []; if (!hist.length) return; const lines = [['SettlementID','Date','CourierID','CourierName','Count','Cash','Commission'].join(','), ...hist.map(h => [h.id, `"${h.date}"`, h.courierId, `"${h.courierName}"`, h.count, h.cash, h.comm].join(','))]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'sabq-settlements.csv'; a.click(); }
 function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'sabq-db-backup.json'; a.click(); }
 function importJSON(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.shipments)) { DB = parsed; saveDB(); renderAll(); toast('تم الاستيراد'); } } catch { toast('ملف غير صالح'); } }; reader.readAsText(file); e.target.value = ''; }
-function refreshAdminPortal(btn) { if (btn) { btn.disabled = true; btn.textContent = '🔄 جاري التنشيط...'; } DB = loadDB(); renderAll(); renderExpenses(); applyRolePermissionsToUI(); setTimeout(() => { window.location.reload(); }, 180); }
+function refreshAdminPortal(btn) {
+  const activePane = document.querySelector('.tab-pane.active');
+  const currentTab = activePane
+    ? activePane.id.replace('pane-', '')
+    : (localStorage.getItem('sabq_active_tab') || 'overview');
+  try { localStorage.setItem('sabq_active_tab', currentTab); } catch (_) {}
 
+  if (btn) { btn.disabled = true; btn.textContent = '🔄 جاري التنشيط...'; }
+  DB = loadDB();
+  renderAll();
+  renderExpenses();
+  applyRolePermissionsToUI();
+  switchTab(currentTab);
+
+  Promise.resolve()
+    .then(() => typeof window.sabqPullCloudState === 'function' ? window.sabqPullCloudState() : null)
+    .then(() => typeof window.sabqSyncAdminOrders === 'function' ? window.sabqSyncAdminOrders() : null)
+    .finally(() => {
+      switchTab(currentTab);
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 تنشيط'; }
+      toast('تم تنشيط البيانات');
+    });
+}
 (function initIdleAutoRefresh() {
   const IDLE_LIMIT_MS = 5 * 60 * 1000;
   let lastActivityAt = Date.now();
@@ -2036,13 +2059,22 @@ const activeAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY); if (activeAdmin) 
     return (error || !data || data.active === false) ? null : data;
   }
   async function pullCloudState() {
-    const { data, error } = await sb.from("app_state").select("data").eq("id", "1").maybeSingle();
-    if (!error && data?.data) {
-      window.DB = DB = Object.assign({ merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, zoneOverrides: {}, seq: 0 }, data.data);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
-      renderAll(); renderExpenses();
+  const { data, error } = await sb.from("app_state").select("data").eq("id", "1").maybeSingle();
+  if (!error && data?.data) {
+    const prevShipments = Array.isArray(window.DB?.shipments) ? window.DB.shipments : [];
+    const incoming = data.data;
+    const merged = Object.assign(
+      { merchants: [], couriers: [], shipments: [], settlements: [], merchantPayouts: [], vaultLedger: [], expenses: [], merchantAdvances: [], capitalInjections: [], zoneAreas: { "Zone A": [], "Zone B": [], "Zone C": [] }, customZones: {}, zoneOverrides: {}, seq: 0 },
+      incoming
+    );
+    if ((!Array.isArray(incoming.shipments) || incoming.shipments.length === 0) && prevShipments.length > 0) {
+      merged.shipments = prevShipments;
     }
+    window.DB = DB = merged;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+    renderAll(); renderExpenses();
   }
+}
   window.sabqPullCloudState = pullCloudState;
   async function pushCloudState() {
     if (cloudProfile) await sb.from("app_state").update({ data: window.DB, updated_at: new Date().toISOString() }).eq("id", "1");
@@ -2432,8 +2464,16 @@ async function handleMerchantRequest(merchantId, status) {
         const merchantCell = merchantMap.get(o.merchant_id) ?? "-";
 
         // المندوب يظهر فقط بعد تأكيد الأوردر وإسناد مندوب فعلي
-        const hasAssignedCourier = isConfirmed && Boolean(o.courier_name || o.courier_id);
-        const courierCell = hasAssignedCourier ? (o.courier_name || o.courier_id) : "";
+        const couriersList = Array.isArray(window.DB?.couriers) ? window.DB.couriers : [];
+const currentCourierId = o.courier_id || "";
+const courierOptions =
+  '<option value="">اختر مندوب</option>' +
+  couriersList.map(c => `<option value="${c.id}" ${c.id === currentCourierId ? "selected" : ""}>${c.name}</option>`).join("");
+const courierCell = `
+  <select onchange="assignOrderCourier('${o.id}', this.value, this.options[this.selectedIndex]?.text || '')" style="min-width:130px;padding:6px 8px;">
+    ${courierOptions}
+  </select>
+`;
 
         const codCell = Number(o.cod_amount ?? 0).toLocaleString("ar-EG");
         const statusCell = o.status ?? "-";
@@ -2484,4 +2524,4 @@ async function handleMerchantRequest(merchantId, status) {
 </script>
 </body>
 </html>
-جارٍ عرض index-v2.html.
+
