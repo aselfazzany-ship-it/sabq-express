@@ -731,6 +731,47 @@ async function logoutCourier() {
   document.getElementById('login-screen').classList.remove('hidden');
 }
 
+async function fetchOrdersForCourier() {
+  if (!sb || !currentCourier) return [];
+  const ids = Array.from(getCourierIds(currentCourier, DB.couriers));
+  const name = String(currentCourier.name || '').trim();
+
+  const { data, error } = await sb
+    .from('orders')
+    .select('id, tracking_code, merchant_id, customer_name, customer_phone, address, zone_name, cod_amount, status, courier_id, courier_name, created_at, updated_at')
+    .order('created_at', { ascending: false });
+
+  if (error || !Array.isArray(data)) return [];
+
+  const merchantMap = new Map((DB.merchants || []).map(m => [String(m.id), m.name]));
+  const normalizedIds = new Set(ids.map(x => String(x).trim().toLowerCase()));
+  const normalizedName = name.toLowerCase();
+
+  return data
+    .filter(o => {
+      const cid = String(o.courier_id || '').trim().toLowerCase();
+      const cname = String(o.courier_name || '').trim().toLowerCase();
+      return (cid && normalizedIds.has(cid)) || (normalizedName && cname === normalizedName);
+    })
+    .map(o => ({
+      id: o.tracking_code || o.id,
+      orderId: o.id,
+      merchantId: o.merchant_id,
+      merchantName: merchantMap.get(String(o.merchant_id)) || '',
+      customerName: o.customer_name || '-',
+      phone: o.customer_phone || '',
+      address: o.address || '',
+      zone: o.zone_name || 'Zone A',
+      cod: Number(o.cod_amount || 0),
+      status: o.status || 'OUT',
+      courierId: o.courier_id || '',
+      courierName: o.courier_name || '',
+      createdAt: o.created_at,
+      updatedAt: o.updated_at || o.created_at,
+      fromOrdersTable: true
+    }));
+}
+
 async function reloadDB(silent = false) {
   DB = loadDB();
   PASS_DB = loadPasswords();
@@ -743,6 +784,20 @@ async function reloadDB(silent = false) {
       }
     } catch (_) {}
   }
+
+  if (sb && currentCourier) {
+    try {
+      const orderRows = await fetchOrdersForCourier();
+      const existing = Array.isArray(DB.shipments) ? DB.shipments : [];
+      const byId = new Map(existing.map(s => [String(s.id), s]));
+      for (const row of orderRows) {
+        const prev = byId.get(String(row.id)) || {};
+        byId.set(String(row.id), { ...prev, ...row });
+      }
+      DB.shipments = Array.from(byId.values());
+    } catch (_) {}
+  }
+
   updateHint();
   if (currentCourier) {
     renderOrders();
@@ -887,6 +942,19 @@ async function setStatusDirect(id, status, note, extra) {
   const z = zones[s.zone] || DEFAULT_ZONES['Zone A'];
   const nowIso = new Date().toISOString();
   s.status = status;
+  if (sb && s.fromOrdersTable && s.orderId) {
+    try {
+      await sb
+        .from('orders')
+        .update({
+          status,
+          courier_id: s.courierId || currentCourier?.id || null,
+          courier_name: s.courierName || currentCourier?.name || null,
+          updated_at: nowIso
+        })
+        .eq('id', s.orderId);
+    } catch (_) {}
+  }
   s.note = note;
   s.updatedAt = nowIso;
   s.statusChangedAt = nowIso;
