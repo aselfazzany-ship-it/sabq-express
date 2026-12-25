@@ -2338,18 +2338,26 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
 
     // 3. تحديث جدول الشحنات إن وجد
     const tbody = document.querySelector("#ordersTableBody, #shipmentsTableBody, table tbody");
+    const merchantMap = new Map((merchants || []).map(m => [m.id, m.store_name || m.id]));
+
     if (tbody && Array.isArray(orders)) {
-      tbody.innerHTML = orders.map(o => `
-        <tr>
-          <td>${o.tracking_code ?? o.id}</td>
-          <td>${o.customer_name ?? "-"}</td>
-          <td>${o.customer_phone ?? "-"}</td>
-          <td>${o.address ?? "-"}</td>
-          <td>${o.cod_amount ?? 0}</td>
-          <td>${o.status ?? "-"}</td>
-          <td>${o.merchant_id ?? "-"}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = orders.map(o => {
+        const isConfirmed = o.status !== "new_order" && Boolean(o.tracking_code);
+        const waybillLabel = isConfirmed ? o.tracking_code : "بانتظار التأكيد";
+        const merchantName = merchantMap.get(o.merchant_id) ?? o.merchant_id ?? "-";
+
+        return `
+          <tr>
+            <td>${waybillLabel}</td>
+            <td>${o.customer_name ?? "-"}</td>
+            <td>${o.customer_phone ?? "-"}</td>
+            <td>${o.address ?? "-"}</td>
+            <td>${merchantName}</td>
+            <td>${o.cod_amount ?? 0}</td>
+            <td>${o.status ?? "-"}</td>
+          </tr>
+        `;
+      }).join("");
     }
   }
 
