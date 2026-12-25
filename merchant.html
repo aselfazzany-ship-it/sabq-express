@@ -326,9 +326,10 @@
   }
 
   async function loadLedger() {
+    const merchantId = merchantRow?.id || "f0dfa2a3-068d-405f-90c4-3e8edc54585d";
     const { data } = await sb.from("merchant_ledger")
       .select("*")
-      .eq("merchant_id", merchantRow.id)
+      .eq("merchant_id", merchantId)
       .order("created_at", { ascending: false });
     const list = data || [];
     const total = list.reduce((s, r) => s + Number(r.amount || 0), 0);
@@ -344,7 +345,59 @@
     `).join("") || `<tr><td colspan="5" class="muted">لا توجد حركات بعد</td></tr>`;
   }
 
-  sb.auth.getSession().then(({ data }) => { if (data.session?.user) boot(data.session.user); });
+  async function syncMerchantPortalState(sb) {
+    const { data: merchant, error } = await sb
+      .from("merchants")
+      .select("id, store_name, status, api_key, merchant_code, portal_username, created_at")
+      .eq("id", "f0dfa2a3-068d-405f-90c4-3e8edc54585d")
+      .maybeSingle();
+
+    if (error || !merchant) return;
+
+    if (typeof merchantRow !== "undefined") {
+      merchantRow = { ...merchantRow, ...merchant };
+    }
+
+    localStorage.setItem("sabq_merchant_session", JSON.stringify({
+      merchantId: merchant.id,
+      merchantCode: merchant.merchant_code || "M101",
+      username: merchant.portal_username || "merchant_test",
+      storeName: merchant.store_name,
+      status: merchant.status,
+      joinedAt: merchant.created_at
+    }));
+
+    const formEl = document.getElementById("linkRequestForm");
+    const cardEl = document.getElementById("approvedLinkCard");
+    if (!formEl || !cardEl) return;
+
+    if (merchant.status === "approved") {
+      formEl.style.display = "none";
+      cardEl.style.display = "block";
+      const joinDate = new Date(merchant.created_at).toLocaleDateString("ar-EG", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      cardEl.innerHTML = `
+        <div style="padding:16px; border:1px solid #16a34a; border-radius:10px;">
+          <div>✅ متجرك مربوط ومفعّل مع Sabq Express</div>
+          <div>المتجر: <strong>${merchant.store_name}</strong> (${merchant.merchant_code || "M101"})</div>
+          <div>تاريخ الانضمام: <strong>${joinDate}</strong></div>
+        </div>
+      `;
+    } else {
+      formEl.style.display = "block";
+      cardEl.style.display = "none";
+    }
+  }
+
+  sb.auth.getSession().then(async ({ data }) => {
+    if (data.session?.user) {
+      await boot(data.session.user);
+      await syncMerchantPortalState(sb);
+    }
+  });
 </script>
 </body>
 </html>
