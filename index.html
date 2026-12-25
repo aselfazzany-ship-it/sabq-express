@@ -2336,31 +2336,43 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
       return;
     }
 
-    // 3. تحديث جدول الشحنات إن وجد (مطابق لـ 8 أعمدة: البوليصة، العميل، المنطقة، التاجر، المندوب، COD، الحالة، طباعة)
+    // 3. تحديث جدول الشحنات إن وجد (ديناميكي بالكامل بدون بيانات ثابتة)
     const tbody = document.querySelector("#ordersTableBody, #shipmentsTableBody, table tbody");
-    const merchantMap = new Map((merchants || []).map(m => [m.id, m.store_name || m.id]));
+    const merchantMap = new Map((merchants || []).map(m => [m.id, m.store_name || m.name || "-"]));
 
     if (tbody && Array.isArray(orders)) {
       tbody.innerHTML = orders.map(o => {
         const isConfirmed = o.status !== "new_order" && Boolean(o.tracking_code);
         const waybillLabel = isConfirmed ? o.tracking_code : "بانتظار التأكيد";
-        const merchantName = merchantMap.get(o.merchant_id) ?? o.merchant_id ?? "-";
-        const zoneLabel = o.address ?? "-";
-        const courierLabel = o.courier_name || o.courier_id || "غير مسند";
-        const printBtn = isConfirmed
+
+        const customerName = o.customer_name ?? "-";
+        const customerPhone = o.customer_phone ?? "-";
+        const addressLabel = o.address ?? "-";
+
+        const merchantName = merchantMap.get(o.merchant_id) ?? "-";
+
+        // المندوب يظهر فقط بعد تأكيد الأوردر وإسناد مندوب فعلي
+        const hasAssignedCourier = isConfirmed && Boolean(o.courier_name || o.courier_id);
+        const courierLabel = hasAssignedCourier ? (o.courier_name || o.courier_id) : "";
+
+        const codValue = Number(o.cod_amount ?? 0).toLocaleString("ar-EG");
+        const statusLabel = o.status ?? "-";
+
+        const printCell = isConfirmed
           ? `<button type="button" onclick="window.print()">طباعة</button>`
-          : `<span>—</span>`;
+          : "";
 
         return `
           <tr>
             <td>${waybillLabel}</td>
-            <td>${o.customer_name ?? "-"}</td>
-            <td>${zoneLabel}</td>
+            <td>${customerName}</td>
+            <td>${customerPhone}</td>
+            <td>${addressLabel}</td>
             <td>${merchantName}</td>
             <td>${courierLabel}</td>
-            <td>${o.cod_amount ?? 0}</td>
-            <td>${o.status ?? "-"}</td>
-            <td>${printBtn}</td>
+            <td>${codValue}</td>
+            <td>${statusLabel}</td>
+            <td>${printCell}</td>
           </tr>
         `;
       }).join("");
