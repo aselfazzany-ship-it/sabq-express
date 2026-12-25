@@ -738,7 +738,7 @@ async function fetchOrdersForCourier() {
 
   const { data, error } = await sb
     .from('orders')
-    .select('id, tracking_code, merchant_id, customer_name, customer_phone, address, zone_code, cod_amount, status, courier_id, courier_name, created_at, updated_at')
+    .select('id, tracking_code, merchant_id, customer_name, customer_phone, address, zone_code, cod_amount, status, courier_id, courier_name, created_at')
     .order('created_at', { ascending: false });
 
   if (error || !Array.isArray(data)) return [];
@@ -949,8 +949,7 @@ async function setStatusDirect(id, status, note, extra) {
         .update({
           status,
           courier_id: s.courierId || currentCourier?.id || null,
-          courier_name: s.courierName || currentCourier?.name || null,
-          updated_at: nowIso
+          courier_name: s.courierName || currentCourier?.name || null
         })
         .eq('id', s.orderId);
     } catch (_) {}
