@@ -2245,40 +2245,136 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
   }
 });
 
-function setUsersPanelVisible(show) { const panel = document.getElementById("admin-users-panel"); if (panel) { panel.style.display = show ? "block" : "none"; if (show) loadUsersTable(); } }
-function openUsersTab(btn) { if (!isSuperRole(getActiveAdminRole())) return; document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active")); document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); setUsersPanelVisible(true); if (window.innerWidth <= 900) setSidebarCollapsed(true); }
-async function initSuperAdminUsersTab() { const tabBtn = document.getElementById("nav-users-tab"); const client = getSabqSupabaseClient(); if (!tabBtn || !client) return; const { data: userData } = await client.auth.getUser(); const uid = userData?.user?.id; if (!uid) return; const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle(); tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "flex" : "none"; }
-document.addEventListener("click", (e) => { const btn = e.target.closest("nav .tab-btn"); if (!btn || btn.id === "nav-users-tab") return; setUsersPanelVisible(false); });
-window.addEventListener("DOMContentLoaded", () => { setTimeout(initSuperAdminUsersTab, 800); getSabqSupabaseClient()?.auth?.onAuthStateChange(() => setTimeout(initSuperAdminUsersTab, 300)); });
-</script>
 <script>
-function setPageBackground(pageKey) {
-  const map = {
-    "النظرة العامة": "overview", "overview": "overview",
-    "الشحنات": "shipments", "shipments": "shipments",
-    "الإدخال": "entry", "entry": "entry",
-    "حسابات التجار": "merchants", "merchants": "merchants",
-    "التجار والمناديب": "partners", "partners": "partners",
-    "تسوية المناديب": "courier-settlements", "courier-settlements": "courier-settlements",
-    "تسوية التجار": "merchant-settlements", "merchant-settlements": "merchant-settlements",
-    "المرتجعات": "returns", "returns": "returns",
-    "الخزنة": "vault", "vault": "vault",
-    "المناطق": "zones", "zones": "zones",
-    "أرباح الشركة": "profits", "profits": "profits",
-    "المصروفات": "expenses", "expenses": "expenses",
-    "سجل الحركات": "audit", "audit": "audit"
-  };
-  document.body.dataset.page = map[pageKey] || pageKey || "overview";
-}
-document.addEventListener("DOMContentLoaded", () => {
-  if (!document.body.dataset.page) setPageBackground("overview");
-});
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sabq-express/sw.js', {
-        scope: '/sabq-express/'
+  function setUsersPanelVisible(show) {
+    const panel = document.getElementById("admin-users-panel");
+    if (panel) {
+      panel.style.display = show ? "block" : "none";
+      if (show) loadUsersTable();
+    }
+  }
+
+ <script>
+  function openUsersTab(btn) {
+    if (!isSuperRole(getActiveAdminRole())) return;
+    document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll("nav .tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    setUsersPanelVisible(true);
+    if (window.innerWidth <= 900) setSidebarCollapsed(true);
+  }
+
+  async function initSuperAdminUsersTab() {
+    const tabBtn = document.getElementById("nav-users-tab");
+    const client = getSabqSupabaseClient?.();
+    if (!tabBtn || !client) return;
+    const { data: userData } = await client.auth.getUser();
+    const uid = userData?.user?.id;
+    if (!uid) return;
+    const { data: me } = await client.from("profiles").select("role, active").eq("user_id", uid).maybeSingle();
+    tabBtn.style.display = (me?.role === "SUPER_ADMIN" && me?.active === true) ? "flex" : "none";
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("nav .tab-btn");
+    if (!btn || btn.id === "nav-users-tab") return;
+    setUsersPanelVisible(false);
+  });
+
+  function setPageBackground(pageKey) {
+    const map = {
+      "النظرة العامة": "overview", "overview": "overview",
+      "الشحنات": "shipments", "shipments": "shipments",
+      "الإدخال": "entry", "entry": "entry",
+      "حسابات التجار": "merchants", "merchants": "merchants",
+      "التجار والمناديب": "partners", "partners": "partners",
+      "تسوية المناديب": "courier-settlements", "courier-settlements": "courier-settlements",
+      "تسوية التجار": "merchant-settlements", "merchant-settlements": "merchant-settlements",
+      "المرتجعات": "returns", "returns": "returns",
+      "الخزنة": "vault", "vault": "vault",
+      "المناطق": "zones", "zones": "zones",
+      "أرباح الشركة": "profits", "profits": "profits",
+      "المصروفات": "expenses", "expenses": "expenses",
+      "سجل الحركات": "audit", "audit": "audit"
+    };
+    document.body.dataset.page = map[pageKey] || pageKey || "overview";
+  }
+
+  async function syncAdminOrders() {
+    const client = getSabqSupabaseClient?.();
+    if (!client) {
+      console.warn("getSabqSupabaseClient غير متاح بعد");
+      return;
+    }
+
+    // 1. جلب التجار لملء قائمة "اختر التاجر"
+    const { data: merchants, error: merchantsError } = await client
+      .from("merchants")
+      .select("id, store_name, status")
+      .order("created_at", { ascending: false });
+
+    if (merchantsError) {
+      console.error("Admin merchants fetch error:", merchantsError);
+    }
+
+    const merchantSelect = document.querySelector('select[name="merchant_id"], #merchantSelect, #orderMerchant');
+    if (merchantSelect && Array.isArray(merchants)) {
+      const currentVal = merchantSelect.value;
+      merchantSelect.innerHTML =
+        '<option value="">اختر التاجر</option>' +
+        merchants.map(m => `<option value="${m.id}">${m.store_name ?? m.id}</option>`).join("");
+      if (currentVal) merchantSelect.value = currentVal;
+    }
+
+    // 2. جلب الطلبات من جدول orders
+    const { data: orders, error: ordersError } = await client
+      .from("orders")
+      .select("id, merchant_id, customer_name, customer_phone, address, cod_amount, status, tracking_code, created_at")
+      .order("created_at", { ascending: false });
+
+    if (ordersError) {
+      console.error("Admin orders fetch error:", ordersError);
+      return;
+    }
+
+    // 3. تحديث جدول الشحنات إن وجد
+    const tbody = document.querySelector("#ordersTableBody, #shipmentsTableBody, table tbody");
+    if (tbody && Array.isArray(orders)) {
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td>${o.tracking_code ?? o.id}</td>
+          <td>${o.customer_name ?? "-"}</td>
+          <td>${o.customer_phone ?? "-"}</td>
+          <td>${o.address ?? "-"}</td>
+          <td>${o.cod_amount ?? 0}</td>
+          <td>${o.status ?? "-"}</td>
+          <td>${o.merchant_id ?? "-"}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!document.body.dataset.page) setPageBackground("overview");
+    setTimeout(initSuperAdminUsersTab, 800);
+    setTimeout(syncAdminOrders, 900);
+    getSabqSupabaseClient?.()?.auth?.onAuthStateChange(() => {
+      setTimeout(initSuperAdminUsersTab, 300);
+      setTimeout(syncAdminOrders, 400);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    const label = e.target.closest("button, a")?.textContent || "";
+    if (label.includes("الشحنات") || label.includes("النظرة العامة")) {
+      setTimeout(syncAdminOrders, 200);
+    }
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sabq-express/sw.js", {
+        scope: "/sabq-express/"
       });
     });
   }
