@@ -2464,10 +2464,16 @@ async function handleMerchantRequest(merchantId, status) {
 
         // المندوب يظهر فقط بعد تأكيد الأوردر وإسناد مندوب فعلي
         const couriersList = Array.isArray(window.DB?.couriers) ? window.DB.couriers : [];
-const currentCourierId = o.courier_id || "";
+const currentCourierId = String(o.courier_id || "").trim();
+const currentCourierName = String(o.courier_name || "").trim();
 const courierOptions =
   '<option value="">اختر مندوب</option>' +
-  couriersList.map(c => `<option value="${c.id}" ${c.id === currentCourierId ? "selected" : ""}>${c.name}</option>`).join("");
+  couriersList.map(c => {
+    const isSelected =
+      (currentCourierId && String(c.id).trim() === currentCourierId) ||
+      (currentCourierName && String(c.name || "").trim() === currentCourierName);
+    return `<option value="${c.id}" ${isSelected ? "selected" : ""}>${c.name}</option>`;
+  }).join("");
 const courierCell = `
   <select onchange="assignOrderCourier('${o.id}', this.value, this.options[this.selectedIndex]?.text || '')" style="min-width:130px;padding:6px 8px;">
     ${courierOptions}
