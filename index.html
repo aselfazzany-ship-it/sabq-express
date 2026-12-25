@@ -2336,7 +2336,7 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
       return;
     }
 
-    // 3. تحديث جدول الشحنات إن وجد (ديناميكي بالكامل بدون بيانات ثابتة)
+    // 3. تحديث جدول "آخر الشحنات" (8 أعمدة مطابقة للـ thead الأول)
     const tbody = document.querySelector("#ordersTableBody, #shipmentsTableBody, table tbody");
     const merchantMap = new Map((merchants || []).map(m => [m.id, m.store_name || m.name || "-"]));
 
@@ -2345,19 +2345,23 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
         const isConfirmed = o.status !== "new_order" && Boolean(o.tracking_code);
         const waybillLabel = isConfirmed ? o.tracking_code : "بانتظار التأكيد";
 
-        const customerName = o.customer_name ?? "-";
-        const customerPhone = o.customer_phone ?? "-";
-        const addressLabel = o.address ?? "-";
+        // العميل + رقم الهاتف في نفس الخانة (عشان الجدول يفضل 8 أعمدة بدون كسر التخطيط)
+        const customerCell = o.customer_phone
+          ? `${o.customer_name ?? "-"}<br><small>${o.customer_phone}</small>`
+          : (o.customer_name ?? "-");
 
-        const merchantName = merchantMap.get(o.merchant_id) ?? "-";
+        // المنطقة / العنوان
+        const zoneCell = o.address ?? "-";
+
+        // التاجر من merchants فقط (بدون بيانات ثابتة)
+        const merchantCell = merchantMap.get(o.merchant_id) ?? "-";
 
         // المندوب يظهر فقط بعد تأكيد الأوردر وإسناد مندوب فعلي
         const hasAssignedCourier = isConfirmed && Boolean(o.courier_name || o.courier_id);
-        const courierLabel = hasAssignedCourier ? (o.courier_name || o.courier_id) : "";
+        const courierCell = hasAssignedCourier ? (o.courier_name || o.courier_id) : "";
 
-        const codValue = Number(o.cod_amount ?? 0).toLocaleString("ar-EG");
-        const statusLabel = o.status ?? "-";
-
+        const codCell = Number(o.cod_amount ?? 0).toLocaleString("ar-EG");
+        const statusCell = o.status ?? "-";
         const printCell = isConfirmed
           ? `<button type="button" onclick="window.print()">طباعة</button>`
           : "";
@@ -2365,13 +2369,12 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
         return `
           <tr>
             <td>${waybillLabel}</td>
-            <td>${customerName}</td>
-            <td>${customerPhone}</td>
-            <td>${addressLabel}</td>
-            <td>${merchantName}</td>
-            <td>${courierLabel}</td>
-            <td>${codValue}</td>
-            <td>${statusLabel}</td>
+            <td>${customerCell}</td>
+            <td>${zoneCell}</td>
+            <td>${merchantCell}</td>
+            <td>${courierCell}</td>
+            <td>${codCell}</td>
+            <td>${statusCell}</td>
             <td>${printCell}</td>
           </tr>
         `;
