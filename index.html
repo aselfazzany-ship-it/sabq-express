@@ -2445,7 +2445,31 @@ async function handleMerchantRequest(merchantId, status) {
     // 3. تحديث جدول "آخر الشحنات" (8 أعمدة مطابقة للـ thead الأول)
     const tbody = document.querySelector("#ordersTableBody, #shipmentsTableBody, table tbody");
     const merchantMap = new Map((merchants || []).map(m => [m.id, m.store_name || m.name || "-"]));
+if (Array.isArray(orders)) {
+      if (!window.DB || typeof window.DB !== "object") window.DB = {};
 
+      window.DB.shipments = orders.map(o => ({
+        id: o.id,
+        order_id: o.id,
+        tracking_code: o.tracking_code,
+        merchant_id: o.merchant_id,
+        merchant_name: merchantMap.get(o.merchant_id) || "-",
+        customer_name: o.customer_name,
+        customer_phone: o.customer_phone,
+        address: o.address,
+        cod: Number(o.cod_amount) || 0,
+        cod_amount: Number(o.cod_amount) || 0,
+        status: o.status,
+        courier_id: o.courier_id || "",
+        courierId: o.courier_id || "",
+        courier_name: o.courier_name || "",
+        created_at: o.created_at
+      }));
+
+      if (typeof renderStats === "function") renderStats();
+      else if (typeof renderKPIs === "function") renderKPIs();
+      else if (typeof renderAll === "function") renderAll();
+    }
     if (tbody && Array.isArray(orders)) {
       tbody.innerHTML = orders.map(o => {
         const isConfirmed = o.status !== "new_order" && Boolean(o.tracking_code);
