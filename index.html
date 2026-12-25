@@ -2557,22 +2557,22 @@ const { data, error } = await client
     }
 
     // هنا بالظبط مكان الجزء 2:
-    const updated = data[0];
+    const updatedOrder = data[0];
     if (window.DB && Array.isArray(window.DB.shipments)) {
       const localRow = window.DB.shipments.find(
         s => String(s.id) === String(orderId) || String(s.order_id) === String(orderId)
       );
       if (localRow) {
-        localRow.courier_id = updated.courier_id;
-        localRow.courier_name = updated.courier_name;
-        localRow.courierId = updated.courier_id;
-        localRow.status = updated.status;
+        localRow.courier_id = updatedOrder.courier_id;
+        localRow.courier_name = updatedOrder.courier_name;
+        localRow.courierId = updatedOrder.courier_id;
+        localRow.status = updatedOrder.status;
       }
     }
 
     const sel = document.querySelector(`select[data-order-id="${orderId}"]`);
     if (sel) {
-      sel.value = updated.courier_id || "";
+      sel.value = updatedOrder.courier_id || "";
     }
     if (error) {
       console.error("assignOrderCourier error:", error);
