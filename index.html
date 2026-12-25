@@ -2495,7 +2495,53 @@ const courierCell = `
       }).join("");
     }
   }
+window.assignOrderCourier = async function(orderId, courierId, courierName) {
+    const client =
+      (typeof getSabqSupabaseClient === "function" ? getSabqSupabaseClient() : null) ||
+      window.SB_CLIENT ||
+      window.sabqSupabase;
 
+    if (!client) {
+      if (typeof toast === "function") toast("تعذر الاتصال بقاعدة البيانات");
+      return;
+    }
+
+    const resolvedName =
+      courierName ||
+      (Array.isArray(window.DB?.couriers)
+        ? window.DB.couriers.find(c => String(c.id) === String(courierId))?.name
+        : "") ||
+      null;
+
+    const { data, error } = await client
+      .from("orders")
+      .update({
+        courier_id: courierId || null,
+        courier_name: courierId ? resolvedName : null,
+        status: courierId ? "OUT" : "waybill_issued"
+      })
+      .eq("id", orderId)
+      .select("id, courier_id, courier_name, status");
+
+    if (error) {
+      console.error("assignOrderCourier error:", error);
+      if (typeof toast === "function") toast("فشل إسناد المندوب: " + error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      if (typeof toast === "function") toast("لم يتم تحديث أي طلب (تحقق من RLS أو رقم الطلب)");
+      return;
+    }
+
+    if (typeof toast === "function") {
+      toast(courierId ? `تم إسناد المندوب (${resolvedName || courierId})` : "تم إلغاء الإسناد");
+    }
+
+    if (typeof syncAdminOrders === "function") {
+      await syncAdminOrders();
+    }
+  };
   window.addEventListener("DOMContentLoaded", () => {
     if (!document.body.dataset.page) setPageBackground("overview");
     setTimeout(initSuperAdminUsersTab, 800);
