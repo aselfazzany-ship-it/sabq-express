@@ -1,3 +1,5 @@
+index-v2.html
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1373,9 +1375,11 @@ function switchTab(name, btn) {
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
   if (name === 'returns') renderReturnsTab();
   if (window.innerWidth <= 900) setSidebarCollapsed(true);
-if (name === "partners") {
-    renderMerchantIntegrationRequests(window.supabaseClient || window.sb);
+  if (name === "partners") {
+    const client = window.SB_CLIENT || window.sabqSupabase || window.supabaseClient || window.sb || (typeof getSabqSupabaseClient === "function" ? getSabqSupabaseClient() : null);
+    renderMerchantIntegrationRequests(client);
   }
+}
 
 function getMerchantNameByShipment(s) {
   if (s.merchantName) return s.merchantName;
@@ -2285,9 +2289,18 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
     if (!btn || btn.id === "nav-users-tab") return;
     setUsersPanelVisible(false);
   });
+function resolveMerchantSupabaseClient(supabaseClient) {
+  return supabaseClient
+    || window.SB_CLIENT
+    || window.sabqSupabase
+    || window.supabaseClient
+    || window.sb
+    || (typeof getSabqSupabaseClient === "function" ? getSabqSupabaseClient() : null);
+}
+
 async function renderMerchantIntegrationRequests(supabaseClient) {
   const container = document.getElementById("merchantRequestsList");
-  const client = supabaseClient || window.supabaseClient || window.sb;
+  const client = resolveMerchantSupabaseClient(supabaseClient);
   if (!container || !client) return;
 
   const { data, error } = await client
@@ -2322,7 +2335,7 @@ async function renderMerchantIntegrationRequests(supabaseClient) {
 }
 
 async function handleMerchantRequest(merchantId, status) {
-  const client = window.supabaseClient || window.sb;
+  const client = resolveMerchantSupabaseClient(null);
   if (!client) return;
 
   const payload = { status };
@@ -2471,3 +2484,4 @@ async function handleMerchantRequest(merchantId, status) {
 </script>
 </body>
 </html>
+جارٍ عرض index-v2.html.
