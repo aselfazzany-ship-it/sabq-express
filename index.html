@@ -1363,7 +1363,7 @@ function confirmAdminPassChange(e) {
 function switchTab(name, btn) {
   const role = getActiveAdminRole();
   if (!isSuperRole(role) && ['profits', 'audit', 'users'].includes(name)) { toast('هذا القسم متاح فقط لصاحب الصلاحيات الكاملة'); return; }
-  setUsersPanelVisible(false);
+  if (typeof setUsersPanelVisible === "function") setUsersPanelVisible(false);
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const pane = document.getElementById('pane-' + name); if (pane) pane.classList.add('active');
@@ -2316,7 +2316,7 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("nav .tab-btn");
     if (!btn || btn.id === "nav-users-tab") return;
-    setUsersPanelVisible(false);
+    if (typeof setUsersPanelVisible === "function") setUsersPanelVisible(false);
   });
 function resolveMerchantSupabaseClient(supabaseClient) {
   return supabaseClient
