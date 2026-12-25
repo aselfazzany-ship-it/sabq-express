@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة التاجر — سبق إكسبريس</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --line:#1f2937; --txt:#f8fafc; --muted:#94a3b8; --acc:#2563eb; --ok:#16a34a; --warn:#d97706; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:20px; }
+    .wrap { max-width:1050px; margin:auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input, textarea, select { background:#0b1220; color:var(--txt); border:1px solid #334155; border-radius:8px; padding:10px 12px; width:100%; }
+    button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:10px 14px; cursor:pointer; font-weight:600; }
+    button.ok { background:var(--ok); }
+    button.ghost { background:#1e293b; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .tab.active { background:var(--ok); }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { border-bottom:1px solid var(--line); padding:10px; text-align:right; }
+    .badge { padding:4px 8px; border-radius:999px; font-size:12px; background:#1e293b; }
+    .muted { color:var(--muted); font-size:13px; }
+    .hidden { display:none; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card row" style="justify-content:space-between;">
+    <div>
+      <h2 style="margin:0;">بوابة التاجر — Sabq Express</h2>
+      <div class="muted" id="userInfo">غير مسجل دخول</div>
+    </div>
+    <button class="ghost hidden" id="logoutBtn">تسجيل خروج</button>
+  </div>
+
+  <!-- تسجيل الدخول -->
+  <div class="card" id="loginCard" style="max-width:440px; margin:24px auto;">
+    <h3 style="margin-top:0;">دخول التاجر</h3>
+    <div style="display:grid; gap:10px;">
+      <input id="email" type="email" placeholder="البريد الإلكتروني" />
+      <input id="password" type="password" placeholder="كلمة المرور" />
+      <button id="loginBtn">دخول</button>
+      <div class="muted" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <!-- لوحة التاجر -->
+  <div id="portal" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="connect">الربط والحالة</button>
+      <button class="tab" data-tab="orders">طلبات جديدة</button>
+      <button class="tab" data-tab="shipments">الشحنات والملاحظات</button>
+      <button class="tab" data-tab="ledger">كشف الحساب</button>
+    </div>
+
+    <!-- 1. الربط والحالة -->
+    <div class="card tab-panel" id="tab-connect">
+      <h3>طلب ربط المتجر بـ Sabq Express</h3>
+      <div class="grid2">
+        <input id="storeName" placeholder="اسم المتجر" />
+        <input id="websiteUrl" placeholder="رابط الموقع (مثال: https://store.com)" />
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button id="saveMerchantBtn">إرسال / تحديث طلب الربط</button>
+        <span class="badge" id="merchantStatus">غير مرتبط</span>
+      </div>
+      <div class="muted" style="margin-top:10px;" id="apiKeyBox"></div>
+    </div>
+
+    <!-- 2. طلبات جديدة -->
+    <div class="card tab-panel hidden" id="tab-orders">
+      <h3>الطلبات الجديدة (بدون بوليصة)</h3>
+      <table>
+        <thead>
+          <tr><th>العميل</th><th>الموبايل</th><th>العنوان</th><th>COD</th><th>الحالة</th><th>إجراء</th></tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. الشحنات والملاحظات -->
+    <div class="card tab-panel hidden" id="tab-shipments">
+      <h3>متابعة الشحنات والملاحظات</h3>
+      <table>
+        <thead>
+          <tr><th>البوليصة</th><th>التتبع</th><th>العميل</th><th>الحالة</th><th>COD</th></tr>
+        </thead>
+        <tbody id="shipmentsBody"></tbody>
+      </table>
+      <div style="margin-top:16px;">
+        <h4>إضافة ملاحظة على شحنة</h4>
+        <div class="grid2">
+          <input id="noteRef" placeholder="رقم البوليصة (مثال: SBQ-123456)" />
+          <input id="noteText" placeholder="اكتب الملاحظة..." />
+        </div>
+        <button style="margin-top:10px;" id="addNoteBtn">حفظ الملاحظة</button>
+        <ul id="notesList" style="margin-top:12px; padding-right:18px;"></ul>
+      </div>
+    </div>
+
+    <!-- 4. كشف الحساب -->
+    <div class="card tab-panel hidden" id="tab-ledger">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">كشف الحساب التراكمي</h3>
+        <div class="badge" id="balanceBadge">الرصيد: 0.00</div>
+      </div>
+      <table style="margin-top:10px;">
+        <thead>
+          <tr><th>التاريخ</th><th>المرجع</th><th>النوع</th><th>المبلغ</th><th>ملاحظات</th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://tjbyxhwqkulvcloipvtk.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_J-u-Cih6kvexU91g4tZcWQ_LEIUucxK";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let merchantRow = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      btn.classList.add("active");
+      $("tab-" + btn.dataset.tab).classList.remove("hidden");
+    });
+  });
+
+  $("loginBtn").onclick = async () => {
+    $("loginMsg").textContent = "جاري الدخول...";
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    if (error) { $("loginMsg").textContent = error.message; return; }
+    await boot(data.user);
+  };
+
+  $("logoutBtn").onclick = async () => {
+    await sb.auth.signOut();
+    location.reload();
+  };
+
+  async function boot(user) {
+    currentUser = user;
+    const { data: profile, error } = await sb
+      .from("profiles")
+      .select("user_id, role, merchant_id, username")
+      .eq("user_id", user.id)
+      .single();
+
+    if (error || profile?.role !== "MERCHANT") {
+      $("loginMsg").textContent = "هذا الحساب غير مفعّل كـ MERCHANT.";
+      return;
+    }
+
+    $("loginCard").classList.add("hidden");
+    $("portal").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    $("userInfo").textContent = `${profile.username || user.email} — MERCHANT`;
+
+    await loadMerchant();
+  }
+
+  async function loadMerchant() {
+    const { data } = await sb
+      .from("merchants")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    merchantRow = data;
+    if (merchantRow) {
+      $("storeName").value = merchantRow.store_name || "";
+      $("websiteUrl").value = merchantRow.website_url || "";
+      $("merchantStatus").textContent = `الحالة: ${merchantRow.status}`;
+      $("apiKeyBox").textContent = merchantRow.api_key ? `API Key: ${merchantRow.api_key}` : "سيظهر API Key بعد موافقة الإدارة.";
+      await Promise.all([loadOrders(), loadNotes(), loadLedger()]);
+    }
+  }
+
+  $("saveMerchantBtn").onclick = async () => {
+    const store_name = $("storeName").value.trim();
+    const website_url = $("websiteUrl").value.trim();
+    if (!store_name) return alert("اكتب اسم المتجر");
+
+    if (!merchantRow) {
+      const { data, error } = await sb.from("merchants").insert({
+        user_id: currentUser.id,
+        store_name,
+        website_url,
+        status: "pending"
+      }).select().single();
+      if (error) return alert(error.message);
+      merchantRow = data;
+      await sb.from("profiles").update({ merchant_id: data.id }).eq("user_id", currentUser.id);
+    } else {
+      const { error } = await sb.from("merchants")
+        .update({ store_name, website_url })
+        .eq("id", merchantRow.id);
+      if (error) return alert(error.message);
+    }
+    await loadMerchant();
+    alert("تم إرسال طلب الربط بنجاح");
+  };
+
+  async function loadOrders() {
+    const { data } = await sb.from("orders")
+      .select("*")
+      .eq("merchant_id", merchantRow.id)
+      .order("created_at", { ascending: false });
+
+    const rows = data || [];
+    const newOrders = rows.filter(o => o.status === "new_order");
+    const issued = rows.filter(o => o.status !== "new_order");
+
+    $("ordersBody").innerHTML = newOrders.map(o => `
+      <tr>
+        <td>${o.customer_name}</td>
+        <td>${o.customer_phone}</td>
+        <td>${o.address}</td>
+        <td>${o.cod_amount}</td>
+        <td><span class="badge">${o.status}</span></td>
+        <td><button class="ok" onclick="confirmReady('${o.id}')">تأكيد الجاهزية</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" class="muted">لا توجد طلبات جديدة</td></tr>`;
+
+    $("shipmentsBody").innerHTML = issued.map(o => `
+      <tr>
+        <td>${o.waybill_no || "-"}</td>
+        <td>${o.tracking_code || "-"}</td>
+        <td>${o.customer_name}</td>
+        <td><span class="badge">${o.status}</span></td>
+        <td>${o.cod_amount}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="muted">لا توجد شحنات صادرة بعد</td></tr>`;
+  }
+
+  window.confirmReady = async (orderId) => {
+    const code = "SBQ-" + Math.floor(100000 + Math.random() * 900000);
+    const { error } = await sb.from("orders").update({
+      status: "waybill_issued",
+      waybill_no: code,
+      tracking_code: code
+    }).eq("id", orderId);
+    if (error) return alert(error.message);
+    await loadOrders();
+  };
+
+  $("addNoteBtn").onclick = async () => {
+    if (!merchantRow) return;
+    const shipment_ref = $("noteRef").value.trim();
+    const note = $("noteText").value.trim();
+    if (!shipment_ref || !note) return;
+    const { error } = await sb.from("shipment_notes").insert({
+      merchant_id: merchantRow.id,
+      shipment_ref,
+      author_role: "merchant",
+      note
+    });
+    if (error) return alert(error.message);
+    $("noteText").value = "";
+    await loadNotes();
+  };
+
+  async function loadNotes() {
+    const { data } = await sb.from("shipment_notes")
+      .select("*")
+      .eq("merchant_id", merchantRow.id)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    $("notesList").innerHTML = (data || []).map(n =>
+      `<li><strong>${n.shipment_ref}</strong> (${n.author_role}): ${n.note}</li>`
+    ).join("") || `<li class="muted">لا توجد ملاحظات</li>`;
+  }
+
+  async function loadLedger() {
+    const { data } = await sb.from("merchant_ledger")
+      .select("*")
+      .eq("merchant_id", merchantRow.id)
+      .order("created_at", { ascending: false });
+    const list = data || [];
+    const total = list.reduce((s, r) => s + Number(r.amount || 0), 0);
+    $("balanceBadge").textContent = `الرصيد: ${total.toFixed(2)}`;
+    $("ledgerBody").innerHTML = list.map(r => `
+      <tr>
+        <td>${new Date(r.created_at).toLocaleDateString("ar-EG")}</td>
+        <td>${r.ref_code || "-"}</td>
+        <td>${r.entry_type}</td>
+        <td>${Number(r.amount).toFixed(2)}</td>
+        <td>${r.notes || "-"}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="muted">لا توجد حركات بعد</td></tr>`;
+  }
+
+  sb.auth.getSession().then(({ data }) => { if (data.session?.user) boot(data.session.user); });
+</script>
+</body>
+</html>
