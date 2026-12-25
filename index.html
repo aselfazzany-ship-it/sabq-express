@@ -494,6 +494,10 @@
       </section>
 
       <section id="pane-partners" class="tab-pane">
+        <div id="merchantIntegrationRequests" class="card" style="margin-bottom:16px;padding:14px;">
+  <h3>طلبات ربط المتاجر (بانتظار الموافقة)</h3>
+  <div id="merchantRequestsList">جاري التحميل...</div>
+</div>
         <div class="grid-form partners-grid">
           <div class="card">
             <h2>إضافة تاجر</h2>
@@ -1369,7 +1373,9 @@ function switchTab(name, btn) {
   if (name === 'merchants' || name === 'merchant-settlements') renderMerchantAccount();
   if (name === 'returns') renderReturnsTab();
   if (window.innerWidth <= 900) setSidebarCollapsed(true);
-}
+if (name === "partners") {
+    renderMerchantIntegrationRequests(window.supabaseClient || window.sb);
+  }
 
 function getMerchantNameByShipment(s) {
   if (s.merchantName) return s.merchantName;
@@ -2279,7 +2285,63 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
     if (!btn || btn.id === "nav-users-tab") return;
     setUsersPanelVisible(false);
   });
+async function renderMerchantIntegrationRequests(supabaseClient) {
+  const container = document.getElementById("merchantRequestsList");
+  const client = supabaseClient || window.supabaseClient || window.sb;
+  if (!container || !client) return;
 
+  const { data, error } = await client
+    .from("merchants")
+    .select("id, store_name, website_url, status, api_key, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = `<p>تعذر تحميل الطلبات: ${error.message}</p>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = `<p>لا توجد طلبات ربط معلقة حالياً.</p>`;
+    return;
+  }
+
+  container.innerHTML = data.map(m => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;">
+      <div>
+        <strong>${m.store_name || "-"}</strong>
+        <div>${m.website_url || "-"}</div>
+        <small>الحالة: ${m.status}</small>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="handleMerchantRequest('${m.id}', 'approved')">قبول + API Key</button>
+        <button type="button" onclick="handleMerchantRequest('${m.id}', 'rejected')">رفض</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function handleMerchantRequest(merchantId, status) {
+  const client = window.supabaseClient || window.sb;
+  if (!client) return;
+
+  const payload = { status };
+  if (status === "approved") {
+    payload.api_key = "sbq_" + crypto.randomUUID().replace(/-/g, "");
+  }
+
+  const { error } = await client
+    .from("merchants")
+    .update(payload)
+    .eq("id", merchantId);
+
+  if (error) {
+    alert("فشل التحديث: " + error.message);
+    return;
+  }
+
+  await renderMerchantIntegrationRequests(client);
+}
   function setPageBackground(pageKey) {
     const map = {
       "النظرة العامة": "overview", "overview": "overview",
