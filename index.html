@@ -2466,16 +2466,9 @@ async function handleMerchantRequest(merchantId, status) {
         const couriersList = Array.isArray(window.DB?.couriers) ? window.DB.couriers : [];
 const currentCourierId = String(o.courier_id || "").trim();
 const currentCourierName = String(o.courier_name || "").trim();
-const hasInList = couriersList.some(c =>
-  (currentCourierId && String(c.id).trim() === currentCourierId) ||
-  (currentCourierName && String(c.name || "").trim() === currentCourierName)
-);
-const fallbackOption = (!hasInList && (currentCourierId || currentCourierName))
-  ? `<option value="${currentCourierId}" selected>${currentCourierName || currentCourierId}</option>`
-  : "";
+
 const courierOptions =
   '<option value="">اختر مندوب</option>' +
-  fallbackOption +
   couriersList.map(c => {
     const isSelected =
       (currentCourierId && String(c.id).trim() === currentCourierId) ||
